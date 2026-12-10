@@ -31,3 +31,19 @@ This is the personal Jekyll-based portfolio of **Muhammad Khairi bin Samsudin**,
     *   `{{ '/path' | relative_url }}`.
 *   **Front Matter:** Every page requires Jekyll front matter (specifying `layout: default`, `title`, plus outcomes-focused `description` and `og_image` for dynamic SEO preview cards).
 *   **Aesthetics:** Align styles with the premium navy-accented layout in [assets/css/style.css](file:///home/xion/xion-xion.github.io/assets/css/style.css). Do not use dummy image placeholders (prefer SVGs).
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, driven through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repository root. See `docs/agents/domain.md`.

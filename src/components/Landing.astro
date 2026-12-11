@@ -3,15 +3,17 @@
  * THE LANDING.
  *
  * Ported from the prototype's variant N, the Proof landing on the Carbon
- * palette. The structure is the prototype's:
+ * palette, and rebuilt around the capability the site leads with:
  *
  * 1. A metrics bar at the bottom of the hero. Three numbers, above the
  *    fold, so the scale of the work lands before any project copy.
- * 2. Two calls to action in the hero, one filled and one outlined.
- * 3. A claim, not a label. The About Me heading asserts something.
+ * 2. A claim, not a label. The About Me heading asserts something.
+ * 3. A capability block with two tracks, directly above the work index,
+ *    so a reader who scans either one finds the client record.
  * 4. A question led index. The client work is grouped under the question
  *    it answers, because a hiring manager thinks in problems.
- * 5. A row list. A small mono tag, a title, one number, a right arrow.
+ * 5. The incident, the one thing the site renders with no route behind
+ *    it, between the work index and the contact card.
  * 6. A closing contact block built as a dark card with one bright button.
  *
  * The prototype machinery does not come with it. There is no variant
@@ -20,15 +22,9 @@
  * Type: Archivo for display, Instrument Sans for body, Geist Mono for
  * metadata.
  */
-import { copy, headline, incident, site, skillGroups } from '../content/master-profile';
-import {
-  curatedRecords,
-  detailPath,
-  periodLabel,
-  productRecord,
-  ventureRecords,
-  workIndex,
-} from '../content/records';
+import { copy, headline, incident, site } from '../content/master-profile';
+import { curatedRecords, detailPath, sourceRange, workIndex } from '../content/records';
+import CapabilityBlock from './CapabilityBlock.astro';
 import ContactCard from './ContactCard.astro';
 import FullRecordLink from './FullRecordLink.astro';
 import Photo from './Photo.astro';
@@ -40,6 +36,12 @@ import Photo from './Photo.astro';
  * is a value the Master Profile states.
  */
 const heroStats = copy.heroStats;
+
+/**
+ * The navigation. The item that points at the contact card is the filled
+ * action, and the rest are the links a reader scans.
+ */
+const navItems = copy.nav;
 ---
 
 <div class="proof-landing min-h-screen">
@@ -61,30 +63,36 @@ const heroStats = copy.heroStats;
         {site.role}
       </p>
       <nav aria-label="Primary" class="ml-auto">
+        <!--
+          One row on every screen. The labels shorten on a narrow screen,
+          so the row never wraps and there is no disclosure menu.
+        -->
         <ul
-          class="font-geist flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-[10px] tracking-[0.24em] uppercase md:gap-x-6"
+          class="font-geist flex flex-nowrap items-center justify-end gap-x-2 text-[9px] tracking-[0.16em] uppercase md:gap-x-6 md:text-[10px] md:tracking-[0.24em]"
         >
           {
-            copy.nav.map((item) => (
-              <li>
-                <a
-                  class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                  href={item.href}
-                >
-                  <span class="md:hidden">{item.short}</span>
-                  <span class="hidden md:inline">{item.label}</span>
-                </a>
+            navItems.map((item) => (
+              <li class="shrink-0">
+                {item.href === '#contact' ? (
+                  <a
+                    class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-3 py-1.5 font-bold tracking-[0.16em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)] md:px-4 md:py-2 md:tracking-[0.2em]"
+                    href={item.href}
+                  >
+                    <span class="md:hidden">{item.short}</span>
+                    <span class="hidden md:inline">{item.label}</span>
+                  </a>
+                ) : (
+                  <a
+                    class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
+                    href={item.href}
+                  >
+                    <span class="md:hidden">{item.short}</span>
+                    <span class="hidden md:inline">{item.label}</span>
+                  </a>
+                )}
               </li>
             ))
           }
-          <li>
-            <a
-              class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-4 py-2 tracking-[0.2em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
-              href="#contact"
-            >
-              Get in touch
-            </a>
-          </li>
         </ul>
       </nav>
     </div>
@@ -185,49 +193,16 @@ const heroStats = copy.heroStats;
               {copy.about.claim}
             </h2>
 
-            <div class="mt-8 space-y-5">
-              <p class="font-instrument text-[16px] leading-relaxed text-[color:var(--p-text)]">
-                {copy.about.argument}
-              </p>
-            </div>
-
-            <h3 class="font-geist mt-12 text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-              Where I add the most value
-            </h3>
-            <ul class="mt-4 space-y-5">
-              {copy.about.value.map((item) => (
-                <li class="border-t border-[color:var(--p-border)] pt-4">
-                  <p class="font-archivo text-lg leading-snug font-bold tracking-tight">
-                    {item.title}
-                  </p>
-                  <p class="font-instrument mt-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                    {item.text}
-                  </p>
-                </li>
-              ))}
-            </ul>
-
-            <h3 class="font-geist mt-12 text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-              Core competencies
-            </h3>
-            <div class="mt-4 grid gap-6 sm:grid-cols-2">
-              {
-                skillGroups.map((group) => (
-                  <div class="border-t border-[color:var(--p-border)] pt-3">
-                    <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                      {group.label.text}
-                    </p>
-                    <p class="font-instrument mt-2 text-[13px] leading-relaxed text-[color:var(--p-body3)]">
-                      {group.items.map((item) => item.text).join(' / ')}
-                    </p>
-                  </div>
-                ))
-              }
-            </div>
+            <p class="font-instrument mt-8 text-[16px] leading-relaxed text-[color:var(--p-text)]">
+              {copy.about.argument}
+            </p>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- The capability block. It sits directly above the work index. -->
+    <CapabilityBlock />
 
     <!-- What are you hiring for -->
     <section id="work" class="border-t border-[color:var(--p-border)]">
@@ -319,8 +294,12 @@ const heroStats = copy.heroStats;
       </div>
     </section>
 
-    <!-- When it broke -->
-    <section class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
+    <!--
+      The incident. It sits inside two client engagements, so it is the
+      one thing the site renders with no route behind it. It appears on no
+      record list and on no other route.
+    -->
+    <section id="incident" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
       <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
         <div class="grid gap-10 lg:grid-cols-12">
           <div class="lg:col-span-4">
@@ -332,6 +311,9 @@ const heroStats = copy.heroStats;
             </h2>
             <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
               {incident.period.text} / Inside two client engagements
+            </p>
+            <p class="font-geist mt-6 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+              Source: {sourceRange(incident.source)}
             </p>
           </div>
 
@@ -353,6 +335,20 @@ const heroStats = copy.heroStats;
                 ))
               }
             </ol>
+
+            <h3 class="font-geist mt-10 text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
+              What came of it
+            </h3>
+            <ul class="mt-4 space-y-3">
+              {
+                incident.results.map((result) => (
+                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4 font-instrument text-[15px] leading-relaxed text-[color:var(--p-body2)]">
+                    {result.text}
+                  </li>
+                ))
+              }
+            </ul>
+
             <p class="font-instrument mt-8 text-[13px] leading-relaxed text-[color:var(--p-muted)]">
               {incident.note?.text}
             </p>
@@ -360,109 +356,9 @@ const heroStats = copy.heroStats;
         </div>
       </div>
     </section>
-
-    <!-- The commercial product and the ventures -->
-    <section id="beyond" class="border-t border-[color:var(--p-border)]">
-      <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
-        <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div class="lg:col-span-5">
-            <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-              Commercial product
-            </p>
-            <h2 class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-5xl">
-              <a
-                href={detailPath(productRecord.slug)}
-                class="stretched-link hover:text-[color:var(--p-accent)]"
-              >
-                {productRecord.displayTitle.text}
-              </a>
-            </h2>
-            <p class="font-instrument mt-6 text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-              {productRecord.summary.text}
-            </p>
-            <ul class="font-instrument mt-6 space-y-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-              {
-                productRecord.results.slice(0, 2).map((line) => (
-                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4">{line.text}</li>
-                ))
-              }
-            </ul>
-            <p class="font-geist mt-8 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-              {periodLabel(productRecord) && <span>{periodLabel(productRecord)} / </span>}
-              Lead Project Manager and technical liaison
-            </p>
-          </div>
-
-          <div class="lg:col-span-7">
-            <figure
-              class="overflow-hidden rounded-sm border border-[color:var(--p-border)] bg-[color:var(--p-surface)]"
-            >
-              <Photo
-                photo="energyEyeInstall"
-                class="block"
-                imgClass="aspect-[16/10] w-full object-cover"
-                caption={false}
-                sizes="(min-width: 1024px) 58vw, 100vw"
-              />
-              <figcaption
-                class="font-geist px-5 py-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase"
-              >
-                An Energy Eye node on a live utility meter
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <div class="mt-16">
-          <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-            Ventures and self-directed work
-          </p>
-          <ul class="mt-5">
-            {
-              ventureRecords.map((item) => {
-                const metric = item.metric;
-                return (
-                  <li class="relative border-t border-[color:var(--p-border)]" data-reveal>
-                    <div class="grid gap-3 py-7 lg:grid-cols-12 lg:items-baseline lg:gap-8">
-                      <div class="lg:col-span-4">
-                        <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                          {item.ref}
-                          {periodLabel(item) && <span> / {periodLabel(item)}</span>}
-                        </p>
-                      </div>
-                      <div class="lg:col-span-8">
-                        <h3 class="font-archivo text-[1.15rem] leading-snug font-bold tracking-tight sm:text-2xl">
-                          <a
-                            href={detailPath(item.slug)}
-                            class="stretched-link hover:text-[color:var(--p-accent)]"
-                          >
-                            {item.displayTitle.text}
-                          </a>
-                        </h3>
-                        <p class="font-instrument mt-3 max-w-2xl text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                          {item.summary.text}
-                        </p>
-                        {metric && (
-                          <p class="font-archivo mt-3 text-[15px] font-bold tracking-tight text-[color:var(--p-accent)]">
-                            {metric.value}
-                            <span class="font-instrument ml-2 text-[13px] font-normal tracking-normal text-[color:var(--p-muted)]">
-                              {metric.label}
-                            </span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })
-            }
-          </ul>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- Contact -->
+  <!-- Contact. The card is the last thing on the page. -->
   <footer id="contact" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
     <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
       <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -476,41 +372,13 @@ const heroStats = copy.heroStats;
             Tell me what the plant cannot see.
           </h2>
           <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-            I am based in {site.location} and open to integration, IIoT, and automation roles.
-            The full record, including every engagement and the career history, is on the CV page.
+            I am based in {site.location}. The full record, every engagement and the career
+            history, is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a>.
           </p>
         </div>
 
         <div class="lg:col-span-6">
           <ContactCard />
-
-          <nav aria-label="Footer" class="mt-10">
-            <ul
-              class="font-geist flex flex-wrap gap-x-8 gap-y-2 text-[10px] tracking-[0.24em] uppercase"
-            >
-              <li>
-                <a
-                  class="text-[color:var(--p-muted)] hover:text-[color:var(--p-accent)]"
-                  href="#top">Top</a
-                >
-              </li>
-              <li>
-                <a
-                  class="text-[color:var(--p-muted)] hover:text-[color:var(--p-accent)]"
-                  href="#about">About me</a
-                >
-              </li>
-              <li>
-                <a
-                  class="text-[color:var(--p-muted)] hover:text-[color:var(--p-accent)]"
-                  href="#work">Selected work</a
-                >
-              </li>
-              <li>
-                <a class="text-[color:var(--p-muted)] hover:text-[color:var(--p-accent)]" href="/cv">Full CV</a>
-              </li>
-            </ul>
-          </nav>
         </div>
       </div>
 

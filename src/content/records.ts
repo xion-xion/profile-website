@@ -10,6 +10,7 @@
  * Master Profile the module was built from.
  */
 import {
+  capabilityTracks as capabilityTrackGroups,
   records,
   recordsBySlug,
   workIndex as workIndexGroups,
@@ -82,7 +83,23 @@ export const workIndex = workIndexGroups.map((group) => ({
   items: group.refs.map((slug) => recordsBySlug[slug]),
 }));
 
-/** The records the work index shows, each one once, in the order they appear. */
+/**
+ * The capability tracks, with the record each entry names.
+ *
+ * The module types the reference of an entry as a slug, so an entry that
+ * names a record that does not exist fails the type check.
+ */
+export const capabilityTracks = capabilityTrackGroups.map((track) => ({
+  ...track,
+  entries: track.entries.map((entry) => ({
+    ...entry,
+    record: recordsBySlug[entry.slug],
+  })),
+}));
+
+/**
+ * The records the work index shows, each one once, in the order they appear.
+ */
 export const curatedRecords: MasterProfileRecord[] = [
   ...new Map(
     workIndex

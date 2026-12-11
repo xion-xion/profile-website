@@ -11,6 +11,8 @@
  */
 import '../styles/global.css';
 import { carbon } from '../content/palette';
+import { site } from '../content/master-profile';
+import { cardImage, favicons, person } from '../content/seo';
 
 interface Props {
   /** The page title. */
@@ -25,8 +27,25 @@ const { title, description } = Astro.props;
  * The canonical URL. It is built from the configured site address, so
  * every page points at the production address and nowhere else.
  */
-const site = Astro.site ?? new URL('https://khairisam.pages.dev');
-const canonical = new URL(Astro.url.pathname, site).href;
+const origin = Astro.site ?? new URL('https://khairisam.pages.dev');
+const canonical = new URL(Astro.url.pathname, origin).href;
+
+/**
+ * The address of the social card image.
+ *
+ * It is absolute, because a platform that reads the card does not know
+ * the page it came from and cannot resolve a relative path.
+ */
+const card = new URL(cardImage.path, origin).href;
+
+/**
+ * The structured data of the candidate.
+ *
+ * It is the same block on every page, because it describes the person
+ * and not the page. Every fact in it comes from the generated content
+ * module.
+ */
+const personBlock = person();
 ---
 
 <!doctype html>
@@ -37,6 +56,40 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+
+    <!-- The favicon set, so the site carries its mark in the tab. -->
+    {
+      favicons.map((favicon) => (
+        <link rel={favicon.rel} type={favicon.type} sizes={favicon.sizes} href={favicon.href} />
+      ))
+    }
+
+    <!--
+      The social card. The card of a page carries the title, the
+      description and the address of that page, so a card never points at
+      another page and never states another page's description.
+    -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={site.shortName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content={String(cardImage.width)} />
+    <meta property="og:image:height" content={String(cardImage.height)} />
+    <meta property="og:image:alt" content={cardImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={card} />
+    <meta name="twitter:image:alt" content={cardImage.alt} />
+
+    <!--
+      The structured data of the candidate. It describes the person, so
+      it is the same block on every page, and every fact in it is a fact
+      the Master Profile holds.
+    -->
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personBlock)} />
   </head>
   <body
     class:list={[
@@ -67,7 +120,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     if (reduced.matches) {
-      targets.forEach((el) => el.setAttribute('data-revealed', ''));
+      for (const el of targets) el.setAttribute('data-revealed', '');
     } else {
       const observer = new IntersectionObserver(
         (entries) => {
@@ -80,7 +133,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
         { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
       );
 
-      targets.forEach((el) => observer.observe(el));
+      for (const el of targets) observer.observe(el);
     }
   }
 </script>

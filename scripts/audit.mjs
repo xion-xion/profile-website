@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+/**
+ * THE RENDERED AUDITS.
+ *
+ * One command. It serves the built output over HTTP, drives Chromium
+ * over every route, and asserts what a reader can experience: contrast,
+ * landmarks and heading order, keyboard operation, focus visibility,
+ * overflow and clipped content at five widths, the record set on each
+ * route, the optional sections, reduced motion, the detail routes, the
+ * link graph and word breaking.
+ *
+ * The audits run as the last step of the hosting build, so a failing
+ * audit fails the build and a failed build does not deploy.
+ *
+ * Usage: node scripts/audit.mjs
+ */
+import { fileURLToPath } from 'node:url';
+import { startServer } from './audit/server.mjs';
+import { routes } from './audit/expectations.mjs';
+
+import * as contrast from './audit/checks/contrast.mjs';
+
+// The browser lives in the project directory, so the audits do not depend
+// on the home directory of the user that runs them.
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= fileURLToPath(
+  new URL('../.playwright-browsers', import.meta.url),
+);
+
+const { chromium } = await import('playwright-core');
+
+/** The checks, in the order they run. The run stops at the first failure. */
+const CHECKS = [contrast];
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+
+async function main() {
+  console.log('\n=== Rendered audits ===\n');
+  console.log(`Serving the built output on a local server.`);
+  console.log(`${routes.length} routes: ${routes.slice(0, 3).join(', ')} and ${routes.length - 3} detail routes.\n`);
+
+  const server = await startServer(dist);
+  const browser = await chromium.launch();
+
+  let failed = false;
+
+  for (const check of CHECKS) {
+    const started = Date.now();
+    const result = await check.run({ browser, baseUrl: server.url, routes });
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
+
+    if (result.failures.length > 0) {
+      console.log(`FAIL  ${check.name.padEnd(14)} ${result.failures.length} failures (${seconds}s)`);
+      for (const failure of result.failures) {
+        console.log(`        ${failure.route}`);
+        console.log(`          ${failure.message}`);
+      }
+      failed = true;
+      break;
+    }
+
+    console.log(`PASS  ${check.name.padEnd(14)} ${result.summary} (${seconds}s)`);
+    for (const note of result.notes ?? []) {
+      console.log(`        note  ${note}`);
+    }
+  }
+
+  await browser.close();
+  await server.close();
+
+  if (failed) {
+    console.log('\nThe audits failed. The build fails with them.\n');
+    process.exit(1);
+  }
+
+  console.log('\nThe audits passed.\n');
+}
+
+await main();

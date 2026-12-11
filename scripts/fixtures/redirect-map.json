@@ -1,0 +1,26 @@
+{
+  "source": "Spec #1, Repository and hosting, the fixed map of the twenty old published pages. Ticket #10 copies it here so the link graph audit has something to check against. Ticket #12 builds the live stub from the same map.",
+  "note": "The copy of the map at /home/xion/portfolio-spec-notes/redirect-map.md carries /projects/cv as the target of /projects/project-bursa-ops.html. The spec pins /cv, and /cv is the route the site builds, so the fixture follows the spec. Every other row matches that copy exactly.",
+  "rows": [
+    { "from": "/", "to": "/" },
+    { "from": "/projects/project-aquaculture.html", "to": "/projects/v-01" },
+    { "from": "/projects/project-bursa-ops.html", "to": "/cv" },
+    { "from": "/projects/project-drone.html", "to": "/projects/v-02" },
+    { "from": "/projects/project-energy-eye.html", "to": "/projects/p-01" },
+    { "from": "/projects/project-laundry.html", "to": "/projects/v-03" },
+    { "from": "/projects/project-smart-factory.html", "to": "/" },
+    { "from": "/projects/template.html", "to": "/" },
+    { "from": "/projects/smart-factory/heat-curve-validation.html", "to": "/projects/e-12" },
+    { "from": "/projects/smart-factory/honing-line-phase-1.html", "to": "/projects/e-04" },
+    { "from": "/projects/smart-factory/honing-line-phase-2.html", "to": "/projects/e-06" },
+    { "from": "/projects/smart-factory/intelligent-ac.html", "to": "/projects/e-07" },
+    { "from": "/projects/smart-factory/machine-status-monitoring.html", "to": "/projects/e-03" },
+    { "from": "/projects/smart-factory/plant-5-monitoring.html", "to": "/projects/e-01" },
+    { "from": "/projects/smart-factory/plant-6-monitoring.html", "to": "/projects/e-10" },
+    { "from": "/projects/smart-factory/predictive-vibration-prototype.html", "to": "/projects/e-08" },
+    { "from": "/projects/smart-factory/predictive-vibration-scaling.html", "to": "/projects/e-11" },
+    { "from": "/projects/smart-factory/pressing-line-phase-1.html", "to": "/projects/e-02" },
+    { "from": "/projects/smart-factory/pressing-line-phase-2.html", "to": "/projects/e-05" },
+    { "from": "/projects/smart-factory/slitline-program.html", "to": "/projects/e-09" }
+  ]
+}

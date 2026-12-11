@@ -1,0 +1,9 @@
+# The site is published and meant to be found.
+#
+# Every route is open to the crawlers. The sitemap names every published
+# route, so a crawler can read the whole site from one address.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://khairisam.pages.dev/sitemap-index.xml

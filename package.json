@@ -9,7 +9,8 @@
     "check:palette": "node scripts/check-palette.js",
     "audit:browser": "node scripts/install-browser.mjs",
     "audit": "node scripts/audit.mjs",
-    "audit:proofs": "node scripts/audit/proofs.mjs"
+    "audit:proofs": "node scripts/audit/proofs.mjs",
+    "render:icons": "node scripts/render-icons.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",

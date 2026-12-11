@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="The mark of the site: a device bridged to a node">
+  <title>The mark of the site: a device bridged to a node</title>
+  <!--
+    THE MARK.
+
+    A device on the left, a node on the right, and the bus that bridges
+    them. It is the theme of the site in one shape: physical and digital
+    silos, joined.
+
+    The three colours are the palette of the site and nothing else: the
+    ink of the contact card, the white of the page and the one accent
+    step. The findability audit reads this file and fails if a colour
+    outside the palette appears in it.
+  -->
+  <rect width="32" height="32" rx="6" fill="#161616" />
+  <rect x="2.5" y="9.5" width="10" height="10" rx="1" fill="#ffffff" />
+  <rect x="11.5" y="14.25" width="8" height="3.5" fill="#ffffff" />
+  <rect x="19.5" y="9.5" width="10" height="10" rx="1" fill="#0f62fe" />
+</svg>

@@ -23,6 +23,7 @@
  * metadata.
  */
 import { copy, headline, incident, site } from '../content/master-profile';
+import { navItems, navLabel } from '../content/nav';
 import { curatedRecords, detailPath, sourceRange, workIndex } from '../content/records';
 import CapabilityBlock from './CapabilityBlock.astro';
 import ContactCard from './ContactCard.astro';
@@ -39,9 +40,10 @@ const heroStats = copy.heroStats;
 
 /**
  * The navigation. The item that points at the contact card is the filled
- * action, and the rest are the links a reader scans.
+ * action, and the rest are the links a reader scans. The module holds
+ * the labels, so the navigation and the sections it points at cannot
+ * drift apart.
  */
-const navItems = copy.nav;
 ---
 
 <div class="proof-landing min-h-screen">
@@ -185,7 +187,7 @@ const navItems = copy.nav;
 
           <div class="lg:col-span-7 lg:col-start-6">
             <p class="font-geist text-[10px] tracking-[0.26em] text-[color:var(--p-accent)] uppercase">
-              About me
+              {navLabel('#about')}
             </p>
             <h2
               class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
@@ -212,7 +214,7 @@ const navItems = copy.nav;
             <h2
               class="font-archivo text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl"
             >
-              What are you hiring for?
+              {navLabel('#work')}
             </h2>
             <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
               {curatedRecords.length} of {headline.clientEngagements.value} client engagements, grouped

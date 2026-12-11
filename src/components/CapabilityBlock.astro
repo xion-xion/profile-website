@@ -12,6 +12,7 @@
  * so a reader scanning either one finds the client record.
  */
 import { headline } from '../content/master-profile';
+import { navLabel } from '../content/nav';
 import { capabilityTracks, detailPath } from '../content/records';
 import FullRecordLink from './FullRecordLink.astro';
 ---
@@ -21,7 +22,7 @@ import FullRecordLink from './FullRecordLink.astro';
     <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-5">
         <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-          What I can do
+          {navLabel('#capability')}
         </p>
         <h2
           class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl"

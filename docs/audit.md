@@ -111,10 +111,10 @@ every proof.
 | `links-missing` | a link to `/nowhere` added to the page | 1 failure: "the link to /nowhere answers 404" |
 | `links-anchor` | a link to `#nowhere` added to the page | 1 failure: "the link to #nowhere has nothing to land on in /" |
 | `wrapping-email` | the email address set to `whitespace-nowrap` | 110 failures: "runs 26 pixels past its own box, and it holds the email address" |
-| `seo-card` | the Open Graph title taken off the head | 44 failures: "the Open Graph title is "" and the title of the page is "…"" |
+| `seo-card` | the Open Graph title taken off the head | 88 failures: "the page carries no Open Graph title or no Open Graph description" |
 | `seo-person` | the name in the structured data changed | 22 failures: "the structured data names "Someone else" and the module states "Muhammad Khairi bin Samsudin"" |
 | `seo-favicon` | the favicon set emptied | 66 failures: "the page links no favicon of icon at /favicon.svg" |
-| `findability-robots` | the robots file set to disallow the whole site | 2 failures: "the robots file disallows the whole site, and the site is meant to be found" |
+| `findability-robots` | the robots file set to disallow the whole site | 2 failures: "the robots file allows nothing" |
 | `findability-sitemap` | the sitemap integration taken out of the build | 1 failure: "the sitemap the robots file names answers 404" |
 
 The proofs run against the code as it stands. A proof that no longer breaks

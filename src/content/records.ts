@@ -31,34 +31,11 @@ const KIND_ORDER: Record<RecordKind, number> = {
 
 /**
  * Every record, in the order a reader meets them: the client engagements
- * in time, then the commercial product, then the ventures in time.
+ * in time, then the paid delivery, then the commercial product, then the
+ * ventures in time.
  */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
   (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.start.localeCompare(b.start),
-);
-
-/** The client engagements at E-Apaci, in time. */
-export const clientRecords: MasterProfileRecord[] = allRecords.filter(
-  (record) => record.kind === 'client',
-);
-
-/** The records delivered for Precision Agriculture Robotics, in time. */
-export const deliveryRecords: MasterProfileRecord[] = allRecords.filter(
-  (record) => record.kind === 'delivery',
-);
-
-/** The commercial product. */
-const product = allRecords.find((record) => record.kind === 'product');
-if (!product) {
-  throw new Error('The generated content module holds no commercial product record.');
-}
-
-/** The commercial product, Energy Eye. */
-export const productRecord: MasterProfileRecord = product;
-
-/** The ventures and the self-directed work, in time. */
-export const ventureRecords: MasterProfileRecord[] = allRecords.filter(
-  (record) => record.kind === 'venture',
 );
 
 /**

@@ -1,0 +1,66 @@
+/*
+  THE PRINT SHEET.
+
+  A hiring manager may well print the CV route, so the route prints as a
+  document. The navigation goes, and the contact card loses its chrome and
+  keeps its details. Nothing else leaves the page: the printed page
+  carries the same content as the screen page.
+
+  The sheet is imported by the CV route alone, so it changes nothing on
+  the other routes.
+
+  The rules below are important because they override the utilities of the
+  screen page. A print sheet is the one place where that is the point.
+*/
+@media print {
+  /* The page is a sheet of paper. */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* A link still reads as a link on paper. */
+  a {
+    color: #000000 !important;
+  }
+
+  /* The contact card keeps its details and loses its chrome. */
+  .contact-card {
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .contact-card-label,
+  .contact-card-action {
+    display: none !important;
+  }
+
+  .contact-card-link {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+
+  /* A filled action becomes a line of text. */
+  .print-action {
+    background: none !important;
+    border: 1px solid #000000 !important;
+    border-radius: 0 !important;
+    color: #000000 !important;
+    padding: 0.25rem 0 !important;
+  }
+
+  /* A record never splits across two pages. */
+  .record-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* A heading never sits alone at the foot of a page. */
+  .print-keep {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

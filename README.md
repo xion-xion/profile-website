@@ -16,7 +16,7 @@ Three routes carry the record:
 | Route | What it holds |
 | --- | --- |
 | `/` | The landing page. |
-| `/cv` | The complete record: every client engagement, the hardware and product work, every role, the education and the languages. |
+| `/cv` | The complete record as a table of contents: the fourteen client engagements, the paid delivery for Precision Agriculture Robotics, the commercial product, the two personal ventures, every role, the education and the languages. Every entry links to its full record. |
 | `/projects/<slug>` | One page per record, with the problem, the attribution, the results and the technologies. |
 
 ## The stack
@@ -39,6 +39,19 @@ npm run preview  # serve the built site
 ```
 
 The build writes plain HTML into `dist`. Deploy the contents of that folder.
+
+## The CV route
+
+The CV route is a table of contents for the twenty records, in the four
+groups the content module carries: the client engagements, the paid delivery
+for Precision Agriculture Robotics, the commercial product and the personal
+ventures. It states the job title, the roles without their detail, the
+education and the languages.
+
+The route carries a print sheet, `src/styles/print.css`. It drops the
+navigation and the chrome of the contact card, and keeps the content, so a
+hiring manager who prints the page gets a document. The sheet is imported by
+the route alone, so it changes nothing on the other routes.
 
 ## Where the content comes from
 

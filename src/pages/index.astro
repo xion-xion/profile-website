@@ -1,11 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import Landing from '../components/Landing.astro';
+import { headline } from '../content/master-profile';
+
+/**
+ * The description of the page.
+ *
+ * The figure comes from the content module, so the description can never
+ * state a number the Master Profile does not hold.
+ */
+const description =
+  'A systems integration engineer who works on both sides of the line between a physical ' +
+  `device and the software that reads it: ${headline.clientEngagements.value} client ` +
+  'engagements at E-Apaci, and hardware designed from architecture to deployment.';
 ---
 
 <Base
   title="Khairi Samsudin, systems integration and IIoT engineer"
-  description="A systems integration engineer who works on both sides of the line between a physical device and the software that reads it: fourteen client engagements at E-Apaci, and hardware designed from architecture to deployment."
+  description={description}
 >
   <Landing />
 </Base>

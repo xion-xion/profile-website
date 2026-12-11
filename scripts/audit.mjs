@@ -25,6 +25,7 @@ import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
 import * as keyboard from './audit/checks/keyboard.mjs';
 import * as content from './audit/checks/content.mjs';
+import * as facts from './audit/checks/facts.mjs';
 import * as details from './audit/checks/details.mjs';
 import * as links from './audit/checks/links.mjs';
 import * as motion from './audit/checks/motion.mjs';
@@ -47,6 +48,7 @@ const CHECKS = [
   keyboard,
   responsive,
   content,
+  facts,
   optional,
   motion,
   details,

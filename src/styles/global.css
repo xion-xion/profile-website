@@ -23,8 +23,8 @@
   top: 0;
   z-index: 100;
   padding: 0.75rem 1.25rem;
-  background: #161616;
-  color: #ffffff;
+  background: var(--p-ink);
+  color: var(--p-inkText);
   font-weight: 600;
 }
 

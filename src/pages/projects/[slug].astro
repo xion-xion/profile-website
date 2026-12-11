@@ -15,6 +15,7 @@
 import Base from '../../layouts/Base.astro';
 import ContactCard from '../../components/ContactCard.astro';
 import FullRecordLink from '../../components/FullRecordLink.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import Photo from '../../components/Photo.astro';
 import { casePhotos } from '../../content/case-photos';
 import {
@@ -24,7 +25,8 @@ import {
   site,
   type MasterProfileRecord,
 } from '../../content/master-profile';
-import { allRecords, detailPath, periodLabel, sourceRange } from '../../content/records';
+import { sourceRange } from '../../content/format';
+import { allRecords, detailPath, periodLabel } from '../../content/records';
 
 export function getStaticPaths() {
   return allRecords.map((record, index) => ({
@@ -106,48 +108,7 @@ const problemSource = record.problem
   description={`${record.summary.text} ${record.ref}${period ? `, ${period}` : ''}.`}
 >
   <div class="min-h-screen">
-    <header class="border-b border-[color:var(--p-border)]">
-      <div
-        class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-6 sm:px-10"
-      >
-        <a
-          class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
-          href="/"
-        >
-          {site.shortName} / {site.role}
-        </a>
-        <nav aria-label="Primary">
-          <ul
-            class="font-geist flex flex-wrap gap-x-6 gap-y-1 text-[10px] tracking-[0.24em] uppercase"
-          >
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/"
-              >
-                Back to the site
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/cv"
-              >
-                Full record
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/#contact"
-              >
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </header>
+    <PageHeader item={{ label: 'Full record', href: '/cv' }} />
 
     <main id="main">
       <!-- The record -->
@@ -167,9 +128,15 @@ const problemSource = record.problem
             {record.summary.text}
           </p>
 
-          <p class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]">
-            {record.metric.value}
-            <span class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]">
+          <p
+            class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]"
+            data-metric={record.slug}
+          >
+            <span data-metric-value>{record.metric.value}</span>
+            <span
+              class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]"
+              data-metric-label
+            >
               {record.metric.label}
             </span>
           </p>
@@ -221,7 +188,10 @@ const problemSource = record.problem
       <!-- The problem -->
       {
         (record.problem || record.problemParts.length > 0) && (
-          <section class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
+          <section
+            data-section="problem"
+            class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]"
+          >
             <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
               <div class="grid gap-8 lg:grid-cols-12">
                 <div class="lg:col-span-4">
@@ -234,14 +204,20 @@ const problemSource = record.problem
                 </div>
                 <div class="lg:col-span-7 lg:col-start-6">
                   {record.problem && (
-                    <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    <p
+                      data-problem="statement"
+                      class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]"
+                    >
                       {record.problem.text}
                     </p>
                   )}
                   {record.problemParts.length > 0 && (
-                    <ul class="font-instrument mt-6 space-y-5 text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    <ul
+                      data-problem="parts"
+                      class="font-instrument mt-6 space-y-5 text-[15px] leading-relaxed text-[color:var(--p-body)]"
+                    >
                       {record.problemParts.map((part) => (
-                        <li class="border-l border-[color:var(--p-border)] pl-5">
+                        <li data-problem="part" class="border-l border-[color:var(--p-border)] pl-5">
                           <span class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
                             {part.label}
                           </span>{' '}

@@ -13,6 +13,7 @@
  * Usage: node scripts/check-palette.js
  */
 import { carbon } from '../src/content/palette.ts';
+import { contrastRatio, parseColor } from './wcag.mjs';
 
 /**
  * The pairs the pages render, and the threshold each one needs. Body text
@@ -41,32 +42,10 @@ const PAIRS = [
   ['inkMuted', 'ink', 4.5],
   ['inkAccent', 'ink', 4.5],
   ['accentFill', 'ink', 3],
+  ['printInk', 'printGround', 4.5],
 ];
 
-const hex = (value) => {
-  const clean = value.replace('#', '');
-  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-  return [
-    parseInt(full.slice(0, 2), 16),
-    parseInt(full.slice(2, 4), 16),
-    parseInt(full.slice(4, 6), 16),
-  ];
-};
-
-const luminance = (rgb) => {
-  const [r, g, b] = rgb.map((v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-const ratio = (a, b) => {
-  const l1 = luminance(hex(a));
-  const l2 = luminance(hex(b));
-  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
-  return (hi + 0.05) / (lo + 0.05);
-};
+const ratio = (a, b) => contrastRatio(parseColor(a), parseColor(b));
 
 const vars = {};
 for (const [key, value] of Object.entries(carbon.vars)) {

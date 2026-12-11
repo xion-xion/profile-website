@@ -12,6 +12,7 @@
  * so a reader scanning either one finds the client record.
  */
 import { headline } from '../content/master-profile';
+import { navLabel } from '../content/nav';
 import { capabilityTracks, detailPath } from '../content/records';
 import FullRecordLink from './FullRecordLink.astro';
 ---
@@ -21,7 +22,7 @@ import FullRecordLink from './FullRecordLink.astro';
     <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-5">
         <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-          What I can do
+          {navLabel('#capability')}
         </p>
         <h2
           class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl"
@@ -53,7 +54,7 @@ import FullRecordLink from './FullRecordLink.astro';
               {track.label}
             </h3>
             <p class="font-instrument mt-4 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-              {track.blurb}
+              {track.blurb.text}
             </p>
 
             <ul class="mt-8">
@@ -70,11 +71,18 @@ import FullRecordLink from './FullRecordLink.astro';
                       {entry.record.displayTitle.text}
                     </a>
                   </h4>
-                  {entry.figures.map((figure) => (
-                    <p class="font-instrument mt-3 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body2)]">
-                      {figure.text}
-                    </p>
-                  ))}
+                  <p
+                    class="font-instrument mt-3 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body2)]"
+                    data-metric={entry.slug}
+                  >
+                    <span
+                      class="font-geist font-bold tabular-nums text-[color:var(--p-text)]"
+                      data-metric-value
+                    >
+                      {entry.metric.value}
+                    </span>{' '}
+                    <span data-metric-label>{entry.metric.label}</span>
+                  </p>
                 </li>
               ))}
             </ul>

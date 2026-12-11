@@ -12,6 +12,7 @@
  * being a real link rather than for the handover.
  */
 import { markFocusables, tabWalk } from '../focus.mjs';
+import { pointsOutside } from '../outside-link.mjs';
 
 export const name = 'keyboard';
 
@@ -26,11 +27,6 @@ const readElements = () =>
   }));
 
 /** True when a link points outside the site. */
-function pointsOutside(href) {
-  if (!href) return false;
-  return /^(mailto:|tel:|sms:|https?:\/\/)/i.test(href);
-}
-
 /**
  * Runs the keyboard audit over every route.
  *

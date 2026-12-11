@@ -22,11 +22,12 @@ An unknown check name exits with status 2 and prints the names that exist.
 
 | Check | What it asserts |
 | --- | --- |
-| `contrast` | Every visible text node reaches WCAG AA against the colour behind it. A node over a background image is unknown, and is never counted as a pass. |
+| `contrast` | Every visible text node reaches WCAG AA against the colour behind it. A node over a background image is measured from the pixels of the page the reader sees, and no node is left unmeasured. |
 | `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, and the incident stays on the homepage. |
+| `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
 | `motion` | Under `prefers-reduced-motion: reduce` nothing animates and nothing waits for a scroll. |
 | `details` | Every detail route shows its record, its source range and both neighbours, and the next link chain walks all twenty records. |
@@ -50,9 +51,9 @@ small and the browser version is pinned with the package.
 ## The notes the audits leave
 
 * **Contrast over a background image.** The hero text sits over a photo.
-  The audit cannot know what is behind the text, so it says so and leaves
-  those nodes out of the asserted count. They are never reported as a
-  pass.
+  The audit hides the text, photographs the ground behind it and reads the
+  pixels under the text, so the worst of those pixels is the background the
+  text has to live with. The nodes over a photo are counted with the rest.
 * **The CV PDF.** The PDF is not in the build yet, so the site renders no
   link to it. The link check says that it skipped nothing, so the absence
   is visible rather than silent. If a PDF link ever appears, the check
@@ -69,7 +70,8 @@ every proof.
 
 | Proof | The break | What the check said |
 | --- | --- | --- |
-| `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 56 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
+| `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
+| `contrast-photo` | the name on the homepage set to white over the photograph | 2 failures: ""Khairi" is rgb(255, 255, 255) on rgb(253, 253, 253), contrast 1.02 to 1, and it needs 3 to 1" |
 | `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image jace_panel.webp carries no alt text" |
 | `accessibility-focus` | the focus ring rule set to `outline: none` | 302 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
@@ -77,7 +79,7 @@ every proof.
 | `accessibility-heading` | a track heading changed from `h3` to `h4` | 1 failure: "the heading "Systems and software" is an h4 and follows an h2, which skips a level" |
 | `accessibility-landmark` | the name taken off the navigation landmark | 1 failure: "a navigation landmark carries no name, so a screen reader cannot tell it apart" |
 | `keyboard-order` | a positive tabindex on an early link | 1 failure: "the keyboard reaches "Skip to main content" out of the order of the page" |
-| `keyboard-broken-link` | the contact link pointed at `/nowhere` | 20 failures: "the keyboard follows the link "Contact" to /nowhere and lands on a page that answers 404" |
+| `keyboard-broken-link` | the contact link pointed at `/nowhere` | 21 failures: "the keyboard follows the link "Contact" to /nowhere and lands on a page that answers 404" |
 | `keyboard-inert` | the work index marked inert | 7 failures: "the keyboard never reaches "Full record…" |
 | `responsive-clip` | a capability track clipped and a title held on one line | 17 failures: "at 320 pixels "Automated Manufacturing Data, Honing Lin" is cut off by its section container" |
 | `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
@@ -86,6 +88,9 @@ every proof.
 | `content-extra-record` | one record added to the module's homepage list | 2 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
 | `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
 | `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |
+| `facts-row` | a figure changed on a row of the CV route | 4 failures: "the row "Years in engineering" shows "9.50" and the module states "9.5"" |
+| `facts-range` | the Master Profile lines taken off a block of the CV route | 1 failure: "the block "Summary" does not show the source range "Master Profile lines 3, 7, 106, 120-146, 191-227"" |
+| `facts-metric` | a figure changed on a metric of a capability track | 18 failures: "the metric of E-04 shows "$3,900-$15,600 per month0" and the module states "$3,900-$15,600 per month"" |
 | `optional-problem` | the problem section rendered on every record | 1 failure: "the record states no problem, and the page carries a "The problem" section" |
 | `optional-end` | an end date put on a record that states none | 1 failure: "the record has no end date, and the page shows "Dec 2025 and Dec 2026"" |
 | `motion-reveal` | the reveal left off under reduced motion | 23 failures: "is left out of sight, and it must show without a scroll" |

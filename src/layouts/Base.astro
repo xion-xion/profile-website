@@ -30,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={carbon.vars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,7 +39,6 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <link rel="canonical" href={canonical} />
   </head>
   <body
-    style={carbon.vars}
     class:list={[
       'min-h-screen antialiased bg-[color:var(--p-bg)] text-[color:var(--p-text)] selection:bg-[color:var(--p-accentFill)] selection:text-[color:var(--p-onAccent)]',
     ]}

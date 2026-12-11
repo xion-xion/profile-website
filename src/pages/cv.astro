@@ -20,6 +20,7 @@
  */
 import Base from '../layouts/Base.astro';
 import ContactCard from '../components/ContactCard.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { cvDownload } from '../content/cv-download';
 import {
   contact,
@@ -27,23 +28,25 @@ import {
   headline,
   jobTitle,
   languages,
-  roles,
   site,
-  summaryFigures,
-  summaryFiguresLabel,
-  yearsOfPractice,
 } from '../content/master-profile';
-import {
-  allRecords,
-  detailPath,
-  periodLabel,
-  recordGroups,
-  sourceRange,
-} from '../content/records';
+import { sourceRange, sourceRanges } from '../content/format';
+import { allRecords, cvBlock, detailPath, periodLabel, recordGroups } from '../content/records';
 import '../styles/print.css';
 
 /** The LinkedIn address as the document shows it: no scheme, no trailing slash. */
 const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/**
+ * The three blocks the route shows beyond the twenty records.
+ *
+ * Each block names the heading it shows, the rows it states and the lines
+ * of the Master Profile those rows came from, so the blocks are held to
+ * their source the way the records are.
+ */
+const summary = cvBlock('summary');
+const years = cvBlock('years');
+const experience = cvBlock('experience');
 ---
 
 <Base
@@ -52,40 +55,7 @@ const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(
 >
   <div class="min-h-screen">
     <!-- The frame of the site. The print sheet drops it. -->
-    <header class="print:hidden border-b border-[color:var(--p-border)]">
-      <div
-        class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-6 sm:px-10"
-      >
-        <a
-          class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
-          href="/"
-        >
-          {site.shortName} / {site.role}
-        </a>
-        <nav aria-label="Primary">
-          <ul
-            class="font-geist flex flex-wrap gap-x-6 gap-y-1 text-[10px] tracking-[0.24em] uppercase"
-          >
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/"
-              >
-                Back to the site
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/#contact"
-              >
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </header>
+    <PageHeader class="print:hidden" />
 
     <main id="main" class="mx-auto max-w-4xl px-6 py-10">
       <!-- The head of the document. -->
@@ -121,53 +91,74 @@ const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(
       </section>
 
       <!-- The summary. The figures name their own plant and their own term. -->
-      <section class="mt-7">
+      <section class="mt-7" data-block={summary.id}>
         <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Summary
+          {summary.heading}
         </h2>
-        <dl class="mt-3 text-[13px]">
-          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
-            <dt class="font-instrument">Years in engineering</dt>
-            <dd class="font-geist tabular-nums">
-              {headline.totalEngineeringYears.value} (as of {headline.asOf.text})
-            </dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
-            <dt class="font-instrument">Client engagements delivered</dt>
-            <dd class="font-geist tabular-nums">{headline.clientEngagements.value}</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
-            <dt class="font-instrument">Scoped, quoted and closed by me</dt>
-            <dd class="font-geist tabular-nums">
-              {headline.ownedEndToEnd.value} of {headline.clientEngagements.value}
-            </dd>
-          </div>
-        </dl>
-        <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-          {summaryFiguresLabel}
+        <p class="font-geist mt-2 text-[10px] tracking-[0.14em] text-[color:var(--p-muted)] uppercase">
+          {sourceRanges(summary.sources)}
         </p>
-        <ul class="mt-1 text-[13px]">
+        <dl class="mt-3 text-[13px]">
           {
-            summaryFigures.map((figure) => (
-              <li class="font-instrument border-b border-[color:var(--p-border)] py-1.5">
-                <span class="font-geist font-bold tabular-nums">{figure.value}</span> {figure.term} on {figure.place}
-              </li>
+            summary.rows.map((row) => (
+              <div
+                class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5"
+                data-row={row.label}
+              >
+                <dt class="font-instrument">{row.label}</dt>
+                <dd class="font-geist tabular-nums" data-value>
+                  {row.value}
+                </dd>
+              </div>
             ))
           }
-        </ul>
+        </dl>
+        {
+          summary.figures.length > 0 && (
+            <>
+              <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+                {summary.figuresLabel}
+              </p>
+              <ul class="mt-1 text-[13px]">
+                {summary.figures.map((figure) => (
+                  <li
+                    class="font-instrument border-b border-[color:var(--p-border)] py-1.5"
+                    data-figure={figure.ref}
+                  >
+                    <span class="font-geist font-bold tabular-nums" data-value>
+                      {figure.value}
+                    </span>{' '}
+                    {figure.label}
+                    <span class="font-geist ml-2 text-[10px] tracking-[0.14em] text-[color:var(--p-muted)] uppercase">
+                      {figure.ref}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
       </section>
 
       <!-- The years, and the domain each of them went into. -->
-      <section class="mt-7">
+      <section class="mt-7" data-block={years.id}>
         <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Years by domain
+          {years.heading}
         </h2>
+        <p class="font-geist mt-2 text-[10px] tracking-[0.14em] text-[color:var(--p-muted)] uppercase">
+          {sourceRanges(years.sources)}
+        </p>
         <ul class="mt-3 grid gap-x-8 text-[13px] sm:grid-cols-2">
           {
-            yearsOfPractice.map((entry) => (
-              <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
-                <span class="font-instrument">{entry.label}</span>
-                <span class="font-geist tabular-nums">{entry.years.value} yrs</span>
+            years.rows.map((row) => (
+              <li
+                class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1"
+                data-row={row.label}
+              >
+                <span class="font-instrument">{row.label}</span>
+                <span class="font-geist tabular-nums" data-value>
+                  {row.value}
+                </span>
               </li>
             ))
           }
@@ -175,19 +166,23 @@ const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(
       </section>
 
       <!-- The roles. The detail of a role is not here, so the incident stays on the homepage. -->
-      <section class="mt-7">
+      <section class="mt-7" data-block={experience.id}>
         <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Experience
+          {experience.heading}
         </h2>
+        <p class="font-geist mt-2 text-[10px] tracking-[0.14em] text-[color:var(--p-muted)] uppercase">
+          {sourceRanges(experience.sources)}
+        </p>
         <ol class="mt-3 space-y-3">
           {
-            roles.map((role) => (
-              <li>
-                <p class="font-instrument font-semibold">
-                  {role.title.text}, {role.company.text}
-                </p>
-                <p class="font-geist text-[11px] tracking-[0.12em] text-[color:var(--p-body3)] uppercase">
-                  {role.period.text}
+            experience.rows.map((row) => (
+              <li data-row={row.label}>
+                <p class="font-instrument font-semibold">{row.label}</p>
+                <p
+                  class="font-geist text-[11px] tracking-[0.12em] text-[color:var(--p-body3)] uppercase"
+                  data-value
+                >
+                  {row.value}
                 </p>
               </li>
             ))

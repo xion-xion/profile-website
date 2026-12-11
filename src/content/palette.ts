@@ -59,5 +59,12 @@ export const carbon: Palette = {
     '--p-scrimHeader': 'rgba(255, 255, 255, 0.96)',
     '--p-scrimHeaderMid': 'rgba(255, 255, 255, 0.9)',
     '--p-scrimHeaderEnd': 'rgba(255, 255, 255, 0.8)',
+    /*
+      The print sheet's own ground and ink. A printed page is black on
+      white, whatever the screen shows, so the sheet carries two steps of
+      its own and the site never names a colour outside this constant.
+    */
+    '--p-printGround': '#ffffff',
+    '--p-printInk': '#000000',
   },
 };

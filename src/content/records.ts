@@ -2,7 +2,7 @@
  * THE RECORD LAYER.
  *
  * A view over the generated content module. The module holds the records
- * and the copy; this file holds the order a reader meets the records in,
+ * and the copy. This file holds the order a reader meets the records in
  * and the helpers the pages share.
  *
  * Nothing here states a fact. Every value comes from the generated
@@ -11,23 +11,24 @@
  */
 import {
   capabilityTracks as capabilityTrackGroups,
+  cvBlocks as cvBlockGroups,
   recordGroups as recordGroupGroups,
   records,
   recordsBySlug,
   workIndex as workIndexGroups,
+  type CvBlock,
   type MasterProfileRecord,
-  type RecordKind,
   type Slug,
-  type SourceRange,
 } from './master-profile';
 
-/** The order the kinds of record meet a reader in. */
-const KIND_ORDER: Record<RecordKind, number> = {
-  client: 0,
-  delivery: 1,
-  product: 2,
-  venture: 3,
-};
+/**
+ * The order the kinds of record meet a reader in.
+ *
+ * The groups of the module hold the kinds in the order they are read, so
+ * the order is read from the groups rather than written out a second
+ * time.
+ */
+const kindOrder = new Map(recordGroupGroups.map((group, index) => [group.id, index]));
 
 /**
  * Every record, in the order a reader meets them: the client engagements
@@ -35,7 +36,9 @@ const KIND_ORDER: Record<RecordKind, number> = {
  * ventures in time.
  */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
-  (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.start.localeCompare(b.start),
+  (a, b) =>
+    (kindOrder.get(a.kind) ?? 0) - (kindOrder.get(b.kind) ?? 0) ||
+    a.start.localeCompare(b.start),
 );
 
 /**
@@ -108,11 +111,15 @@ export const curatedRecords: MasterProfileRecord[] = [
 ];
 
 /**
- * The source range of a fact, as the site states it.
+ * The block of the complete record with the given id.
  *
- * The range points at the lines of the Master Profile the fact came from,
- * so a reader can open the profile and read the same words.
+ * The CV route shows three blocks beyond the twenty records, and a block
+ * the module does not hold is a build error, not a missing section.
  */
-export function sourceRange(source: SourceRange): string {
-  return `Master Profile lines ${source.start}-${source.end}`;
+export function cvBlock(id: string): CvBlock {
+  const block = cvBlockGroups.find((entry) => entry.id === id);
+  if (!block) {
+    throw new Error(`the content module holds no block with the id ${id}`);
+  }
+  return block;
 }

@@ -83,11 +83,26 @@ export const incidentNarrative = (incident.problem?.text ?? '').slice(0, 80);
 /**
  * The records that must not appear on the site.
  *
- * The generated module marks an omitted record with a comment at the
- * position where it would sit. The audit reads that marker, so the list
- * of forbidden records never drifts from the module.
+ * The Master Profile does not document these records yet, so no route may
+ * name them. The list is pinned here, because a list that is read out of
+ * the generated module can go empty without anyone noticing, and a check
+ * with an empty list checks nothing. The module keeps its own omission
+ * marker, and the content check reads the module to prove the marker is
+ * still there.
  */
-export function omittedNames() {
+export const forbiddenRecordNames = ['Bursa Ops'];
+
+/**
+ * The records the module marks as omitted.
+ *
+ * The module marks each omitted record with a comment at the place it
+ * would sit, because the spec asks for the marker. The content check
+ * reads the markers, so the pinned list and the module cannot drift
+ * apart.
+ *
+ * @returns {string[]} the names the module marks.
+ */
+export function moduleOmissionMarkers() {
   const source = readFileSync(
     fileURLToPath(new URL('../../src/content/master-profile.ts', import.meta.url)),
     'utf8',

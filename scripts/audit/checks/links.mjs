@@ -10,12 +10,19 @@
  * PDF that does appear is skipped with a note instead of failing the
  * build.
  */
-import { redirectMap } from '../expectations.mjs';
+import { allRecords, redirectMap } from '../expectations.mjs';
+import { pointsOutside } from '../outside-link.mjs';
 
 export const name = 'links';
 
-/** The routes the redirect map must carry. */
-const MAP_ROWS = 20;
+/**
+ * The rows the redirect map must carry.
+ *
+ * The map sends one old path of the site to each record the site
+ * publishes, so the number of rows is the number of records. The count
+ * comes from the content module, so it cannot drift from it.
+ */
+const MAP_ROWS = allRecords.length;
 
 /**
  * Runs the link graph audit.
@@ -50,7 +57,7 @@ export async function run({ browser, baseUrl, routes }) {
 
     for (const href of page_.links) {
       if (!href) continue;
-      if (/^(mailto:|tel:|sms:|https?:\/\/)/i.test(href)) {
+      if (pointsOutside(href)) {
         outside += 1;
         continue;
       }

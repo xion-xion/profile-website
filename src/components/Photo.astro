@@ -1,0 +1,52 @@
+---
+/**
+ * A photo with an honest caption.
+ *
+ * The caption says what the picture actually shows. A dashboard of the
+ * pressing line is never captioned as if it were a photo of one project.
+ *
+ * The image goes through the Astro image pipeline, so every picture is
+ * served at the size the reader's screen needs.
+ */
+import { Image } from 'astro:assets';
+import { photos, type PhotoKey } from '../content/images';
+
+interface Props {
+  photo: PhotoKey;
+  class?: string;
+  /** Extra classes for the image element. Accepts a string or a list. */
+  imgClass?: string | string[];
+  /** Show the caption under the image. */
+  caption?: boolean;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+}
+
+const {
+  photo,
+  class: className = '',
+  imgClass = '',
+  caption = true,
+  loading = 'lazy',
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+} = Astro.props;
+
+const item = photos[photo];
+---
+
+<figure class:list={['block', className]}>
+  <Image
+    src={item.asset}
+    alt={item.alt}
+    class:list={['block h-full w-full object-cover', imgClass]}
+    widths={[400, 800, 1200, 1600]}
+    sizes={sizes}
+    loading={loading}
+    decoding="async"
+  />
+  {
+    caption && (
+      <figcaption class="mt-2 text-xs leading-relaxed opacity-60">{item.caption}</figcaption>
+    )
+  }
+</figure>

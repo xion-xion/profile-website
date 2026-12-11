@@ -13,6 +13,7 @@ build, so a broken build does not deploy.
 npm run build        # the palette check, the type check, the build, the browser, the audits
 npm run audit        # the audits alone, against the site in dist/
 node scripts/audit.mjs contrast   # one check alone
+npm run audit:proofs   # every proof: break the site, run the check, put the site back
 ```
 
 An unknown check name exits with status 2 and prints the names that exist.
@@ -99,6 +100,12 @@ every proof.
 The proofs run against the code as it stands. A proof that no longer breaks
 the site is not a proof, so the table is checked with every change to the
 audits.
+
+`npm run audit:proofs` runs them all. It breaks the site, builds it, runs
+one check, reads what the check said, and puts the site back, once per
+proof. It refuses to run when the working tree carries changes under
+`src/`, because it restores that folder with git. The output of every
+proof lands in `.proofs/`, which is not in the repository.
 
 ## What the audits found
 

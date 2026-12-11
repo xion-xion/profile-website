@@ -92,7 +92,12 @@ the failure proofs are run:
 ```bash
 node scripts/audit.mjs contrast
 node scripts/audit.mjs keyboard
+npm run audit:proofs
 ```
+
+`npm run audit:proofs` proves every rule can fail. It breaks the site on
+purpose, builds it, runs one check, reads what the check said and puts the
+site back. It refuses to run over uncommitted work under `src/`.
 
 `docs/audit.md` holds the failure proof of every check and the notes on the
 browser recipe.

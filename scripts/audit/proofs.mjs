@@ -1,0 +1,396 @@
+#!/usr/bin/env node
+/**
+ * THE FAILURE PROOFS.
+ *
+ * A check that has never failed is a check that may never work. This
+ * script breaks the site on purpose, builds it, runs one audit check,
+ * reads what the check said, and puts the site back.
+ *
+ * Every rule the audits assert has a proof here. A proof that no longer
+ * breaks the site is not a proof, so the proofs are run against the code
+ * as it stands.
+ *
+ * The script refuses to run when the working tree carries changes under
+ * `src/`, because it restores that folder with git and it will not throw
+ * away work.
+ *
+ * Usage: node scripts/audit/proofs.mjs [name ...]
+ *
+ * With no argument every proof runs. With the name of one proof, only
+ * that proof runs.
+ */
+import { execFileSync, execSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const out = fileURLToPath(new URL('../../.proofs/', import.meta.url));
+
+/**
+ * The proofs.
+ *
+ * Each one names the check it proves, and the edits that break the site.
+ * The edits are matched once and once only, so a proof that no longer
+ * lands on the code it was written for says so instead of breaking
+ * something else.
+ */
+const PROOFS = [
+  {
+    name: 'contrast-contrast',
+    check: 'contrast',
+    edits: [['src/content/palette.ts', "'--p-body2': '#525252',", "'--p-body2': '#c9c9c9',"]],
+  },
+  {
+    name: 'accessibility-alt',
+    check: 'accessibility',
+    edits: [['src/components/Photo.astro', 'alt={item.alt}', 'alt=""']],
+  },
+  {
+    name: 'accessibility-focus',
+    check: 'accessibility',
+    edits: [['src/styles/global.css', 'outline: 3px solid currentColor;', 'outline: none;']],
+  },
+  {
+    name: 'accessibility-skip',
+    check: 'accessibility',
+    edits: [
+      [
+        'src/layouts/Base.astro',
+        '<a class="skip-link" href="#main">',
+        '<a class="skip-link" href="#top">',
+      ],
+    ],
+  },
+  {
+    name: 'accessibility-h1',
+    check: 'accessibility',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '        Khairi<br />Samsudin\n      </h1>',
+        '        Khairi<br />Samsudin\n      </h1>\n      <h1 class="font-archivo text-3xl">A second heading</h1>',
+      ],
+    ],
+  },
+  {
+    name: 'accessibility-heading',
+    check: 'accessibility',
+    edits: [
+      [
+        'src/components/CapabilityBlock.astro',
+        '<h3 class="font-archivo text-[1.6rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-[2rem]">\n              {track.label}\n            </h3>',
+        '<h4 class="font-archivo text-[1.6rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-[2rem]">\n              {track.label}\n            </h4>',
+      ],
+    ],
+  },
+  {
+    name: 'accessibility-landmark',
+    check: 'accessibility',
+    edits: [['src/components/Landing.astro', '<nav aria-label="Primary" class="ml-auto">', '<nav class="ml-auto">']],
+  },
+  {
+    name: 'keyboard-order',
+    check: 'keyboard',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '          href="/cv"\n        >\n          Full CV',
+        '          href="/cv"\n          tabindex="1"\n        >\n          Full CV',
+      ],
+    ],
+  },
+  {
+    name: 'keyboard-broken-link',
+    check: 'keyboard',
+    edits: [['src/pages/projects/[slug].astro', 'href="/#contact"', 'href="/nowhere"']],
+  },
+  {
+    name: 'keyboard-inert',
+    check: 'keyboard',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '<section id="work" class="border-t border-[color:var(--p-border)]">',
+        '<section id="work" inert class="border-t border-[color:var(--p-border)]">',
+      ],
+    ],
+  },
+  {
+    name: 'responsive-clip',
+    check: 'responsive',
+    edits: [
+      [
+        'src/components/CapabilityBlock.astro',
+        '<section data-reveal>',
+        '<section data-reveal class="min-w-0 overflow-hidden">',
+      ],
+      [
+        'src/components/CapabilityBlock.astro',
+        '<h4 class="font-archivo mt-1.5',
+        '<h4 class="font-archivo whitespace-nowrap mt-1.5',
+      ],
+    ],
+  },
+  {
+    name: 'responsive-overflow',
+    check: 'responsive',
+    edits: [
+      [
+        'src/pages/cv.astro',
+        'class="font-instrument text-[14px] font-semibold hover:text-[color:var(--p-accent)]"',
+        'class="font-instrument whitespace-nowrap text-[14px] font-semibold hover:text-[color:var(--p-accent)]"',
+      ],
+    ],
+  },
+  {
+    name: 'content-bursa',
+    check: 'content',
+    edits: [
+      [
+        'src/pages/cv.astro',
+        '          {allRecords.length} records in four groups. Every entry links to its full record.\n        </p>',
+        '          {allRecords.length} records in four groups. Every entry links to its full record.\n        </p>\n        <p>Bursa Ops</p>',
+      ],
+    ],
+  },
+  {
+    name: 'content-cv-set',
+    check: 'content',
+    edits: [
+      [
+        'src/pages/cv.astro',
+        'group.records.map((record) => (',
+        "group.records.filter((entry) => entry.slug !== 'e-01').map((record) => (",
+      ],
+    ],
+  },
+  {
+    name: 'content-extra-record',
+    check: 'content',
+    edits: [['src/content/master-profile.ts', '    refs: ["e-04", "e-12"],', '    refs: ["e-04", "e-12", "e-11"],']],
+  },
+  {
+    name: 'content-incident',
+    check: 'content',
+    edits: [
+      ['src/pages/cv.astro', '  headline,\n  jobTitle,', '  headline,\n  incident,\n  jobTitle,'],
+      [
+        'src/pages/cv.astro',
+        '        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">\n          {allRecords.length} records in four groups.',
+        '        <h2 class="font-archivo text-2xl">{incident.title.text}</h2>\n        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">\n          {allRecords.length} records in four groups.',
+      ],
+    ],
+  },
+  {
+    name: 'content-narrative',
+    check: 'content',
+    edits: [
+      ['src/pages/cv.astro', '  headline,\n  jobTitle,', '  headline,\n  incident,\n  jobTitle,'],
+      [
+        'src/pages/cv.astro',
+        '        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">\n          {allRecords.length} records in four groups.',
+        '        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">{incident.problem?.text}</p>\n        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">\n          {allRecords.length} records in four groups.',
+      ],
+    ],
+  },
+  {
+    name: 'optional-problem',
+    check: 'optional',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '        (record.problem || record.problemParts.length > 0) && (',
+        '        true && (',
+      ],
+    ],
+  },
+  {
+    name: 'optional-end',
+    check: 'optional',
+    edits: [
+      [
+        'src/content/master-profile.ts',
+        'period: { text: "Dec 2025 - Present", source: { start: 868, end: 868 } },',
+        'period: { text: "Dec 2025 - Dec 2026", source: { start: 868, end: 868 } },',
+      ],
+    ],
+  },
+  {
+    name: 'motion-reveal',
+    check: 'motion',
+    edits: [
+      ['src/layouts/Base.astro', 'if (reduced.matches) {', 'if (false) {'],
+      [
+        'src/styles/global.css',
+        '  [data-reveal] {\n    opacity: 1;\n    transform: none;\n  }\n}',
+        '}',
+      ],
+    ],
+  },
+  {
+    name: 'motion-animation',
+    check: 'motion',
+    edits: [
+      [
+        'src/styles/global.css',
+        '/* Every focusable element keeps a visible focus ring. */',
+        '@keyframes audit-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n\n.proof-landing {\n  animation: audit-spin 1s linear infinite !important;\n}\n\n/* Every focusable element keeps a visible focus ring. */',
+      ],
+    ],
+  },
+  {
+    name: 'details-source',
+    check: 'details',
+    edits: [['src/pages/projects/[slug].astro', 'Source: {sourceRange(record.source)}', 'Source: Master Profile']],
+  },
+  {
+    name: 'details-next',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '                <li>\n                  <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">\n                    Next\n                  </p>\n                  <a\n                    class="font-archivo mt-2 block text-lg leading-snug font-bold tracking-tight hover:text-[color:var(--p-accent)]"\n                    href={detailPath(next.slug)}\n                  >\n                    {next.displayTitle.text}\n                  </a>\n                </li>\n',
+        '',
+      ],
+    ],
+  },
+  {
+    name: 'details-heading',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '            {record.displayTitle.text}\n          </h1>',
+        '            {record.title.text}\n          </h1>',
+      ],
+    ],
+  },
+  {
+    name: 'links-missing',
+    check: 'links',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a>.',
+        'is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a> and <a href="/nowhere">nowhere</a>.',
+      ],
+    ],
+  },
+  {
+    name: 'links-anchor',
+    check: 'links',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a>.',
+        'is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a> and <a href="#nowhere">nowhere</a>.',
+      ],
+    ],
+  },
+  {
+    name: 'wrapping-email',
+    check: 'wrapping',
+    edits: [
+      [
+        'src/components/ContactCard.astro',
+        'font-bold tracking-tight break-all text-[color:var(--p-inkText)]',
+        'font-bold tracking-tight whitespace-nowrap text-[color:var(--p-inkText)]',
+      ],
+    ],
+  },
+];
+
+/** Puts the site back. */
+function restore() {
+  execSync('git checkout -- src/', { cwd: repo });
+}
+
+/** The lines of the audit output that carry the verdict. */
+function verdict(output) {
+  const lines = output.split('\n');
+  const start = lines.findIndex((line) => line.startsWith('FAIL'));
+  if (start === -1) return { headline: 'no failure', detail: '' };
+  // The route of a failure is indented by eight spaces and the message by
+  // ten, so the message is the deeper of the two.
+  const detail = lines.slice(start + 1).find((line) => /^ {10}\S/.test(line)) ?? '';
+  return { headline: lines[start].trim(), detail: detail.trim() };
+}
+
+// The tree must be clean, because the script restores src/ with git.
+const dirty = execSync('git status --porcelain -- src/', { cwd: repo, encoding: 'utf8' }).trim();
+if (dirty) {
+  console.log('The working tree carries changes under src/. The proofs restore that folder with git,');
+  console.log('so they will not run over unsaved work. Commit or stash the changes and run them again.');
+  process.exit(1);
+}
+
+mkdirSync(out, { recursive: true });
+
+const asked = process.argv.slice(2);
+const proofs = asked.length === 0 ? PROOFS : PROOFS.filter((proof) => asked.includes(proof.name));
+if (proofs.length === 0) {
+  console.log(`No proof is called ${asked.join(', ')}.`);
+  process.exit(2);
+}
+
+console.log(`\n=== ${proofs.length} failure proofs ===\n`);
+console.log('Every proof breaks the site on purpose, builds it, runs one check and puts the site back.\n');
+
+const summary = [];
+
+for (const proof of proofs) {
+  restore();
+
+  let broken = null;
+  for (const [file, from, to] of proof.edits) {
+    const path = `${repo}${file}`;
+    const text = readFileSync(path, 'utf8');
+    const count = text.split(from).length - 1;
+    if (count !== 1) {
+      broken = `the mutation does not match exactly once in ${file} (found ${count})`;
+      break;
+    }
+    writeFileSync(path, text.replace(from, to));
+  }
+
+  if (broken) {
+    summary.push([proof.name, 'NOT A PROOF', broken]);
+    console.log(`${proof.name.padEnd(22)} NOT A PROOF. ${broken}`);
+    restore();
+    continue;
+  }
+
+  let buildLog = '';
+  try {
+    buildLog = execFileSync('npx', ['astro', 'build'], { cwd: repo, encoding: 'utf8', stdio: 'pipe' });
+  } catch (error) {
+    buildLog = `${error.stdout ?? ''}${error.stderr ?? ''}`;
+  }
+
+  if (buildLog.includes('[ERROR]')) {
+    writeFileSync(`${out}${proof.name}.build.log`, buildLog);
+    summary.push([proof.name, 'NOT A PROOF', 'the build failed']);
+    console.log(`${proof.name.padEnd(22)} NOT A PROOF. The build failed, so the check never ran.`);
+    restore();
+    continue;
+  }
+
+  let output = '';
+  try {
+    output = execFileSync('node', ['scripts/audit.mjs', proof.check], { cwd: repo, encoding: 'utf8' });
+  } catch (error) {
+    output = String(error.stdout ?? '');
+  }
+
+  writeFileSync(`${out}${proof.name}.txt`, output);
+
+  const { headline, detail } = verdict(output);
+  summary.push([proof.name, headline, detail]);
+  console.log(`${proof.name.padEnd(22)} ${headline}`);
+  if (detail) console.log(`${' '.repeat(23)}${detail}`);
+
+  restore();
+}
+
+writeFileSync(`${out}summary.tsv`, summary.map((row) => row.join('\t')).join('\n') + '\n');
+console.log(`\nThe output of every proof is in ${out}\n`);

@@ -60,7 +60,8 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
   output over HTTP and drive Chromium over every route. They are the last
   step of the build, so a failed audit fails the build. The browser is the
   Chromium headless shell, installed into `.playwright-browsers/` with no
-  root and no system packages. See `docs/audit.md`.
+  root and no system packages. `npm run audit:proofs` proves every rule
+  can fail. See `docs/audit.md`.
 
 ---
 

@@ -28,6 +28,7 @@ import {
   allRecords,
   clientRecords,
   detailPath,
+  periodLabel,
   productRecord,
   ventureRecords,
 } from '../content/records';
@@ -177,7 +178,7 @@ import {
               clientRecords.map((record) => (
                 <tr class="align-top">
                   <td class="font-geist border-b border-[color:var(--p-border)] py-1.5 pr-3 whitespace-nowrap text-[color:var(--p-body3)]">
-                    {record.period.text}
+                    {periodLabel(record)}
                   </td>
                   <td class="font-instrument border-b border-[color:var(--p-border)] py-1.5 pr-3">
                     <a
@@ -233,7 +234,8 @@ import {
                     {record.displayTitle.text}
                   </a>{' '}
                   <span class="font-geist text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                    {record.ref} · {record.period.text}
+                    {record.ref}
+                    {periodLabel(record) && <span> · {periodLabel(record)}</span>}
                   </span>
                 </p>
                 <p class="font-instrument text-[12px] leading-relaxed text-[color:var(--p-body2)]">

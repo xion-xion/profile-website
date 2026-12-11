@@ -69,12 +69,33 @@ repository name.
 
 ## Checks
 
-`npm run build` runs three gates:
+`npm run build` runs five gates:
 
 1. `npm run check:palette` computes the WCAG contrast for every colour pair
    the pages render, and fails the build when a pair falls short.
 2. `astro check` type checks the Astro components and the TypeScript.
 3. `astro build` writes the static site.
+4. `npm run audit:browser` installs the Chromium headless shell into
+   `.playwright-browsers/`, with no root and no system packages.
+5. `npm run audit` serves `dist/` over HTTP and drives Chromium over every
+   route. It checks the contrast of every visible text node, one `h1` per
+   page, the heading order, the landmarks, the alt text, the skip link, the
+   focus rings, the keyboard order and operation, the overflow and the
+   clipped content at five widths, the record set on every route, the
+   optional sections, the reduced motion, the detail routes, the link graph
+   and the word breaking. A failure fails the build, so a broken build does
+   not deploy.
+
+The audit takes the name of one check to run that check alone, which is how
+the failure proofs are run:
+
+```bash
+node scripts/audit.mjs contrast
+node scripts/audit.mjs keyboard
+```
+
+`docs/audit.md` holds the failure proof of every check and the notes on the
+browser recipe.
 
 ## The branches
 

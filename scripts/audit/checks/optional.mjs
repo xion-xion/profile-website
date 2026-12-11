@@ -51,8 +51,8 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
-  let withoutProblem = 0;
-  let withoutEnd = 0;
+  let problemless = 0;
+  let endless = 0;
 
   for (const record of allRecords) {
     const route = `/projects/${record.slug}`;
@@ -65,6 +65,9 @@ export async function run({ browser, baseUrl, routes }) {
     const hasProblem = record.problem !== null || record.problemParts.length > 0;
     const showsProblem = shown.headings.includes(PROBLEM_HEADING);
 
+    if (!hasProblem) problemless += 1;
+    if (!record.end) endless += 1;
+
     if (hasProblem && !showsProblem) {
       failures.push({
         route,
@@ -76,7 +79,6 @@ export async function run({ browser, baseUrl, routes }) {
         route,
         message: `the record states no problem, and the page carries a "${PROBLEM_HEADING}" section`,
       });
-      withoutProblem += 1;
     }
 
     // The page shows the period the Master Profile states.
@@ -97,7 +99,6 @@ export async function run({ browser, baseUrl, routes }) {
           message: `the record has no end date, and the page shows "${dates.join(' and ')}"`,
         });
       }
-      withoutEnd += 1;
     }
   }
 
@@ -108,7 +109,7 @@ export async function run({ browser, baseUrl, routes }) {
     notes,
     summary:
       `${allRecords.length} detail routes follow the Master Profile: ` +
-      `${withoutProblem} record without a problem carries no problem section, ` +
-      `${withoutEnd} record without an end date carries no end date`,
+      `${problemless} record carries no problem section because it states no problem, ` +
+      `${endless} record carries no end date because it states none`,
   };
 }

@@ -2,7 +2,7 @@
  * THE RECORD LAYER.
  *
  * A view over the generated content module. The module holds the records
- * and the copy; this file holds the order a reader meets the records in,
+ * and the copy. This file holds the order a reader meets the records in
  * and the helpers the pages share.
  *
  * Nothing here states a fact. Every value comes from the generated

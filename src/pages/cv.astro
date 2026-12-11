@@ -18,7 +18,6 @@ import {
   contact,
   education,
   headline,
-  incident,
   languages,
   roles,
   site,
@@ -266,15 +265,6 @@ import {
             {languages.map((language) => <li>{language.name.text}: {language.level.text}</li>)}
           </ul>
         </div>
-      </section>
-
-      <section class="mt-7">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          A failure and a recovery
-        </h2>
-        <p class="font-instrument mt-2 text-[13px] leading-relaxed text-[color:var(--p-body2)]">
-          {incident.note?.text}
-        </p>
       </section>
 
       <section class="mt-7">

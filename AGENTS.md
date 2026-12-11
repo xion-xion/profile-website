@@ -6,6 +6,7 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ---
 
 ## 1. Context and purpose
+
 * **Target profile:** System Integration and IIoT specialist.
 * **Core theme:** "Bridging physical and digital silos to deliver real ROI."
 * **Tech stack:** Astro 7, Tailwind 4 through the Vite plugin, vanilla CSS, ES6.
@@ -14,14 +15,45 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ---
 
 ## 2. Dev environment
+
 * **Install:** `npm install`
 * **Run locally:** `npm run dev`
-* **Build:** `npm run build`. It runs the palette check, the type check, the build, the browser install and the rendered audits.
+* **Build:** `npm run build`. It runs the palette check, the type check, the build, the browser install and the rendered audits. All of it must pass.
 * **Serve the built site:** `npm run preview`
 
 ---
 
-## 3. Reference pointers
+## 3. The file layout
+
+```
+├── AGENTS.md                this guide
+├── README.md                what the site is and how to run it
+├── GLOSSARY.md              the words the site uses for itself
+├── astro.config.mjs         the site address, the output directory, the Tailwind plugin
+├── package.json             the scripts, including the build gate
+├── docs/
+│   ├── adr/                 the decisions that were hard to reverse
+│   ├── agents/              the issue tracker, the triage labels, the domain docs
+│   └── audit.md             the rendered audits and the failure proof of every rule
+├── scripts/
+│   ├── check-palette.js     the WCAG check on the palette constant
+│   ├── install-browser.mjs  the Chromium headless shell, no root, no system packages
+│   ├── audit.mjs            the rendered audits
+│   ├── audit/               the audit checks and the failure proofs
+│   └── fixtures/            the copy of the redirect map the link graph audit checks
+└── src/
+    ├── assets/              the images, imported so the build optimises them
+    ├── components/          Landing, CapabilityBlock, ContactCard, FullRecordLink, PageHeader, Photo
+    ├── content/             the content layer
+    ├── layouts/             Base.astro, the frame of every page and the one script
+    ├── pages/               index.astro, cv.astro, projects/[slug].astro
+    └── styles/              global.css, print.css, fonts.css
+```
+
+---
+
+## 4. Reference pointers
+
 * **Source of truth (read only):** the Master Profile, which lives in the
   private profile repository. The site never reads it. Every metric on the
   site is a value the Master Profile states, and every record carries the
@@ -40,10 +72,14 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
   `src/styles/print.css`.
 * **Pages:** `src/pages/`. Components: `src/components/`. Shared layout:
   `src/layouts/Base.astro`.
+* **Vocabulary:** `GLOSSARY.md` holds the terms the site uses for itself.
+  Use those words. Read `docs/adr/` before you change the hosting, the
+  framework, the palette or the content pipeline.
 
 ---
 
-## 4. Key rules
+## 5. Key rules
+
 * **One script.** The scroll reveal observer in `src/layouts/Base.astro` is the
   only script on the site. No framework, no hydration islands, no theme
   switch, no variant switcher and no variant query parameter.
@@ -56,12 +92,26 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * **Reduced motion.** The reveal observer does not install when the reader
   asks for reduced motion, and nothing on the site moves on its own.
 * **Assets** live in `src/assets/` and are imported, so the build optimises them.
+* **The build is the gate.** `npm run build` runs the palette check, the type
+  check, the build, the browser install and the rendered audits. A failure at
+  any step fails the build, and a failed build does not deploy.
 * **The rendered audits** live in `scripts/audit/`. They serve the built
   output over HTTP and drive Chromium over every route. They are the last
   step of the build, so a failed audit fails the build. The browser is the
   Chromium headless shell, installed into `.playwright-browsers/` with no
   root and no system packages. `npm run audit:proofs` proves every rule
   can fail. See `docs/audit.md`.
+
+---
+
+## 6. Style
+
+* Write plain English. Use the everyday word for the thing.
+* Keep sentences short. Use the active voice.
+* Use a hyphen between clauses and a period between sentences.
+* Do not use an em dash. Do not put a semicolon between clauses.
+* Name the file, the command, the number and the unit. A reader has to be
+  able to act on what you wrote.
 
 ---
 

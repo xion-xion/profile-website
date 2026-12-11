@@ -93,7 +93,6 @@ export async function run({ browser, baseUrl, routes }) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
       await markFocusables(page);
       await page.evaluate(() => {
-        window.__auditMarker = 'before';
         window.__auditClicks = [];
         document.addEventListener('click', () => window.__auditClicks.push(1), true);
       });
@@ -101,6 +100,12 @@ export async function run({ browser, baseUrl, routes }) {
 
       if (item.tag === 'a') {
         const href = item.href ?? '';
+        // The listener waits before the key is pressed, because a local
+        // page can answer faster than the press can return.
+        const target = new URL(href, baseUrl).pathname;
+        const answered = page
+          .waitForResponse((response) => new URL(response.url()).pathname === target, { timeout: 5000 })
+          .catch(() => null);
         await page.keyboard.press('Enter');
         operated += 1;
 
@@ -115,12 +120,24 @@ export async function run({ browser, baseUrl, routes }) {
           continue;
         }
 
-        try {
-          await page.waitForFunction(() => window.__auditMarker === undefined, null, { timeout: 5000 });
-        } catch {
+        // The link must land on a page that answers.
+        const answer = await answered;
+        if (!answer) {
           failures.push({
             route,
             message: `the keyboard does not follow the link "${item.text}", which points at ${href}`,
+          });
+          continue;
+        }
+        // Let the page finish loading, so the next action starts from a
+        // page that is standing still.
+        await page
+          .waitForURL((url) => url.pathname === target, { waitUntil: 'load', timeout: 5000 })
+          .catch(() => null);
+        if (answer.status() !== 200) {
+          failures.push({
+            route,
+            message: `the keyboard follows the link "${item.text}" to ${href} and lands on a page that answers ${answer.status()}`,
           });
         }
         continue;

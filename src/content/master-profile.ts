@@ -1286,8 +1286,8 @@ export const recordGroups: readonly RecordGroup[] = [
   },
   {
     id: "delivery",
-    label: "Delivered for Precision Agriculture Robotics",
-    note: "Paid delivery for the employer, at the scale of a client engagement. These records are not personal ventures.",
+    label: "Paid delivery",
+    note: "Delivered for the employer under a contract, at the scale of a client engagement. These records are not personal ventures.",
     company: "Precision Agriculture Robotics Sdn Bhd",
     count: 3,
     refs: ["v-01", "v-02", "v-04"],

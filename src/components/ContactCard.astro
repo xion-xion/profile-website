@@ -8,38 +8,42 @@
  *
  * The download renders only when the PDF asset is in the build, so a site
  * built before the PDF exists shows no broken link.
+ *
+ * The card carries three hooks for the print sheet: the card itself, the
+ * label that names it, and the actions and links it holds. The print
+ * sheet drops the label and the filled action and keeps the details.
  */
 import { contact } from '../content/master-profile';
 import { cvDownload } from '../content/cv-download';
 ---
 
 <div
-  class="rounded-sm border border-[color:var(--p-border)] bg-[color:var(--p-ink)] p-6 sm:p-8"
+  class="contact-card rounded-sm border border-[color:var(--p-border)] bg-[color:var(--p-ink)] p-6 sm:p-8"
 >
-  <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-inkMuted)] uppercase">
+  <p class="contact-card-label font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-inkMuted)] uppercase">
     Direct
   </p>
   <a
-    class="font-archivo mt-3 block text-xl leading-tight font-bold tracking-tight break-all text-[color:var(--p-inkText)] hover:text-[color:var(--p-inkAccent)] sm:text-2xl"
+    class="contact-card-link font-archivo mt-3 block text-xl leading-tight font-bold tracking-tight break-all text-[color:var(--p-inkText)] hover:text-[color:var(--p-inkAccent)] sm:text-2xl"
     href={`mailto:${contact.email.text}`}
   >
     {contact.email.text}
   </a>
   <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
     <a
-      class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
+      class="contact-card-action font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
       href={`mailto:${contact.email.text}`}
     >
       Send an email
     </a>
     <a
-      class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
+      class="contact-card-link font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
       href={contact.linkedin.text}
     >
       LinkedIn
     </a>
     <a
-      class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
+      class="contact-card-link font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
       href={`tel:${contact.phone.text.replace(' ', '')}`}
     >
       {contact.phone.text}
@@ -47,7 +51,7 @@ import { cvDownload } from '../content/cv-download';
     {
       cvDownload && (
         <a
-          class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase underline hover:text-[color:var(--p-inkAccent)]"
+          class="contact-card-link font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase underline hover:text-[color:var(--p-inkAccent)]"
           href={cvDownload.href}
           download={cvDownload.filename}
         >

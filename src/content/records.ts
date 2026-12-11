@@ -11,13 +11,14 @@
  */
 import {
   capabilityTracks as capabilityTrackGroups,
+  cvBlocks as cvBlockGroups,
   recordGroups as recordGroupGroups,
   records,
   recordsBySlug,
   workIndex as workIndexGroups,
+  type CvBlock,
   type MasterProfileRecord,
   type Slug,
-  type SourceRange,
 } from './master-profile';
 
 /**
@@ -110,11 +111,15 @@ export const curatedRecords: MasterProfileRecord[] = [
 ];
 
 /**
- * The source range of a fact, as the site states it.
+ * The block of the complete record with the given id.
  *
- * The range points at the lines of the Master Profile the fact came from,
- * so a reader can open the profile and read the same words.
+ * The CV route shows three blocks beyond the twenty records, and a block
+ * the module does not hold is a build error, not a missing section.
  */
-export function sourceRange(source: SourceRange): string {
-  return `Master Profile lines ${source.start}-${source.end}`;
+export function cvBlock(id: string): CvBlock {
+  const block = cvBlockGroups.find((entry) => entry.id === id);
+  if (!block) {
+    throw new Error(`the content module holds no block with the id ${id}`);
+  }
+  return block;
 }

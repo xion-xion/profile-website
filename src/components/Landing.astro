@@ -24,7 +24,8 @@
  */
 import { copy, headline, incident, site } from '../content/master-profile';
 import { navItems, navLabel } from '../content/nav';
-import { curatedRecords, detailPath, sourceRange, workIndex } from '../content/records';
+import { sourceRange } from '../content/format';
+import { curatedRecords, detailPath, workIndex } from '../content/records';
 import CapabilityBlock from './CapabilityBlock.astro';
 import ContactCard from './ContactCard.astro';
 import FullRecordLink from './FullRecordLink.astro';
@@ -192,11 +193,11 @@ const heroStats = copy.heroStats;
             <h2
               class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
             >
-              {copy.about.claim}
+              {copy.about.claim.text}
             </h2>
 
             <p class="font-instrument mt-8 text-[16px] leading-relaxed text-[color:var(--p-text)]">
-              {copy.about.argument}
+              {copy.about.argument.text}
             </p>
           </div>
         </div>
@@ -273,8 +274,11 @@ const heroStats = copy.heroStats;
                           </div>
                           <div class="flex items-baseline gap-6 sm:justify-end">
                             {metric && (
-                              <p class="font-geist text-[11px] tracking-[0.16em] text-[color:var(--p-muted)] uppercase">
-                                {metric.value}
+                              <p
+                                class="font-geist text-[11px] tracking-[0.16em] text-[color:var(--p-muted)] uppercase"
+                                data-metric={item.slug}
+                              >
+                                <span data-metric-value>{metric.value}</span>
                               </p>
                             )}
                             <span

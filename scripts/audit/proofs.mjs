@@ -102,7 +102,7 @@ const PROOFS = [
   {
     name: 'keyboard-broken-link',
     check: 'keyboard',
-    edits: [['src/components/PageHeader.astro', 'href="/#contact"', 'href="/nowhere"']],
+    edits: [['src/components/PageHeader.astro', "href: '/#contact'", "href: '/nowhere'"]],
   },
   {
     name: 'keyboard-inert',
@@ -168,6 +168,33 @@ const PROOFS = [
     name: 'content-extra-record',
     check: 'content',
     edits: [['src/content/master-profile.ts', '    refs: ["e-04", "e-12"],', '    refs: ["e-04", "e-12", "e-11"],']],
+  },
+  {
+    name: 'facts-row',
+    check: 'facts',
+    edits: [
+      [
+        'src/pages/cv.astro',
+        '                <dd class="font-geist tabular-nums" data-value>\n                  {row.value}\n                </dd>',
+        '                <dd class="font-geist tabular-nums" data-value>\n                  {row.value}0\n                </dd>',
+      ],
+    ],
+  },
+  {
+    name: 'facts-range',
+    check: 'facts',
+    edits: [['src/pages/cv.astro', '          {sourceRanges(summary.sources)}', '          Master Profile']],
+  },
+  {
+    name: 'facts-metric',
+    check: 'facts',
+    edits: [
+      [
+        'src/components/CapabilityBlock.astro',
+        '                      {entry.metric.value}\n',
+        '                      {entry.metric.value}0\n',
+      ],
+    ],
   },
   {
     name: 'content-incident',

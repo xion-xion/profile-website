@@ -54,7 +54,7 @@ import FullRecordLink from './FullRecordLink.astro';
               {track.label}
             </h3>
             <p class="font-instrument mt-4 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-              {track.blurb}
+              {track.blurb.text}
             </p>
 
             <ul class="mt-8">
@@ -71,11 +71,18 @@ import FullRecordLink from './FullRecordLink.astro';
                       {entry.record.displayTitle.text}
                     </a>
                   </h4>
-                  {entry.figures.map((figure) => (
-                    <p class="font-instrument mt-3 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body2)]">
-                      {figure.text}
-                    </p>
-                  ))}
+                  <p
+                    class="font-instrument mt-3 max-w-xl text-[14px] leading-relaxed text-[color:var(--p-body2)]"
+                    data-metric={entry.slug}
+                  >
+                    <span
+                      class="font-geist font-bold tabular-nums text-[color:var(--p-text)]"
+                      data-metric-value
+                    >
+                      {entry.metric.value}
+                    </span>{' '}
+                    <span data-metric-label>{entry.metric.label}</span>
+                  </p>
                 </li>
               ))}
             </ul>

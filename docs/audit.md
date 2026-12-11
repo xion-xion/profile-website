@@ -27,6 +27,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, and the incident stays on the homepage. |
+| `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
 | `motion` | Under `prefers-reduced-motion: reduce` nothing animates and nothing waits for a scroll. |
 | `details` | Every detail route shows its record, its source range and both neighbours, and the next link chain walks all twenty records. |
@@ -86,6 +87,9 @@ every proof.
 | `content-extra-record` | one record added to the module's homepage list | 2 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
 | `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
 | `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |
+| `facts-row` | a figure changed on a row of the CV route | 1 failure: "the row "Years in engineering" shows "9.50" and the module states "9.5"" |
+| `facts-range` | the Master Profile lines taken off a block of the CV route | 1 failure: "the block "Summary" does not show the source range "Master Profile lines 3, 7, 106, 120-146, 191-227"" |
+| `facts-metric` | a figure changed on a metric of a capability track | 1 failure: "the metric of E-04 shows "$3,900-$15,600 per month0" and the module states "$3,900-$15,600 per month"" |
 | `optional-problem` | the problem section rendered on every record | 1 failure: "the record states no problem, and the page carries a "The problem" section" |
 | `optional-end` | an end date put on a record that states none | 1 failure: "the record has no end date, and the page shows "Dec 2025 and Dec 2026"" |
 | `motion-reveal` | the reveal left off under reduced motion | 23 failures: "is left out of sight, and it must show without a scroll" |

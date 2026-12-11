@@ -25,7 +25,8 @@ import {
   site,
   type MasterProfileRecord,
 } from '../../content/master-profile';
-import { allRecords, detailPath, periodLabel, sourceRange } from '../../content/records';
+import { sourceRange } from '../../content/format';
+import { allRecords, detailPath, periodLabel } from '../../content/records';
 
 export function getStaticPaths() {
   return allRecords.map((record, index) => ({
@@ -127,9 +128,15 @@ const problemSource = record.problem
             {record.summary.text}
           </p>
 
-          <p class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]">
-            {record.metric.value}
-            <span class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]">
+          <p
+            class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]"
+            data-metric={record.slug}
+          >
+            <span data-metric-value>{record.metric.value}</span>
+            <span
+              class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]"
+              data-metric-label
+            >
               {record.metric.label}
             </span>
           </p>

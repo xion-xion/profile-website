@@ -58,6 +58,18 @@ export interface Fact {
   readonly source: SourceRange;
 }
 
+/**
+ * A piece of copy that publishes a figure, and the lines it came from.
+ *
+ * The copy is prose, and a figure in prose is written as a digit or as a
+ * word. So the copy names the lines its figures came from, and the round
+ * trip check reads those lines back and asks for every figure to be there.
+ */
+export interface SourcedCopy {
+  readonly text: string;
+  readonly sources: readonly SourceRange[];
+}
+
 /** One named part of a multi-part problem. */
 export interface ProblemPart {
   readonly label: string;
@@ -701,7 +713,7 @@ export const recordsBySlug = {
     note: null,
     metric: {
       value: "287",
-      label: "temperature controllers consolidated onto one Modbus network",
+      label: "temperature controllers consolidated onto a single Modbus network",
       source: { start: 191, end: 227 },
     },
     source: { start: 191, end: 227 },
@@ -1310,43 +1322,103 @@ export const recordGroups: readonly RecordGroup[] = [
   },
 ];
 
-/** A figure the CV summary states, and the record it came from. */
-export interface SummaryFigure {
-  readonly ref: RecordRef;
-  readonly slug: Slug;
+/** A row of a block of the complete record, and the lines it came from. */
+export interface CvBlockRow {
+  readonly label: string;
   readonly value: string;
-  readonly term: string;
-  readonly place: string;
   readonly source: SourceRange;
 }
 
+/** A figure of a block of the complete record, and the record it names. */
+export interface CvFigure extends CvBlockRow {
+  readonly ref: RecordRef;
+}
+
 /**
- * The figures the CV summary states.
+ * A block of the complete record.
  *
- * Each one carries the term and the plant of its own record, so the figure
- * of one plant is never called the figure of the other.
+ * The complete record carries three blocks beyond the twenty records: the
+ * summary, the years by domain and the experience. Each block names the
+ * heading the site shows, the rows it states and the lines of the Master
+ * Profile those rows came from. So the blocks are held to their source the
+ * way the records are.
  */
-export const summaryFigures: readonly SummaryFigure[] = [
+export interface CvBlock {
+  readonly id: string;
+  readonly heading: string;
+  readonly figuresLabel: string | null;
+  readonly sources: readonly SourceRange[];
+  readonly rows: readonly CvBlockRow[];
+  readonly figures: readonly CvFigure[];
+}
+
+export const cvBlocks: readonly CvBlock[] = [
   {
-    ref: "E-01",
-    slug: "e-01",
-    value: "181",
-    term: "heating zones",
-    place: "Plant 5",
-    source: { start: 120, end: 146 },
+    id: "summary",
+    heading: "Summary",
+    figuresLabel: "Temperature points under live monitoring",
+    sources: [
+      { start: 3, end: 3 },
+      { start: 7, end: 7 },
+      { start: 106, end: 106 },
+      { start: 120, end: 146 },
+      { start: 191, end: 227 },
+    ],
+    rows: [
+      { label: "Years in engineering", value: "9.5", source: { start: 7, end: 7 } },
+      { label: "Client engagements delivered", value: "14", source: { start: 106, end: 106 } },
+      { label: "Scoped, quoted and closed by me", value: "11 of 14", source: { start: 106, end: 106 } },
+      { label: "As of", value: "2026-12-07", source: { start: 3, end: 3 } },
+    ],
+    figures: [
+      { ref: "E-01", label: "heating zones on Plant 5", value: "181", source: { start: 120, end: 146 } },
+      { ref: "E-10", label: "temperature controllers on Plant 6", value: "287", source: { start: 191, end: 227 } },
+    ],
   },
   {
-    ref: "E-10",
-    slug: "e-10",
-    value: "287",
-    term: "temperature controllers",
-    place: "Plant 6",
-    source: { start: 191, end: 227 },
+    id: "years",
+    heading: "Years by domain",
+    figuresLabel: null,
+    sources: [
+      { start: 7, end: 16 },
+    ],
+    rows: [
+      { label: "Engineering since 2017", value: "9.5", source: { start: 7, end: 7 } },
+      { label: "Developer tooling and agentic development", value: "1", source: { start: 8, end: 8 } },
+      { label: "Niagara and building automation", value: "3.5", source: { start: 9, end: 9 } },
+      { label: "PLC integration and configuration", value: "3.5", source: { start: 10, end: 10 } },
+      { label: "IoT systems", value: "4.5", source: { start: 11, end: 11 } },
+      { label: "Industrial automation", value: "3.5", source: { start: 12, end: 12 } },
+      { label: "HVAC and AC controls", value: "0.2", source: { start: 13, end: 13 } },
+      { label: "Pre-sales and client-facing", value: "3.5", source: { start: 14, end: 14 } },
+      { label: "Field commissioning", value: "3.5", source: { start: 15, end: 15 } },
+      { label: "Drone and autonomous systems", value: "2.5", source: { start: 16, end: 16 } },
+    ],
+    figures: [
+    ],
+  },
+  {
+    id: "experience",
+    heading: "Experience",
+    figuresLabel: null,
+    sources: [
+      { start: 103, end: 115 },
+      { start: 751, end: 755 },
+      { start: 789, end: 793 },
+      { start: 849, end: 855 },
+      { start: 858, end: 862 },
+    ],
+    rows: [
+      { label: "System Integration Engineer, E-Apaci Sdn Bhd", value: "July 2023 - Present", source: { start: 103, end: 115 } },
+      { label: "Lead Engineer of Operations and Development, Precision Agriculture Robotics Sdn Bhd", value: "Jul 2021 - Nov 2022", source: { start: 751, end: 755 } },
+      { label: "Operation and R&D Engineer, Precision Agriculture Robotics Sdn Bhd", value: "Jul 2017 - Dec 2019", source: { start: 789, end: 793 } },
+      { label: "Intern, Jecmetal Industries Sdn Bhd", value: "Jun 2016 - Sept 2016", source: { start: 849, end: 855 } },
+      { label: "Personal Developer Projects, Self-directed", value: "Dec 2025 - Present", source: { start: 858, end: 862 } },
+    ],
+    figures: [
+    ],
   },
 ];
-
-/** The label the CV summary puts above its figures. */
-export const summaryFiguresLabel = "Temperature points under live monitoring";
 
 /** The job title the candidate holds now. */
 export const jobTitle = {
@@ -1781,106 +1853,135 @@ export const workIndex = [
   },
 ] satisfies readonly WorkIndexGroup[];
 
-/** One entry of a capability track, with the figures it shows. */
+/** One entry of a capability track, with the metric it shows. */
 export interface CapabilityEntry {
   readonly ref: RecordRef;
   readonly slug: Slug;
-  readonly figures: readonly Fact[];
+  readonly metric: Metric;
 }
 
 /** One track of the capability block. */
 export interface CapabilityTrack {
   readonly id: string;
   readonly label: string;
-  readonly blurb: string;
+  readonly blurb: SourcedCopy;
   readonly entries: readonly CapabilityEntry[];
 }
 
 /**
  * The capability block, the tracks of what the candidate can do.
  *
- * An entry names a record and carries the figures the track shows for it.
- * The figures are the record's own results, so each one carries the line of
- * the Master Profile it came from.
+ * An entry names a record and shows one metric, the record's own. So the
+ * track and the complete record never disagree about a figure, and every
+ * figure carries the lines of the Master Profile it came from.
  */
 export const capabilityTracks: readonly CapabilityTrack[] = [
   {
     id: "systems",
     label: "Systems and software",
-    blurb: "Fourteen client engagements delivered in three and a half years. Eleven of them scoped, quoted and closed by me, and all fourteen delivered through commissioning to after-sales. Industrial systems: monitoring, control, energy and production data.",
+    blurb: {
+      text: "Fourteen client engagements delivered in three and a half years. Eleven of them scoped, quoted and closed by me, and all fourteen delivered through commissioning to after-sales. Industrial systems: monitoring, control, energy and production data.",
+      sources: [
+        { start: 14, end: 14 },
+        { start: 113, end: 113 },
+      ],
+    },
     entries: [
       {
         ref: "E-04",
         slug: "e-04",
-        figures: [
-          { text: "Identified 5-20 broken pieces per 12-hour shift via the proximity sensor logic.", source: { start: 469, end: 469 } },
-          { text: "On a 24-hour, 6-day-a-week schedule, uncovered $3,900-$15,600 per month in previously undocumented product breakage.", source: { start: 470, end: 470 } },
-        ],
+        metric: {
+          value: "$3,900-$15,600 per month",
+          label: "of product breakage identified on the honing line",
+          source: { start: 432, end: 472 },
+        },
       },
       {
         ref: "E-07",
         slug: "e-07",
-        figures: [
-          { text: "Achieved a 10-15% reduction in monthly AC energy consumption vs the pre-automation baseline (eliminating unnecessary AC runtime).", source: { start: 183, end: 183 } },
-        ],
+        metric: {
+          value: "10-15%",
+          label: "reduction in monthly AC energy consumption",
+          source: { start: 150, end: 187 },
+        },
       },
       {
         ref: "E-10",
         slug: "e-10",
-        figures: [
-          { text: "Eliminated 4.5 hours of manual data collection per shift at Plant 6, reducing client OPEX by 3 workers per day.", source: { start: 222, end: 222 } },
-        ],
+        metric: {
+          value: "287",
+          label: "temperature controllers consolidated onto a single Modbus network",
+          source: { start: 191, end: 227 },
+        },
       },
       {
         ref: "E-12",
         slug: "e-12",
-        figures: [
-          { text: "Prevented $50,000-$80,000 revenue loss per incident.", source: { start: 714, end: 714 } },
-        ],
+        metric: {
+          value: "$50,000-$80,000",
+          label: "of revenue loss prevented per incident by heat curve validation",
+          source: { start: 680, end: 716 },
+        },
       },
       {
         ref: "E-13",
         slug: "e-13",
-        figures: [
-          { text: "Eliminated ~5 minutes of manual reading and Excel entry per day (~30 hours per year).", source: { start: 261, end: 261 } },
-        ],
+        metric: {
+          value: "30 hours per year",
+          label: "of manual meter reading and Excel entry removed",
+          source: { start: 229, end: 267 },
+        },
       },
       {
         ref: "E-14",
         slug: "e-14",
-        figures: [
-          { text: "Raised preventive maintenance compliance from approximately 30% to 100% across all 14 press machines, enforcing completion of every scheduled routine check.", source: { start: 426, end: 426 } },
-        ],
+        metric: {
+          value: "30% to 100%",
+          label: "preventive maintenance compliance across 14 press machines",
+          source: { start: 392, end: 428 },
+        },
       },
     ],
   },
   {
     id: "hardware",
     label: "Hardware and product",
-    blurb: "Sensors, flight systems and a commercial product: a solar aquaculture sensor, an autonomous drone, and a field-tested energy monitor. Designed, specified, wired, assembled, programmed, tested and field-led, with fabrication, board design and back-end code delegated to the partners named on each record.",
+    blurb: {
+      text: "Sensors, flight systems and a commercial product: a solar aquaculture sensor, an autonomous drone, and a field-tested energy monitor. Designed, specified, wired, assembled, programmed, tested and field-led, with fabrication, board design and back-end code delegated to the partners named on each record.",
+      sources: [
+        { start: 801, end: 801 },
+        { start: 807, end: 807 },
+        { start: 810, end: 810 },
+        { start: 816, end: 817 },
+      ],
+    },
     entries: [
       {
         ref: "V-01",
         slug: "v-01",
-        figures: [
-          { text: "Delivered a functional prototype 75% cheaper than existing market alternatives.", source: { start: 813, end: 813 } },
-        ],
+        metric: {
+          value: "75%",
+          label: "cheaper than the market alternatives for the sensor prototype",
+          source: { start: 796, end: 817 },
+        },
       },
       {
         ref: "V-02",
         slug: "v-02",
-        figures: [
-          { text: "Achieved 45-minute autonomous flight times and reliably executed automated data collection flights twice daily.", source: { start: 841, end: 841 } },
-        ],
+        metric: {
+          value: "45-minute",
+          label: "autonomous flight time, running collection flights twice daily",
+          source: { start: 821, end: 845 },
+        },
       },
       {
         ref: "P-01",
         slug: "p-01",
-        figures: [
-          { text: "Presented the product-market fit findings to the executive team and guided the transition to a high-value B2B focus targeting retail outlets, factories and hotels, applying Lean Startup methodology.", source: { start: 744, end: 744 } },
-          { text: "Field testing and direct customer feedback disproved B2C residential product-market fit: residential consumers did not value the data visibility enough to justify the device cost.", source: { start: 742, end: 742 } },
-          { text: "Catching that early prevented further sunk costs in over-engineering the product.", source: { start: 743, end: 743 } },
-        ],
+        metric: {
+          value: "B2B",
+          label: "the pivot that redirected the product after field testing disproved the B2C market",
+          source: { start: 722, end: 747 },
+        },
       },
     ],
   },
@@ -1895,8 +1996,8 @@ export interface NavItem {
 
 /** The claim the landing page makes, and what it rests on. */
 export interface AboutCopy {
-  readonly claim: string;
-  readonly argument: string;
+  readonly claim: SourcedCopy;
+  readonly argument: SourcedCopy;
 }
 
 /** A figure on the first screen of the landing page. */
@@ -1953,8 +2054,26 @@ export const copy = {
     },
   ],
   about: {
-    claim: "I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.",
-    argument: "On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.",
+    claim: {
+      text: "I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.",
+      sources: [
+        { start: 109, end: 110 },
+        { start: 569, end: 569 },
+        { start: 801, end: 801 },
+        { start: 807, end: 807 },
+        { start: 810, end: 810 },
+      ],
+    },
+    argument: {
+      text: "On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.",
+      sources: [
+        { start: 113, end: 113 },
+        { start: 124, end: 124 },
+        { start: 194, end: 194 },
+        { start: 596, end: 596 },
+        { start: 813, end: 814 },
+      ],
+    },
   },
   heroStats: [
     {

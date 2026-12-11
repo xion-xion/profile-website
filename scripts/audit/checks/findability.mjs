@@ -94,9 +94,17 @@ export async function run({ baseUrl }) {
           message: `the robots file names the sitemap "${address}", and it must name it with an absolute address`,
         });
       }
+      if (!address.startsWith(siteUrl)) {
+        failures.push({
+          route: '/',
+          message: `the robots file names the sitemap "${address}", and the site is published at "${siteUrl}"`,
+        });
+      }
 
-      // The sitemap the robots file names answers.
-      const sitemap = await fetch(address);
+      // The sitemap is read from the build, not from the live site, so
+      // the check proves what the build ships.
+      const path = new URL(address).pathname;
+      const sitemap = await fetch(`${baseUrl}${path}`);
       if (sitemap.status !== 200) {
         failures.push({
           route: '/',
@@ -113,7 +121,7 @@ export async function run({ baseUrl }) {
 
         if (children.length > 0) {
           for (const child of children) {
-            const response = await fetch(child);
+            const response = await fetch(`${baseUrl}${new URL(child).pathname}`);
             if (response.status !== 200) {
               failures.push({
                 route: '/',

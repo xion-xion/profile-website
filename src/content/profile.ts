@@ -102,6 +102,8 @@ export const headline = {
   automationYears: 3.5,
   clientEngagements: 14,
   ownedEndToEnd: 11,
+  /** The date the Master Profile carries, so a stale number cannot sit on the page. */
+  asOf: '2026-12-07',
   source: 'master profile lines 1-19 and 103-114',
 } as const;
 

@@ -37,6 +37,7 @@ const positioning = 'I build the systems, and the hardware they run on.';
 const nav = [
   { label: 'About me', short: 'About', href: '#about' },
   { label: 'What are you hiring for', short: 'Work', href: '#work' },
+  { label: 'Beyond the plant', short: 'Beyond', href: '#beyond' },
   { label: 'CV', short: 'CV', href: '/cv' },
 ];
 
@@ -47,7 +48,10 @@ const nav = [
  */
 const heroStats = [
   { value: String(headline.clientEngagements), label: 'Client engagements delivered' },
-  { value: String(headline.totalEngineeringYears), label: 'Years in engineering' },
+  {
+    value: String(headline.totalEngineeringYears),
+    label: `Years in engineering, as of ${headline.asOf}`,
+  },
   {
     value: metricFor('V-01')?.value ?? '',
     label: metricFor('V-01')?.label ?? '',
@@ -111,10 +115,8 @@ const groups = questions
 const aboutClaim =
   'I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.';
 
-const aboutArgument = [
-  'On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much.',
-  'On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.',
-];
+const aboutArgument =
+  'On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.';
 ---
 
 <div class="proof-landing min-h-screen">
@@ -261,13 +263,9 @@ const aboutArgument = [
             </h2>
 
             <div class="mt-8 space-y-5">
-              {
-                aboutArgument.map((paragraph) => (
-                  <p class="font-instrument text-[16px] leading-relaxed text-[color:var(--p-text)]">
-                    {paragraph}
-                  </p>
-                ))
-              }
+              <p class="font-instrument text-[16px] leading-relaxed text-[color:var(--p-text)]">
+                {aboutArgument}
+              </p>
             </div>
 
             <h3 class="font-geist mt-12 text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">

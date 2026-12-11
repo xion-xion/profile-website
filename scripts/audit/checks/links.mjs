@@ -11,6 +11,7 @@
  * build.
  */
 import { redirectMap } from '../expectations.mjs';
+import { pointsOutside } from '../outside-link.mjs';
 
 export const name = 'links';
 
@@ -50,7 +51,7 @@ export async function run({ browser, baseUrl, routes }) {
 
     for (const href of page_.links) {
       if (!href) continue;
-      if (/^(mailto:|tel:|sms:|https?:\/\/)/i.test(href)) {
+      if (pointsOutside(href)) {
         outside += 1;
         continue;
       }

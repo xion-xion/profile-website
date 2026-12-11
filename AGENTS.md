@@ -56,6 +56,10 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * **Reduced motion.** The reveal observer does not install when the reader
   asks for reduced motion, and nothing on the site moves on its own.
 * **Assets** live in `src/assets/` and are imported, so the build optimises them.
+* **The files a crawler reads** live in `public/` and are copied straight
+  through: the robots file, the favicon set and the social card. The
+  raster files are rendered from the mark with `npm run render:icons`, and
+  the rendered files are committed.
 * **The rendered audits** live in `scripts/audit/`. They serve the built
   output over HTTP and drive Chromium over every route. They are the last
   step of the build, so a failed audit fails the build. The browser is the

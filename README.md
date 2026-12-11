@@ -19,6 +19,34 @@ Three routes carry the record:
 | `/cv` | The complete record as a table of contents: the fourteen client engagements, the paid delivery for Precision Agriculture Robotics, the commercial product, the two personal ventures, every role, the education and the languages. Every entry links to its full record. |
 | `/projects/<slug>` | One page per record, with the problem, the attribution, the results and the technologies. |
 
+## What a crawler reads
+
+Every page carries its own Open Graph card, its own Twitter card, the
+favicon set and one block of structured data of the type `Person`. The
+card of a page carries the title, the description and the address of that
+page, so a card never points at another page. The structured data carries
+the name, the job title, the address, the email, the telephone, the
+LinkedIn address and the skills of the Master Profile, and nothing else.
+
+The files a crawler reads live in `public/` and are copied straight
+through:
+
+| File | What it is |
+| --- | --- |
+| `robots.txt` | Allows indexing and names the sitemap with its absolute address. |
+| `sitemap-index.xml`, `sitemap-0.xml` | Written by the sitemap integration. They list every published route: the landing, the CV route and the twenty detail routes. |
+| `favicon.svg` | The mark of the site, in the palette of the site. |
+| `favicon-32.png` | The same mark at 32 by 32. |
+| `apple-touch-icon.png` | The same mark at 180 by 180. |
+| `og-card.png` | The image of the social card, 1200 by 630. It shows the mark, the name, the role and the tagline of the candidate, and every word of it comes from the content module. |
+
+The raster files are rendered from the mark with the browser the audits
+drive, so the PNGs and the SVG cannot drift apart:
+
+```bash
+npm run render:icons
+```
+
 ## The stack
 
 * Astro 7, static output into `dist`, no hosting adapter and no server code.
@@ -82,9 +110,11 @@ repository name.
    page, the heading order, the landmarks, the alt text, the skip link, the
    focus rings, the keyboard order and operation, the overflow and the
    clipped content at five widths, the record set on every route, the
-   optional sections, the reduced motion, the detail routes, the link graph
-   and the word breaking. A failure fails the build, so a broken build does
-   not deploy.
+   optional sections, the reduced motion, the detail routes, the link graph,
+   the word breaking, the social card and the structured data of every page,
+   and the files a crawler reads: the robots file, the sitemap and the
+   favicon set. A failure fails the build, so a broken build does not
+   deploy.
 
 The audit takes the name of one check to run that check alone, which is how
 the failure proofs are run:
@@ -97,7 +127,8 @@ npm run audit:proofs
 
 `npm run audit:proofs` proves every rule can fail. It breaks the site on
 purpose, builds it, runs one check, reads what the check said and puts the
-site back. It refuses to run over uncommitted work under `src/`.
+site back. It refuses to run over uncommitted work under `src/`, `public/`
+or `astro.config.mjs`.
 
 `docs/audit.md` holds the failure proof of every check and the notes on the
 browser recipe.

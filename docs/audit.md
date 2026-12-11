@@ -33,6 +33,8 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `details` | Every detail route shows its record, its source range and both neighbours, and the next link chain walks all twenty records. |
 | `links` | Every internal path answers, every anchor lands on the part of the page it points at, and every target of the twenty row redirect fixture answers. |
 | `wrapping` | The long strings, the email address, the financial figures and the product names, break inside their own box at every width. |
+| `seo` | Every page carries its own Open Graph card and its own Twitter card, the title, the description and the address of that page, an absolute image that answers at 1200 by 630, the favicon set, and one Person block of structured data that is held to the content module field by field. |
+| `findability` | The robots file allows indexing and names the sitemap with an absolute address, the sitemap lists every published route, and the favicon set answers at the sizes the head of the site states, in the palette of the site. |
 
 ## The browser recipe
 
@@ -60,6 +62,14 @@ small and the browser version is pinned with the package.
   and requires the download to start with the name the link gives it.
 * **Links that leave the site.** A `mailto:`, a `tel:` and every absolute
   address are counted and handed to the system, not operated in the page.
+* **The image of the social card.** The card of every page carries the one
+  image of the site, so the check reads that file once and every page is
+  held to it. The file is read over HTTP and its size is read out of the
+  header of the PNG.
+* **The files a crawler reads.** The robots file, the sitemap and the
+  favicon set are not pages, so the findability check reads them over HTTP
+  the way a crawler reads them. The mark is read as text and every colour
+  in it is held to the palette constant.
 
 ## The failure proofs
 
@@ -101,6 +111,11 @@ every proof.
 | `links-missing` | a link to `/nowhere` added to the page | 1 failure: "the link to /nowhere answers 404" |
 | `links-anchor` | a link to `#nowhere` added to the page | 1 failure: "the link to #nowhere has nothing to land on in /" |
 | `wrapping-email` | the email address set to `whitespace-nowrap` | 110 failures: "runs 26 pixels past its own box, and it holds the email address" |
+| `seo-card` | the Open Graph title taken off the head | 44 failures: "the Open Graph title is "" and the title of the page is "…"" |
+| `seo-person` | the name in the structured data changed | 22 failures: "the structured data names "Someone else" and the module states "Muhammad Khairi bin Samsudin"" |
+| `seo-favicon` | the favicon set emptied | 66 failures: "the page links no favicon of icon at /favicon.svg" |
+| `findability-robots` | the robots file set to disallow the whole site | 2 failures: "the robots file disallows the whole site, and the site is meant to be found" |
+| `findability-sitemap` | the sitemap integration taken out of the build | 1 failure: "the sitemap the robots file names answers 404" |
 
 The proofs run against the code as it stands. A proof that no longer breaks
 the site is not a proof, so the table is checked with every change to the
@@ -109,8 +124,9 @@ audits.
 `npm run audit:proofs` runs them all. It breaks the site, builds it, runs
 one check, reads what the check said, and puts the site back, once per
 proof. It refuses to run when the working tree carries changes under
-`src/`, because it restores that folder with git. The output of every
-proof lands in `.proofs/`, which is not in the repository.
+`src/`, `public/` or `astro.config.mjs`, because it restores those with
+git. The output of every proof lands in `.proofs/`, which is not in the
+repository.
 
 ## What the audits found
 

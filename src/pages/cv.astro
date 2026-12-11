@@ -20,6 +20,7 @@
  */
 import Base from '../layouts/Base.astro';
 import ContactCard from '../components/ContactCard.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { cvDownload } from '../content/cv-download';
 import {
   contact,
@@ -52,40 +53,7 @@ const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(
 >
   <div class="min-h-screen">
     <!-- The frame of the site. The print sheet drops it. -->
-    <header class="print:hidden border-b border-[color:var(--p-border)]">
-      <div
-        class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-6 sm:px-10"
-      >
-        <a
-          class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
-          href="/"
-        >
-          {site.shortName} / {site.role}
-        </a>
-        <nav aria-label="Primary">
-          <ul
-            class="font-geist flex flex-wrap gap-x-6 gap-y-1 text-[10px] tracking-[0.24em] uppercase"
-          >
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/"
-              >
-                Back to the site
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
-                href="/#contact"
-              >
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </header>
+    <PageHeader class="print:hidden" />
 
     <main id="main" class="mx-auto max-w-4xl px-6 py-10">
       <!-- The head of the document. -->

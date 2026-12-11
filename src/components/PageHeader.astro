@@ -1,0 +1,57 @@
+---
+/**
+ * THE PAGE HEADER.
+ *
+ * The CV route and the detail routes carry the same header: the name of
+ * the site, the way home and the way to the contact card. The routes
+ * differ only in the item they add, so the header takes that item as a
+ * prop and the words live here once.
+ */
+import { site } from '../content/master-profile';
+
+interface Props {
+  /** The item the route adds between the way home and the contact card. */
+  item?: { label: string; href: string };
+  /** Extra classes for the header itself. */
+  class?: string;
+}
+
+const { item, class: className } = Astro.props;
+
+const items = [
+  { label: 'Back to the site', href: '/' },
+  ...(item ? [item] : []),
+  { label: 'Contact', href: '/#contact' },
+];
+---
+
+<header class:list={['border-b border-[color:var(--p-border)]', className]}>
+  <div
+    class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-6 sm:px-10"
+  >
+    <a
+      class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
+      href="/"
+    >
+      {site.shortName} / {site.role}
+    </a>
+    <nav aria-label="Primary">
+      <ul
+        class="font-geist flex flex-wrap gap-x-6 gap-y-1 text-[10px] tracking-[0.24em] uppercase"
+      >
+        {
+          items.map((entry) => (
+            <li>
+              <a
+                class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
+                href={entry.href}
+              >
+                {entry.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

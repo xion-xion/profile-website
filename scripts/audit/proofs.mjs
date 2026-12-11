@@ -102,7 +102,7 @@ const PROOFS = [
   {
     name: 'keyboard-broken-link',
     check: 'keyboard',
-    edits: [['src/pages/projects/[slug].astro', 'href="/#contact"', 'href="/nowhere"']],
+    edits: [['src/components/PageHeader.astro', 'href="/#contact"', 'href="/nowhere"']],
   },
   {
     name: 'keyboard-inert',

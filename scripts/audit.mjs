@@ -12,7 +12,10 @@
  * The audits run as the last step of the hosting build, so a failing
  * audit fails the build and a failed build does not deploy.
  *
- * Usage: node scripts/audit.mjs
+ * Usage: node scripts/audit.mjs [check]
+ *
+ * With no argument every check runs. With the name of one check, only
+ * that check runs, which is what the failure proofs use.
  */
 import { fileURLToPath } from 'node:url';
 import { startServer } from './audit/server.mjs';
@@ -21,7 +24,13 @@ import { routes } from './audit/expectations.mjs';
 import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
 import * as keyboard from './audit/checks/keyboard.mjs';
+import * as content from './audit/checks/content.mjs';
+import * as details from './audit/checks/details.mjs';
+import * as links from './audit/checks/links.mjs';
+import * as motion from './audit/checks/motion.mjs';
+import * as optional from './audit/checks/optional.mjs';
 import * as responsive from './audit/checks/responsive.mjs';
+import * as wrapping from './audit/checks/wrapping.mjs';
 
 // The browser lives in the project directory, so the audits do not depend
 // on the home directory of the user that runs them.
@@ -32,9 +41,28 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= fileURLToPath(
 const { chromium } = await import('playwright-core');
 
 /** The checks, in the order they run. The run stops at the first failure. */
-const CHECKS = [contrast, accessibility, keyboard, responsive];
+const CHECKS = [
+  contrast,
+  accessibility,
+  keyboard,
+  responsive,
+  content,
+  optional,
+  motion,
+  details,
+  links,
+  wrapping,
+];
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+
+/** The checks the run was asked for. */
+const asked = process.argv.slice(2);
+const wanted = asked.length === 0 ? CHECKS : CHECKS.filter((check) => asked.includes(check.name));
+if (wanted.length === 0) {
+  console.log(`No check is called ${asked.join(', ')}. The checks are ${CHECKS.map((c) => c.name).join(', ')}.`);
+  process.exit(2);
+}
 
 async function main() {
   console.log('\n=== Rendered audits ===\n');
@@ -46,7 +74,7 @@ async function main() {
 
   let failed = false;
 
-  for (const check of CHECKS) {
+  for (const check of wanted) {
     const started = Date.now();
     const result = await check.run({ browser, baseUrl: server.url, routes });
     const seconds = ((Date.now() - started) / 1000).toFixed(1);

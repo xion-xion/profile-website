@@ -138,7 +138,7 @@ const collectFacts = async () => {
         unknown = null;
         continue;
       }
-      if (paintsImage && !unknown) unknown = describe(element);
+      if (paintsImage) unknown = describe(element);
       if (painted.a > 0) color = over(painted, color);
     }
     return { color, unknown };
@@ -253,6 +253,7 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
+  const unknownGroups = new Map();
   let asserted = 0;
   let notAsserted = 0;
 
@@ -263,7 +264,11 @@ export async function run({ browser, baseUrl, routes }) {
     for (const fact of facts) {
       if (!fact.background) {
         notAsserted += 1;
-        notes.push(`${route}  "${fact.text}"  over a background image (${fact.unknown})`);
+        const key = `${route}  ${fact.unknown}`;
+        const group = unknownGroups.get(key) ?? { count: 0, texts: [] };
+        group.count += 1;
+        if (group.texts.length < 3) group.texts.push(`"${fact.text}"`);
+        unknownGroups.set(key, group);
         continue;
       }
 
@@ -288,11 +293,18 @@ export async function run({ browser, baseUrl, routes }) {
 
   await browserContext.close();
 
+  for (const [key, group] of unknownGroups) {
+    notes.push(
+      `${key}  ${group.count} text nodes sit over a background image, ` +
+        `so their contrast is unknown and is not counted as a pass: ${group.texts.join(', ')}`,
+    );
+  }
+
   return {
     failures,
     notes,
     summary:
       `${asserted} text nodes asserted at WCAG AA, ` +
-      `${notAsserted} over a background image, contrast not asserted`,
+      `${notAsserted} over a background image, contrast unknown and not counted as a pass`,
   };
 }

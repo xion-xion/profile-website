@@ -43,6 +43,7 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
+  const outside = new Map();
   let elements = 0;
   let operated = 0;
 
@@ -85,7 +86,7 @@ export async function run({ browser, baseUrl, routes }) {
       tried.add(key);
 
       if (item.tag === 'a' && pointsOutside(item.href)) {
-        notes.push(`${route}  "${item.text}" points outside the site and is handed to the system`);
+        outside.set(item.href, (outside.get(item.href) ?? 0) + 1);
         continue;
       }
 
@@ -158,9 +159,15 @@ export async function run({ browser, baseUrl, routes }) {
 
   await browserContext.close();
 
+  for (const [href, count] of outside) {
+    notes.push(`${count} links to ${href} point outside the site and are handed to the system`);
+  }
+
   return {
     failures,
     notes,
-    summary: `${elements} interactive elements reached in order, ${operated} operated with the keyboard alone`,
+    summary:
+      `${elements} interactive elements reached in order, ${operated} operated with the keyboard alone, ` +
+      `${[...outside.values()].reduce((total, count) => total + count, 0)} left the site`,
   };
 }

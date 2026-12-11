@@ -52,6 +52,15 @@ export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`
 /** The title of the incident, which has a home on the homepage and nowhere else. */
 export const incidentTitle = incident.title.text;
 
+/** The slug of the incident, which the site uses for nothing, because it has no route. */
+export const incidentSlug = incidentTitle
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+
+/** The opening of the incident narrative, which the homepage carries and no other route does. */
+export const incidentNarrative = (incident.problem?.text ?? '').slice(0, 80);
+
 /**
  * The records that must not appear on the site.
  *

@@ -16,7 +16,7 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ## 2. Dev environment
 * **Install:** `npm install`
 * **Run locally:** `npm run dev`
-* **Build:** `npm run build`. It runs the palette check, the type check and the build.
+* **Build:** `npm run build`. It runs the palette check, the type check, the build, the browser install and the rendered audits.
 * **Serve the built site:** `npm run preview`
 
 ---
@@ -56,6 +56,12 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * **Reduced motion.** The reveal observer does not install when the reader
   asks for reduced motion, and nothing on the site moves on its own.
 * **Assets** live in `src/assets/` and are imported, so the build optimises them.
+* **The rendered audits** live in `scripts/audit/`. They serve the built
+  output over HTTP and drive Chromium over every route. They are the last
+  step of the build, so a failed audit fails the build. The browser is the
+  Chromium headless shell, installed into `.playwright-browsers/` with no
+  root and no system packages. `npm run audit:proofs` proves every rule
+  can fail. See `docs/audit.md`.
 
 ---
 

@@ -1,0 +1,116 @@
+# The rendered audits
+
+The site is static HTML, so the only way to know what a reader gets is to
+render it. The audits do that: they serve the built output over HTTP, drive
+Chromium over every route, and assert what a reader can experience.
+
+The audits are the last step of `npm run build`. A failed audit fails the
+build, so a broken build does not deploy.
+
+## Running them
+
+```bash
+npm run build        # the palette check, the type check, the build, the browser, the audits
+npm run audit        # the audits alone, against the site in dist/
+node scripts/audit.mjs contrast   # one check alone
+npm run audit:proofs   # every proof: break the site, run the check, put the site back
+```
+
+An unknown check name exits with status 2 and prints the names that exist.
+
+## What they check
+
+| Check | What it asserts |
+| --- | --- |
+| `contrast` | Every visible text node reaches WCAG AA against the colour behind it. A node over a background image is unknown, and is never counted as a pass. |
+| `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
+| `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
+| `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
+| `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, and the incident stays on the homepage. |
+| `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
+| `motion` | Under `prefers-reduced-motion: reduce` nothing animates and nothing waits for a scroll. |
+| `details` | Every detail route shows its record, its source range and both neighbours, and the next link chain walks all twenty records. |
+| `links` | Every internal path answers, every anchor lands on the part of the page it points at, and every target of the twenty row redirect fixture answers. |
+| `wrapping` | The long strings, the email address, the financial figures and the product names, break inside their own box at every width. |
+
+## The browser recipe
+
+The browser is the Chromium headless shell, installed by
+`scripts/install-browser.mjs` into `.playwright-browsers/`, which is in
+`.gitignore`. The install needs no root and installs no system package, so
+the audits run the same way on a laptop and on a build machine.
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright-core install chromium --only-shell
+```
+
+`playwright-core` carries no browser of its own, so the repository stays
+small and the browser version is pinned with the package.
+
+## The notes the audits leave
+
+* **Contrast over a background image.** The hero text sits over a photo.
+  The audit cannot know what is behind the text, so it says so and leaves
+  those nodes out of the asserted count. They are never reported as a
+  pass.
+* **The CV PDF.** The PDF is not in the build yet, so the site renders no
+  link to it. The link check says that it skipped nothing, so the absence
+  is visible rather than silent. If a PDF link ever appears, the check
+  skips it with a note instead of failing the build.
+* **Links that leave the site.** A `mailto:`, a `tel:` and every absolute
+  address are counted and handed to the system, not operated in the page.
+
+## The failure proofs
+
+A check that has never failed is a check that may never work. Every rule
+above was proved by breaking the site on purpose, building it, running the
+one check, and reading what the check said. The site was put back after
+every proof.
+
+| Proof | The break | What the check said |
+| --- | --- | --- |
+| `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 56 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
+| `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image jace_panel.webp carries no alt text" |
+| `accessibility-focus` | the focus ring rule set to `outline: none` | 302 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
+| `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
+| `accessibility-h1` | a second `h1` on the homepage | 1 failure: "the page carries 2 h1 headings, and it must carry exactly one" |
+| `accessibility-heading` | a track heading changed from `h3` to `h4` | 1 failure: "the heading "Systems and software" is an h4 and follows an h2, which skips a level" |
+| `accessibility-landmark` | the name taken off the navigation landmark | 1 failure: "a navigation landmark carries no name, so a screen reader cannot tell it apart" |
+| `keyboard-order` | a positive tabindex on an early link | 1 failure: "the keyboard reaches "Skip to main content" out of the order of the page" |
+| `keyboard-broken-link` | the contact link pointed at `/nowhere` | 20 failures: "the keyboard follows the link "Contact" to /nowhere and lands on a page that answers 404" |
+| `keyboard-inert` | the work index marked inert | 7 failures: "the keyboard never reaches "Full record…" |
+| `responsive-clip` | a capability track clipped and a title held on one line | 17 failures: "at 320 pixels "Automated Manufacturing Data, Honing Lin" is cut off by its section container" |
+| `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
+| `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |
+| `content-cv-set` | one record dropped from the CV route | 1 failure: "the CV route shows 19 records and it must show exactly 20" |
+| `content-extra-record` | one record added to the module's homepage list | 2 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
+| `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
+| `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |
+| `optional-problem` | the problem section rendered on every record | 1 failure: "the record states no problem, and the page carries a "The problem" section" |
+| `optional-end` | an end date put on a record that states none | 1 failure: "the record has no end date, and the page shows "Dec 2025 and Dec 2026"" |
+| `motion-reveal` | the reveal left off under reduced motion | 23 failures: "is left out of sight, and it must show without a scroll" |
+| `motion-animation` | an infinite animation added to the page | 1 failure: "1 animations still run, and a reader who asks for less motion must not see any" |
+| `details-source` | the source range taken off the detail route | 20 failures: "the page does not show the source range "Master Profile lines 120-146"" |
+| `details-next` | the next link taken off the detail route | 40 failures: "the page carries no next link" |
+| `details-heading` | the raw title put in the heading of a detail route | 16 failures: "the page shows the heading "…" and it must show "…"" |
+| `links-missing` | a link to `/nowhere` added to the page | 1 failure: "the link to /nowhere answers 404" |
+| `links-anchor` | a link to `#nowhere` added to the page | 1 failure: "the link to #nowhere has nothing to land on in /" |
+| `wrapping-email` | the email address set to `whitespace-nowrap` | 110 failures: "runs 26 pixels past its own box, and it holds the email address" |
+
+The proofs run against the code as it stands. A proof that no longer breaks
+the site is not a proof, so the table is checked with every change to the
+audits.
+
+`npm run audit:proofs` runs them all. It breaks the site, builds it, runs
+one check, reads what the check said, and puts the site back, once per
+proof. It refuses to run when the working tree carries changes under
+`src/`, because it restores that folder with git. The output of every
+proof lands in `.proofs/`, which is not in the repository.
+
+## What the audits found
+
+The audits found one real defect in the site: the CV route held the period
+of a record on one line, and at 320 pixels the page scrolled sideways by 68
+pixels. The branch that carried the audit fixed it. The CV route was then
+rewritten on `production` by the next ticket, and that rewrite replaced
+the table, so the overflow is gone with the table.

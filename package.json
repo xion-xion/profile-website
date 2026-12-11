@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check:palette && astro check && astro build",
+    "build": "npm run check:palette && astro check && astro build && npm run audit:browser && npm run audit",
     "preview": "astro preview",
-    "check:palette": "node scripts/check-palette.js"
+    "check:palette": "node scripts/check-palette.js",
+    "audit:browser": "node scripts/install-browser.mjs",
+    "audit": "node scripts/audit.mjs",
+    "audit:proofs": "node scripts/audit/proofs.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
@@ -15,6 +18,7 @@
     "@fontsource-variable/instrument-sans": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.0",
+    "playwright-core": "1.66.0",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {

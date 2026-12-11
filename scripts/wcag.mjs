@@ -1,19 +1,41 @@
 /**
- * THE COLOUR MATHS.
+ * THE WCAG MATHS.
  *
  * WCAG 2.x contrast, computed the way the specification defines it. The
- * numbers come from the browser, which reports colours as `rgb()` or
- * `rgba()`, and the maths happens here so it can be read on its own.
+ * palette check, the contrast audit and the browser all read this file,
+ * so the site has one set of numbers and one set of maths.
+ *
+ * The file holds nothing but the maths, because the browser cannot
+ * import a module. The audit reads this file and runs it in the page, so
+ * the browser and Node work from the same lines.
  */
 
 /**
- * Reads a colour the browser reported.
+ * Reads a colour.
  *
- * @param {string} value a colour in `rgb()`, `rgba()` or `color(srgb …)` form.
+ * @param {string} value a colour in `#rgb`, `#rrggbb`, `rgb()`, `rgba()`
+ *   or `color(srgb …)` form.
  * @returns {{ r: number, g: number, b: number, a: number }} the colour and its alpha.
  */
 export function parseColor(value) {
   const text = value.trim();
+
+  if (text.startsWith('#')) {
+    const clean = text.slice(1);
+    const full =
+      clean.length === 3
+        ? clean
+            .split('')
+            .map((channel) => channel + channel)
+            .join('')
+        : clean;
+    return {
+      r: parseInt(full.slice(0, 2), 16),
+      g: parseInt(full.slice(2, 4), 16),
+      b: parseInt(full.slice(4, 6), 16),
+      a: 1,
+    };
+  }
 
   if (text.startsWith('rgb')) {
     const parts = text

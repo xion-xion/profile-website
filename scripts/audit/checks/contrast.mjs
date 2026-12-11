@@ -13,7 +13,8 @@
  *
  * WCAG AA is the bar: 4.5 to 1 for normal text, 3 to 1 for large text.
  */
-import { composite, contrastRatio, parseColor, requiredRatio } from '../contrast.mjs';
+import { composite, contrastRatio, parseColor, requiredRatio } from '../../wcag.mjs';
+import { wcagScript } from '../wcag-script.mjs';
 
 export const name = 'contrast';
 
@@ -24,6 +25,10 @@ export const name = 'contrast';
  * its own body, so every helper it needs is defined inside it.
  */
 const collectFacts = async () => {
+  if (!window.__auditWcag) {
+    throw new Error('the shared WCAG maths did not load in the page');
+  }
+
   const REPLACED = new Set([
     'IMG',
     'SVG',
@@ -35,41 +40,8 @@ const collectFacts = async () => {
     'IFRAME',
   ]);
 
-  const parse = (value) => {
-    const text = value.trim();
-    if (text.startsWith('rgb')) {
-      const parts = text
-        .replace(/^rgba?\(/, '')
-        .replace(')', '')
-        .split(/[\s,/]+/)
-        .filter(Boolean)
-        .map(Number);
-      const [r, g, b, a] = parts;
-      return { r, g, b, a: a === undefined ? 1 : a };
-    }
-    if (text.startsWith('color(')) {
-      const parts = text
-        .replace(/^color\(\s*srgb\s*/, '')
-        .replace(')', '')
-        .split(/[\s,/]+/)
-        .filter(Boolean)
-        .map(Number);
-      const [r, g, b, a] = parts;
-      return { r: r * 255, g: g * 255, b: b * 255, a: a === undefined ? 1 : a };
-    }
-    return { r: 0, g: 0, b: 0, a: 1 };
-  };
-
-  const over = (top, bottom) => {
-    const alpha = top.a + bottom.a * (1 - top.a);
-    if (alpha === 0) return { r: 0, g: 0, b: 0, a: 0 };
-    return {
-      r: (top.r * top.a + bottom.r * bottom.a * (1 - top.a)) / alpha,
-      g: (top.g * top.a + bottom.g * bottom.a * (1 - top.a)) / alpha,
-      b: (top.b * top.a + bottom.b * bottom.a * (1 - top.a)) / alpha,
-      a: alpha,
-    };
-  };
+  const parse = (value) => window.__auditWcag.parseColor(value);
+  const over = (top, bottom) => window.__auditWcag.composite(top, bottom);
 
   /** A short name for an element, so a failure points at something a reader can find. */
   const describe = (element) => {
@@ -250,6 +222,10 @@ const collectFacts = async () => {
 export async function run({ browser, baseUrl, routes }) {
   const browserContext = await browser.newContext();
   const page = await browserContext.newPage();
+
+  // The browser cannot import a module, so the shared maths is run in the
+  // page before anything is read from it.
+  await page.addInitScript({ content: wcagScript });
 
   const failures = [];
   const notes = [];

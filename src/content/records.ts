@@ -16,18 +16,18 @@ import {
   recordsBySlug,
   workIndex as workIndexGroups,
   type MasterProfileRecord,
-  type RecordKind,
   type Slug,
   type SourceRange,
 } from './master-profile';
 
-/** The order the kinds of record meet a reader in. */
-const KIND_ORDER: Record<RecordKind, number> = {
-  client: 0,
-  delivery: 1,
-  product: 2,
-  venture: 3,
-};
+/**
+ * The order the kinds of record meet a reader in.
+ *
+ * The groups of the module hold the kinds in the order they are read, so
+ * the order is read from the groups rather than written out a second
+ * time.
+ */
+const kindOrder = new Map(recordGroupGroups.map((group, index) => [group.id, index]));
 
 /**
  * Every record, in the order a reader meets them: the client engagements
@@ -35,7 +35,9 @@ const KIND_ORDER: Record<RecordKind, number> = {
  * ventures in time.
  */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
-  (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.start.localeCompare(b.start),
+  (a, b) =>
+    (kindOrder.get(a.kind) ?? 0) - (kindOrder.get(b.kind) ?? 0) ||
+    a.start.localeCompare(b.start),
 );
 
 /**

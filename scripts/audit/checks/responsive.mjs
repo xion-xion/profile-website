@@ -40,18 +40,23 @@ const readLayout = () => {
     // An element entirely off the side was never visible to a reader.
     if (rect.right <= 0 || rect.left >= limit) continue;
 
+    // The text of an element that does not fit its own box.
+    const textOverflows =
+      element.scrollWidth > element.clientWidth + 1 &&
+      [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '');
+
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       const parentStyle = getComputedStyle(parent);
       if (parentStyle.overflowX !== 'hidden' && parentStyle.overflowX !== 'clip') continue;
       const parentRect = parent.getBoundingClientRect();
-      if (rect.left < parentRect.left - 1 || rect.right > parentRect.right + 1) {
-        clipped.push({
-          tag: element.tagName.toLowerCase(),
-          text: (element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
-          by: parent.tagName.toLowerCase(),
-        });
-        break;
-      }
+      const sticksOut = rect.left < parentRect.left - 1 || rect.right > parentRect.right + 1;
+      if (!sticksOut && !textOverflows) break;
+      clipped.push({
+        tag: element.tagName.toLowerCase(),
+        text: (element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+        by: parent.tagName.toLowerCase(),
+      });
+      break;
     }
   }
 

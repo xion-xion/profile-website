@@ -32,10 +32,12 @@ export async function run({ browser, baseUrl, routes }) {
 
   /** The internal paths the site links to, and the pages that link to them. */
   const paths = new Map();
-  /** The hash links, and the pages that carry them. */
+  /** The hash links, the page they sit on and the page they point at. */
   const anchors = new Map();
   /** The links to a PDF, and the pages that carry them. */
   const pdfs = [];
+  /** The ids every page carries. */
+  const ids = new Map();
   let outside = 0;
 
   for (const route of routes) {
@@ -44,6 +46,7 @@ export async function run({ browser, baseUrl, routes }) {
       links: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')),
       ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
     }));
+    ids.set(route, page_.ids);
 
     for (const href of page_.links) {
       if (!href) continue;
@@ -55,13 +58,16 @@ export async function run({ browser, baseUrl, routes }) {
         pdfs.push({ route, href });
         continue;
       }
-      if (href.startsWith('#')) {
-        const id = href.slice(1);
-        if (!anchors.has(id)) anchors.set(id, []);
-        anchors.get(id).push({ route, has: page_.ids.includes(id) });
-        continue;
+
+      // A link can point at a page and at a part of it.
+      const [path, hash] = href.split('#');
+      const target = path === '' ? route : path;
+
+      if (hash) {
+        if (!anchors.has(hash)) anchors.set(hash, []);
+        anchors.get(hash).push({ route, target });
       }
-      const path = href.split('#')[0].split('?')[0];
+      if (path === '') continue;
       if (!paths.has(path)) paths.set(path, []);
       paths.get(path).push(route);
     }
@@ -78,13 +84,13 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // Every anchor link lands on a part of its page.
+  // Every anchor link lands on a part of the page it points at.
   for (const [id, where] of anchors) {
-    const missing = where.filter((entry) => !entry.has);
+    const missing = where.filter((entry) => !(ids.get(entry.target) ?? []).includes(id));
     if (missing.length > 0) {
       failures.push({
         route: missing[0].route,
-        message: `the link to #${id} has nothing to land on`,
+        message: `the link to #${id} has nothing to land on in ${missing[0].target}`,
       });
     }
   }

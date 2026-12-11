@@ -32,11 +32,30 @@ export const titlesBySlug = new Map(records.map((record) => [record.slug, record
 /**
  * The records the homepage names.
  *
- * The homepage carries the six client engagements of the work index and
- * the three records of the capability tracks. The two lists overlap on
- * the client work on purpose, so the set is the union of both.
+ * The spec names them: the six client engagements of the work index and
+ * the three records of the capability tracks. The nine are written out,
+ * so a change in the module cannot move the expectation on its own. The
+ * content audit compares the two and fails when they part ways.
  */
 export const homepageSlugs = [
+  'e-04',
+  'e-12',
+  'e-07',
+  'e-13',
+  'e-10',
+  'e-14',
+  'v-01',
+  'v-02',
+  'p-01',
+];
+
+/**
+ * The records the module names for the homepage.
+ *
+ * This is the work index of the homepage and the entries of the
+ * capability tracks, which the two lists share on purpose.
+ */
+export const moduleHomepageSlugs = [
   ...new Set([
     ...workIndex.flatMap((group) => group.refs),
     ...capabilityTracks.flatMap((track) => track.entries.map((entry) => entry.slug)),

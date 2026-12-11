@@ -17,6 +17,7 @@ import {
   incidentNarrative,
   incidentSlug,
   incidentTitle,
+  moduleHomepageSlugs,
   omittedNames,
 } from '../expectations.mjs';
 
@@ -56,6 +57,18 @@ export async function run({ browser, baseUrl, routes }) {
   const failures = [];
   const notes = [];
   const forbidden = omittedNames();
+
+  // The module and the pinned list must agree on the homepage's records.
+  if (moduleHomepageSlugs.length !== homepageSlugs.length ||
+      !homepageSlugs.every((slug) => moduleHomepageSlugs.includes(slug))) {
+    failures.push({
+      route: '/',
+      message:
+        `the module names ${moduleHomepageSlugs.length} records for the homepage ` +
+        `(${moduleHomepageSlugs.join(', ')}) and the pinned list names ${homepageSlugs.length} ` +
+        `(${homepageSlugs.join(', ')}), so the two must be brought back together`,
+    });
+  }
 
   for (const route of routes) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });

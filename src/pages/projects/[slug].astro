@@ -4,48 +4,82 @@
  *
  * One page per record. The landing carries a short summary, and this
  * route carries the record: the problem as written in the Master Profile,
- * what the candidate did, what other people did, the results, the
- * technologies and the source range.
+ * the four attribution lines, the results, the technologies, the team
+ * metrics and the source range.
  *
- * The routes are generated from the record layer, so a page can never
- * drift from the data the landing shows. The complete record of all
- * fourteen client engagements stays on /cv.
+ * The routes are generated from the record layer, which is a view over the
+ * generated content module, so a page can never drift from the data the
+ * landing shows. The complete record of all the client engagements stays
+ * on /cv.
  */
 import Base from '../../layouts/Base.astro';
 import ContactCard from '../../components/ContactCard.astro';
 import FullRecordLink from '../../components/FullRecordLink.astro';
 import Photo from '../../components/Photo.astro';
 import { casePhotos } from '../../content/case-photos';
-import { metricFor } from '../../content/metrics';
-import { contact, headline } from '../../content/profile';
-import { allRecords, detailPath, type Record } from '../../content/records';
+import {
+  attributionLabels,
+  copy,
+  headline,
+  site,
+  type MasterProfileRecord,
+} from '../../content/master-profile';
+import { allRecords, detailPath, sourceRange } from '../../content/records';
 
 export function getStaticPaths() {
   return allRecords.map((record, index) => ({
-    params: { slug: record.ref.toLowerCase() },
+    params: { slug: record.slug },
     props: { record, index, total: allRecords.length },
   }));
 }
 
 interface Props {
-  record: Record;
+  record: MasterProfileRecord;
   index: number;
   total: number;
 }
 
 const { record, index, total } = Astro.props;
 
-const metric = metricFor(record.ref);
 const shot = casePhotos[record.ref];
 const previous = allRecords[(index - 1 + total) % total];
 const next = allRecords[(index + 1) % total];
-const hasProblem = record.problem.length > 0;
-const hasResults = record.results.length > 0;
+
+/**
+ * The four attribution lines, in the order the Master Profile states them.
+ *
+ * A line with nothing under it does not render, so the page never shows an
+ * empty heading.
+ */
+const attribution = [
+  { key: 'personal', label: attributionLabels.personal, facts: record.attribution.personal },
+  {
+    key: 'specified',
+    label: attributionLabels.specified,
+    facts: record.attribution.specified,
+  },
+  {
+    key: 'delegated',
+    label: attributionLabels.delegated,
+    facts: record.attribution.delegated,
+  },
+  {
+    key: 'assistedBy',
+    label: attributionLabels.assistedBy,
+    facts: record.attribution.assistedBy,
+  },
+].filter((section) => section.facts.length > 0);
+
+/**
+ * A record whose only line is the candidate's own work says so in one
+ * line, so a reader does not wonder what was left out.
+ */
+const personalOnly = attribution.length === 1 && attribution[0].key === 'personal';
 ---
 
 <Base
-  title={`${record.title}, ${contact.name}`}
-  description={`${record.summary} ${record.ref}, ${record.period}.`}
+  title={`${record.displayTitle.text}, ${site.shortName}`}
+  description={`${record.summary.text} ${record.ref}, ${record.period.text}.`}
 >
   <div class="min-h-screen">
     <header class="border-b border-[color:var(--p-border)]">
@@ -56,7 +90,7 @@ const hasResults = record.results.length > 0;
           class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
           href="/"
         >
-          {contact.shortName} / {contact.role}
+          {site.shortName} / {site.role}
         </a>
         <nav aria-label="Primary">
           <ul
@@ -96,28 +130,24 @@ const hasResults = record.results.length > 0;
       <section class="border-b border-[color:var(--p-border)]">
         <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
           <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-            {record.ref} / {record.period}
-            {record.site && <span> / {record.site}</span>}
+            {record.ref} / {record.period.text}
+            {record.site.text && <span> / {record.site.text}</span>}
           </p>
           <h1
             class="font-archivo mt-5 max-w-5xl text-[2.25rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl"
           >
-            {record.title}
+            {record.displayTitle.text}
           </h1>
           <p class="font-instrument mt-8 max-w-3xl text-lg leading-relaxed text-[color:var(--p-body)]">
-            {record.summary}
+            {record.summary.text}
           </p>
 
-          {
-            metric && (
-              <p class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]">
-                {metric.value}
-                <span class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]">
-                  {metric.label}
-                </span>
-              </p>
-            )
-          }
+          <p class="font-archivo mt-8 text-3xl font-extrabold tracking-tight text-[color:var(--p-accent)]">
+            {record.metric.value}
+            <span class="font-instrument ml-3 text-[14px] font-normal tracking-normal text-[color:var(--p-body3)]">
+              {record.metric.label}
+            </span>
+          </p>
 
           {
             shot && (
@@ -138,20 +168,23 @@ const hasResults = record.results.length > 0;
         </div>
       </section>
 
-      <!-- The problem -->
+      <!-- The background -->
       {
-        hasProblem && (
+        record.background && (
           <section class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
             <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
               <div class="grid gap-8 lg:grid-cols-12">
                 <div class="lg:col-span-4">
                   <h2 class="font-archivo text-[2rem] leading-none font-extrabold tracking-[-0.03em] sm:text-4xl">
-                    The problem
+                    The background
                   </h2>
+                  <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+                    {sourceRange(record.background.source)}
+                  </p>
                 </div>
                 <div class="lg:col-span-7 lg:col-start-6">
                   <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
-                    {record.problem}
+                    {record.background.text}
                   </p>
                 </div>
               </div>
@@ -160,50 +193,84 @@ const hasResults = record.results.length > 0;
         )
       }
 
-      <!-- What I did, and what other people did -->
-      <section class="border-b border-[color:var(--p-border)]">
-        <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
-          <div class="grid gap-12 lg:grid-cols-12">
-            <div class="lg:col-span-7">
-              <h2 class="font-archivo text-[2rem] leading-none font-extrabold tracking-[-0.03em] sm:text-4xl">
-                What I did
-              </h2>
-              <ul class="font-instrument mt-8 space-y-3 text-[15px] leading-relaxed text-[color:var(--p-body)]">
-                {
-                  record.own.map((line) => (
-                    <li class="border-l border-[color:var(--p-accentSoft)] pl-5">{line}</li>
-                  ))
-                }
-              </ul>
-            </div>
-
-            <div class="lg:col-span-4 lg:col-start-9">
-              {
-                record.delegated.length > 0 ? (
-                  <>
-                    <h2 class="font-archivo text-[1.5rem] leading-none font-extrabold tracking-[-0.03em] sm:text-2xl">
-                      What other people did
-                    </h2>
-                    <ul class="font-instrument mt-6 space-y-3 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                      {record.delegated.map((line) => (
-                        <li class="border-l border-[color:var(--p-border)] pl-4">{line}</li>
+      <!-- The problem -->
+      {
+        record.problem && (
+          <section class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
+            <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
+              <div class="grid gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-4">
+                  <h2 class="font-archivo text-[2rem] leading-none font-extrabold tracking-[-0.03em] sm:text-4xl">
+                    The problem
+                  </h2>
+                  <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+                    {sourceRange(record.problem.source)}
+                  </p>
+                </div>
+                <div class="lg:col-span-7 lg:col-start-6">
+                  <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    {record.problem.text}
+                  </p>
+                  {record.problemParts.length > 0 && (
+                    <ul class="font-instrument mt-6 space-y-3 text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                      {record.problemParts.map((part) => (
+                        <li class="border-l border-[color:var(--p-border)] pl-5">
+                          <span class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
+                            {part.label}
+                          </span>{' '}
+                          {part.text}
+                        </li>
                       ))}
                     </ul>
-                  </>
-                ) : (
-                  <p class="font-instrument text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                    Nothing on this one was handed to another team.
-                  </p>
-                )
-              }
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )
+      }
+
+      <!-- The work: the four attribution lines -->
+      {
+        attribution.length > 0 && (
+          <section class="border-b border-[color:var(--p-border)]">
+            <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
+              <h2 class="font-archivo text-[2rem] leading-none font-extrabold tracking-[-0.03em] sm:text-4xl">
+                The work
+              </h2>
+              <div class="mt-10 space-y-12">
+                {attribution.map((section) => (
+                  <div class="grid gap-6 lg:grid-cols-12">
+                    <div class="lg:col-span-3">
+                      <h3 class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
+                        {section.label}
+                      </h3>
+                    </div>
+                    <div class="lg:col-span-8 lg:col-start-5">
+                      <ul class="font-instrument space-y-3 text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                        {section.facts.map((fact) => (
+                          <li class="border-l border-[color:var(--p-accentSoft)] pl-5">
+                            {fact.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {personalOnly && (
+                <p class="font-instrument mt-10 text-[15px] leading-relaxed text-[color:var(--p-body3)]">
+                  {copy.personalEndToEnd}
+                </p>
+              )}
+            </div>
+          </section>
+        )
+      }
 
       <!-- Results and technologies -->
       {
-        hasResults && (
+        record.results.length > 0 && (
           <section class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
             <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
               <div class="grid gap-12 lg:grid-cols-12">
@@ -212,8 +279,8 @@ const hasResults = record.results.length > 0;
                     Results
                   </h2>
                   <ul class="font-instrument mt-8 space-y-3 text-[15px] leading-relaxed text-[color:var(--p-body)]">
-                    {record.results.map((line) => (
-                      <li class="border-l border-[color:var(--p-accentSoft)] pl-5">{line}</li>
+                    {record.results.map((fact) => (
+                      <li class="border-l border-[color:var(--p-accentSoft)] pl-5">{fact.text}</li>
                     ))}
                   </ul>
                 </div>
@@ -223,8 +290,30 @@ const hasResults = record.results.length > 0;
                     Technologies
                   </h2>
                   <ul class="font-geist mt-6 space-y-1 text-[12px] leading-relaxed tracking-[0.06em] text-[color:var(--p-body3)] uppercase">
-                    {record.tech.map((item) => <li>{item}</li>)}
+                    {record.technologies.map((fact) => <li>{fact.text}</li>)}
                   </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      <!-- The team -->
+      {
+        record.teamMetrics && (
+          <section class="border-b border-[color:var(--p-border)]">
+            <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
+              <div class="grid gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-4">
+                  <h2 class="font-archivo text-[2rem] leading-none font-extrabold tracking-[-0.03em] sm:text-4xl">
+                    The team
+                  </h2>
+                </div>
+                <div class="lg:col-span-7 lg:col-start-6">
+                  <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    {record.teamMetrics.text}
+                  </p>
                 </div>
               </div>
             </div>
@@ -245,7 +334,7 @@ const hasResults = record.results.length > 0;
                 </div>
                 <div class="lg:col-span-7 lg:col-start-6">
                   <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-                    {record.note}
+                    {record.note.text}
                   </p>
                 </div>
               </div>
@@ -263,13 +352,13 @@ const hasResults = record.results.length > 0;
                 Keep reading
               </p>
               <p class="font-instrument mt-4 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                The complete record holds all {headline.clientEngagements} client engagements,
+                The complete record holds all {headline.clientEngagements.value} client engagements,
                 every role, and the education.
               </p>
               <p class="font-geist mt-6 text-[10px] tracking-[0.24em] uppercase">
                 <FullRecordLink
                   class="inline-flex items-center gap-2 text-[color:var(--p-accent)] hover:text-[color:var(--p-accentHi)]"
-                  count={headline.clientEngagements}
+                  count={headline.clientEngagements.value}
                 />
               </p>
             </div>
@@ -282,9 +371,9 @@ const hasResults = record.results.length > 0;
                   </p>
                   <a
                     class="font-archivo mt-2 block text-lg leading-snug font-bold tracking-tight hover:text-[color:var(--p-accent)]"
-                    href={detailPath(previous.ref)}
+                    href={detailPath(previous.slug)}
                   >
-                    {previous.title}
+                    {previous.displayTitle.text}
                   </a>
                 </li>
                 <li>
@@ -293,14 +382,14 @@ const hasResults = record.results.length > 0;
                   </p>
                   <a
                     class="font-archivo mt-2 block text-lg leading-snug font-bold tracking-tight hover:text-[color:var(--p-accent)]"
-                    href={detailPath(next.ref)}
+                    href={detailPath(next.slug)}
                   >
-                    {next.title}
+                    {next.displayTitle.text}
                   </a>
                 </li>
               </ul>
               <p class="font-geist mt-10 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                Source: {record.source}
+                Source: {sourceRange(record.source)}
               </p>
             </div>
           </div>

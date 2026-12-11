@@ -20,103 +20,25 @@
  * Type: Archivo for display, Instrument Sans for body, Geist Mono for
  * metadata.
  */
-import { contact, headline, skillGroups } from '../content/profile';
-import { curatedRecords, detailPath, incidentRecord, productRecord, ventureRecords } from '../content/records';
-import { metricFor } from '../content/metrics';
+import { copy, headline, incident, site, skillGroups } from '../content/master-profile';
+import {
+  curatedRecords,
+  detailPath,
+  productRecord,
+  ventureRecords,
+  workIndex,
+} from '../content/records';
 import ContactCard from './ContactCard.astro';
 import FullRecordLink from './FullRecordLink.astro';
 import Photo from './Photo.astro';
 
 /**
- * The hero positioning line. The four part LinkedIn tagline the
- * prototype used is dropped in full, because it carries the "50+ machines"
- * line the Master Profile does not state as a single figure.
- */
-const positioning = 'I build the systems, and the hardware they run on.';
-
-const nav = [
-  { label: 'About me', short: 'About', href: '#about' },
-  { label: 'What are you hiring for', short: 'Work', href: '#work' },
-  { label: 'Beyond the plant', short: 'Beyond', href: '#beyond' },
-  { label: 'CV', short: 'CV', href: '/cv' },
-];
-
-/**
  * The three numbers in the hero. The first two are the headline counters
  * and the third is the sensor prototype's figure against the market
- * alternatives.
+ * alternatives. They come from the generated content module, so each one
+ * is a value the Master Profile states.
  */
-const heroStats = [
-  { value: String(headline.clientEngagements), label: 'Client engagements delivered' },
-  {
-    value: String(headline.totalEngineeringYears),
-    label: `Years in engineering, as of ${headline.asOf}`,
-  },
-  {
-    value: metricFor('V-01')?.value ?? '',
-    label: metricFor('V-01')?.label ?? '',
-  },
-];
-
-/** The stack line under the hero. Every item is in the Master Profile. */
-const stack = [
-  'Modbus over RS-485',
-  'BACnet',
-  'PLC integration',
-  'Niagara Workbench',
-  'SQL',
-];
-
-/**
- * The groups. Each one is a question a hiring manager is actually asking,
- * with the records that answer it underneath.
- */
-const questions: { tag: string; question: string; note: string; refs: string[] }[] = [
-  {
-    tag: 'Product loss',
-    question: 'Which product is failing quietly?',
-    note: 'Product was breaking or being set wrong, and the record of it did not exist.',
-    refs: ['E-04', 'E-12'],
-  },
-  {
-    tag: 'Energy spend',
-    question: 'Where is the energy actually going?',
-    note: 'The consumption was real. The reading was not, so the spend was never audited.',
-    refs: ['E-07', 'E-13'],
-  },
-  {
-    tag: 'Plant data',
-    question: 'Can the plant be read in one place?',
-    note: 'The data existed on a dozen machines and could not be reached from one screen.',
-    refs: ['E-10'],
-  },
-  {
-    tag: 'Maintenance',
-    question: 'Why do the routines get skipped?',
-    note: 'Scheduled maintenance was written down and skipped, and nothing stopped it.',
-    refs: ['E-14'],
-  },
-];
-
-const groups = questions
-  .map((entry) => ({
-    ...entry,
-    items: entry.refs
-      .map((ref) => curatedRecords.find((item) => item.ref === ref))
-      .filter((item): item is (typeof curatedRecords)[number] => item !== undefined),
-  }))
-  .filter((entry) => entry.items.length > 0);
-
-/**
- * The About Me claim and argument. Both are the confirmed copy, word for
- * word: the claim asserts both disciplines, and the argument carries the
- * numbers.
- */
-const aboutClaim =
-  'I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.';
-
-const aboutArgument =
-  'On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.';
+const heroStats = copy.heroStats;
 ---
 
 <div class="proof-landing min-h-screen">
@@ -135,14 +57,14 @@ const aboutArgument =
       <p
         class="font-geist hidden text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase lg:block"
       >
-        {contact.role}
+        {site.role}
       </p>
       <nav aria-label="Primary" class="ml-auto">
         <ul
           class="font-geist flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-[10px] tracking-[0.24em] uppercase md:gap-x-6"
         >
           {
-            nav.map((item) => (
+            copy.nav.map((item) => (
               <li>
                 <a
                   class="text-[color:var(--p-textSoft)] hover:text-[color:var(--p-accent)]"
@@ -182,7 +104,7 @@ const aboutArgument =
 
     <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16">
       <p class="font-geist text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
-        System integration and IIoT / {contact.location}
+        System integration and IIoT / {site.location}
       </p>
 
       <h1
@@ -195,11 +117,11 @@ const aboutArgument =
       <p
         class="font-instrument mt-8 max-w-3xl text-[1.05rem] leading-relaxed text-[color:var(--p-body)] sm:text-lg"
       >
-        {positioning}
+        {copy.positioning}
       </p>
 
       <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-        {stack.join(' / ')}
+        {copy.stack.join(' / ')}
       </p>
 
       <div class="mt-9 flex flex-wrap items-center gap-3">
@@ -259,12 +181,12 @@ const aboutArgument =
             <h2
               class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
             >
-              {aboutClaim}
+              {copy.about.claim}
             </h2>
 
             <div class="mt-8 space-y-5">
               <p class="font-instrument text-[16px] leading-relaxed text-[color:var(--p-text)]">
-                {aboutArgument}
+                {copy.about.argument}
               </p>
             </div>
 
@@ -272,35 +194,16 @@ const aboutArgument =
               Where I add the most value
             </h3>
             <ul class="mt-4 space-y-5">
-              <li class="border-t border-[color:var(--p-border)] pt-4">
-                <p class="font-archivo text-lg leading-snug font-bold tracking-tight">
-                  Enterprise IIoT systems
-                </p>
-                <p class="font-instrument mt-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                  Niagara Workbench architecture, sensor telemetry, and dashboards that removed
-                  manual data entry from the floor.
-                </p>
-              </li>
-              <li class="border-t border-[color:var(--p-border)] pt-4">
-                <p class="font-archivo text-lg leading-snug font-bold tracking-tight">
-                  Hardware and sensing
-                </p>
-                <p class="font-instrument mt-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                  Solar powered aquaculture nodes with C++ drift compensation, the optical pulse
-                  capture node specified for a commercial product, and autonomous drone work: PID
-                  tuning, mission setup, and the ground control station.
-                </p>
-              </li>
-              <li class="border-t border-[color:var(--p-border)] pt-4">
-                <p class="font-archivo text-lg leading-snug font-bold tracking-tight">
-                  Commercial delivery
-                </p>
-                <p class="font-instrument mt-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                  Co-founded and ran a self-service laundry across four stack washer-dryer units
-                  with three maintenance staff on site, wrote the operating procedures, and repaid
-                  the starting loan inside three years.
-                </p>
-              </li>
+              {copy.about.value.map((item) => (
+                <li class="border-t border-[color:var(--p-border)] pt-4">
+                  <p class="font-archivo text-lg leading-snug font-bold tracking-tight">
+                    {item.title}
+                  </p>
+                  <p class="font-instrument mt-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
+                    {item.text}
+                  </p>
+                </li>
+              ))}
             </ul>
 
             <h3 class="font-geist mt-12 text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
@@ -311,10 +214,10 @@ const aboutArgument =
                 skillGroups.map((group) => (
                   <div class="border-t border-[color:var(--p-border)] pt-3">
                     <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                      {group.label}
+                      {group.label.text}
                     </p>
                     <p class="font-instrument mt-2 text-[13px] leading-relaxed text-[color:var(--p-body3)]">
-                      {group.items.join(' / ')}
+                      {group.items.map((item) => item.text).join(' / ')}
                     </p>
                   </div>
                 ))
@@ -336,7 +239,7 @@ const aboutArgument =
               What are you hiring for?
             </h2>
             <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-              {curatedRecords.length} of {headline.clientEngagements} client engagements, grouped
+              {curatedRecords.length} of {headline.clientEngagements.value} client engagements, grouped
               by the problem each one solved. Every row opens the full record: the problem, what I
               did, what other people did, and what came of it.
             </p>
@@ -346,7 +249,7 @@ const aboutArgument =
             <p class="font-geist text-[10px] tracking-[0.24em] uppercase">
               <FullRecordLink
                 class="inline-flex items-center gap-2 text-[color:var(--p-accent)] hover:text-[color:var(--p-accentHi)]"
-                count={headline.clientEngagements}
+                count={headline.clientEngagements.value}
               />
             </p>
           </div>
@@ -354,7 +257,7 @@ const aboutArgument =
 
         <div class="mt-14">
           {
-            groups.map((group) => (
+            workIndex.map((group) => (
               <section
                 class="grid gap-6 border-t border-[color:var(--p-border)] py-12 lg:grid-cols-12 lg:gap-12"
                 data-reveal
@@ -373,20 +276,20 @@ const aboutArgument =
 
                 <ul class="lg:col-span-8">
                   {group.items.map((item) => {
-                    const metric = metricFor(item.ref);
+                    const metric = item.metric;
                     return (
                       <li class="relative border-t border-[color:var(--p-border)] first:border-t-0">
                         <div class="grid gap-x-6 gap-y-2 py-6 sm:grid-cols-[1fr_auto] sm:items-baseline">
                           <div class="min-w-0">
                             <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
-                              {item.ref} / {item.site}
+                              {item.ref} / {item.site.text}
                             </p>
                             <h4 class="font-archivo mt-1.5 text-[1.05rem] leading-snug font-bold tracking-tight sm:text-xl">
                               <a
-                                href={detailPath(item.ref)}
+                                href={detailPath(item.slug)}
                                 class="stretched-link hover:text-[color:var(--p-accent)]"
                               >
-                                {item.title}
+                                {item.displayTitle.text}
                               </a>
                             </h4>
                           </div>
@@ -421,36 +324,36 @@ const aboutArgument =
         <div class="grid gap-10 lg:grid-cols-12">
           <div class="lg:col-span-4">
             <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-              When it broke
+              {copy.incidentLabel}
             </p>
             <h2 class="font-archivo mt-4 text-[1.8rem] leading-[1] font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
-              {incidentRecord.title}
+              {incident.title.text}
             </h2>
             <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-              {incidentRecord.period} / Inside two client engagements
+              {incident.period.text} / Inside two client engagements
             </p>
           </div>
 
           <div class="lg:col-span-7 lg:col-start-6">
             <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
-              {incidentRecord.problem}
+              {incident.problem?.text}
             </p>
             <ol class="mt-7 space-y-4">
               {
-                incidentRecord.steps.map((step, index) => (
+                incident.steps.map((step, index) => (
                   <li class="flex gap-4 border-t border-[color:var(--p-border)] pt-4" data-reveal>
                     <p class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
                       {String(index + 1).padStart(2, '0')}
                     </p>
                     <p class="font-instrument flex-1 text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-                      {step}
+                      {step.text}
                     </p>
                   </li>
                 ))
               }
             </ol>
             <p class="font-instrument mt-8 text-[13px] leading-relaxed text-[color:var(--p-muted)]">
-              {incidentRecord.note}
+              {incident.note?.text}
             </p>
           </div>
         </div>
@@ -467,24 +370,24 @@ const aboutArgument =
             </p>
             <h2 class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-5xl">
               <a
-                href={detailPath(productRecord.ref)}
+                href={detailPath(productRecord.slug)}
                 class="stretched-link hover:text-[color:var(--p-accent)]"
               >
-                {productRecord.title}
+                {productRecord.displayTitle.text}
               </a>
             </h2>
             <p class="font-instrument mt-6 text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-              {productRecord.summary}
+              {productRecord.summary.text}
             </p>
             <ul class="font-instrument mt-6 space-y-2 text-[14px] leading-relaxed text-[color:var(--p-body3)]">
               {
-                productRecord.outcomes.slice(0, 2).map((line) => (
-                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4">{line}</li>
+                productRecord.results.slice(0, 2).map((line) => (
+                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4">{line.text}</li>
                 ))
               }
             </ul>
             <p class="font-geist mt-8 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-              {productRecord.period} / Lead Project Manager and technical liaison
+              {productRecord.period.text} / Lead Project Manager and technical liaison
             </p>
           </div>
 
@@ -515,26 +418,26 @@ const aboutArgument =
           <ul class="mt-5">
             {
               ventureRecords.map((item) => {
-                const metric = metricFor(item.ref);
+                const metric = item.metric;
                 return (
                   <li class="relative border-t border-[color:var(--p-border)]" data-reveal>
                     <div class="grid gap-3 py-7 lg:grid-cols-12 lg:items-baseline lg:gap-8">
                       <div class="lg:col-span-4">
                         <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                          {item.ref} / {item.period}
+                          {item.ref} / {item.period.text}
                         </p>
                       </div>
                       <div class="lg:col-span-8">
                         <h3 class="font-archivo text-[1.15rem] leading-snug font-bold tracking-tight sm:text-2xl">
                           <a
-                            href={detailPath(item.ref)}
+                            href={detailPath(item.slug)}
                             class="stretched-link hover:text-[color:var(--p-accent)]"
                           >
-                            {item.title}
+                            {item.displayTitle.text}
                           </a>
                         </h3>
                         <p class="font-instrument mt-3 max-w-2xl text-[14px] leading-relaxed text-[color:var(--p-body3)]">
-                          {item.summary}
+                          {item.summary.text}
                         </p>
                         {metric && (
                           <p class="font-archivo mt-3 text-[15px] font-bold tracking-tight text-[color:var(--p-accent)]">
@@ -570,7 +473,7 @@ const aboutArgument =
             Tell me what the plant cannot see.
           </h2>
           <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
-            I am based in {contact.location} and open to integration, IIoT, and automation roles.
+            I am based in {site.location} and open to integration, IIoT, and automation roles.
             The full record, including every engagement and the career history, is on the CV page.
           </p>
         </div>
@@ -609,7 +512,7 @@ const aboutArgument =
       </div>
 
       <p class="font-geist mt-16 text-[10px] tracking-[0.24em] text-[color:var(--p-muted)] uppercase">
-        {contact.name} / {contact.location}
+        {site.shortName} / {site.location}
       </p>
     </div>
   </footer>

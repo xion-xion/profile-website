@@ -22,6 +22,7 @@ const readElements = () =>
     index,
     tag: element.tagName.toLowerCase(),
     href: element.getAttribute('href'),
+    download: element.getAttribute('download'),
     type: element.getAttribute('type'),
     text: (element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50),
   }));
@@ -40,6 +41,7 @@ export async function run({ browser, baseUrl, routes }) {
   const failures = [];
   const notes = [];
   const outside = new Map();
+  const downloads = new Map();
   let elements = 0;
   let operated = 0;
 
@@ -93,6 +95,36 @@ export async function run({ browser, baseUrl, routes }) {
         document.addEventListener('click', () => window.__auditClicks.push(1), true);
       });
       await page.evaluate((index) => window.__auditFocusables[index].focus(), item.index);
+
+      if (item.tag === 'a' && item.download !== null) {
+        // A download link hands the file to the system, so the browser
+        // never navigates. The keyboard must still reach it, and the
+        // press must start the download of the file the link names.
+        const started = page
+          .waitForEvent('download', { timeout: 5000 })
+          .catch(() => null);
+        await page.keyboard.press('Enter');
+        operated += 1;
+        const download = await started;
+        if (!download) {
+          failures.push({
+            route,
+            message: `the keyboard does not download the file behind "${item.text}"`,
+          });
+        } else {
+          const file = download.suggestedFilename();
+          downloads.set(file, (downloads.get(file) ?? 0) + 1);
+          if (item.download && file !== item.download) {
+            failures.push({
+              route,
+              message:
+                `the keyboard downloads "${file}" where the link ` +
+                `asks for "${item.download}"`,
+            });
+          }
+        }
+        continue;
+      }
 
       if (item.tag === 'a') {
         const href = item.href ?? '';
@@ -176,11 +208,16 @@ export async function run({ browser, baseUrl, routes }) {
     notes.push(`${count} links to ${href} point outside the site and are handed to the system`);
   }
 
+  for (const [file, count] of downloads) {
+    notes.push(`${count} download links downloaded ${file} with the keyboard alone`);
+  }
+
   return {
     failures,
     notes,
     summary:
       `${elements} interactive elements reached in order, ${operated} operated with the keyboard alone, ` +
-      `${[...outside.values()].reduce((total, count) => total + count, 0)} left the site`,
+      `${[...outside.values()].reduce((total, count) => total + count, 0)} left the site, ` +
+      `${[...downloads.values()].reduce((total, count) => total + count, 0)} downloaded a file`,
   };
 }

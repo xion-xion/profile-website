@@ -5,10 +5,8 @@
  * that points at a part of a page lands on that part, and every target
  * of the redirect map the spec pins answers.
  *
- * The CV PDF is the one link the audit does not follow. The PDF is not
- * in the build yet, so the site renders no link to it, and any link to a
- * PDF that does appear is skipped with a note instead of failing the
- * build.
+ * The link to the CV PDF is followed too. The PDF is in the build, so the
+ * link resolves, and a PDF that does not answer fails the build.
  */
 import { allRecords, redirectMap } from '../expectations.mjs';
 import { pointsOutside } from '../outside-link.mjs';
@@ -102,12 +100,23 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // The links to a PDF are skipped, not failed.
+  // The link to the CV PDF must answer, like every other link.
   if (pdfs.length === 0) {
-    notes.push('the CV PDF is not in the build, so the site renders no link to it and no link is skipped');
+    notes.push('the site renders no link to the CV PDF');
   }
+  const asked = new Set();
   for (const pdf of pdfs) {
-    notes.push(`skipped the link to ${pdf.href} on ${pdf.route}, because the PDF is not in the build yet`);
+    if (asked.has(pdf.href)) continue;
+    asked.add(pdf.href);
+    const response = await fetch(`${baseUrl}${pdf.href}`);
+    if (response.status !== 200) {
+      failures.push({
+        route: pdf.route,
+        message: `the link to the CV PDF ${pdf.href} answers ${response.status}`,
+      });
+    } else {
+      notes.push(`the link to the CV PDF ${pdf.href} answers 200`);
+    }
   }
 
   // The redirect map the spec pins.

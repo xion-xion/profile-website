@@ -54,10 +54,10 @@ small and the browser version is pinned with the package.
   The audit hides the text, photographs the ground behind it and reads the
   pixels under the text, so the worst of those pixels is the background the
   text has to live with. The nodes over a photo are counted with the rest.
-* **The CV PDF.** The PDF is not in the build yet, so the site renders no
-  link to it. The link check says that it skipped nothing, so the absence
-  is visible rather than silent. If a PDF link ever appears, the check
-  skips it with a note instead of failing the build.
+* **The CV PDF.** The PDF is in the build, so the contact card and the CV
+  route both link to it. The link check asks for the PDF and fails the
+  build when it does not answer, and the keyboard check presses the link
+  and requires the download to start with the name the link gives it.
 * **Links that leave the site.** A `mailto:`, a `tel:` and every absolute
   address are counted and handed to the system, not operated in the page.
 

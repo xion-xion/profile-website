@@ -93,14 +93,16 @@ const collectFacts = async () => {
    * The background painted behind the text.
    *
    * The stack holds the elements at the position of the text, from the
-   * topmost down. Everything below the text is painted behind it, so the
-   * layers are read from the bottom up. A layer that paints an image
-   * leaves the background unknown unless a colour above it hides it.
+   * topmost down. The topmost element is the one that holds the text, and
+   * its own fill is painted behind its own text, so it is part of the
+   * background. Everything below it is painted behind that, so the layers
+   * are read from the bottom up. A layer that paints an image leaves the
+   * background unknown unless a colour above it hides it.
    */
   const paintedBackground = (stack, index) => {
     let color = { r: 255, g: 255, b: 255, a: 1 };
     let unknown = null;
-    for (let i = stack.length - 1; i > index; i -= 1) {
+    for (let i = stack.length - 1; i >= index; i -= 1) {
       const element = stack[i];
       const style = getComputedStyle(element);
       const painted = parse(style.backgroundColor);

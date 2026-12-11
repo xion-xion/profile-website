@@ -22,12 +22,19 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ---
 
 ## 3. Reference pointers
-* **Source of truth (read only):** the Master Profile at
-  `/home/xion/resume-creator/Khairi_Information.md`. Do not invent figures.
-  Every metric on the site is a value the Master Profile states, and every
-  record carries the line range it came from.
-* **Content:** `src/content/`. The content layer is transitional until the
-  generated content module lands.
+* **Source of truth (read only):** the Master Profile, which lives in the
+  private profile repository. The site never reads it. Every metric on the
+  site is a value the Master Profile states, and every record carries the
+  line range it came from.
+* **Content:** `src/content/`. `master-profile.ts` is generated from the
+  Master Profile and is the only source of truth on this side. `records.ts`
+  is a view over it: the order the records meet a reader in, and the
+  helpers the pages share.
+* **Do not hand-edit `master-profile.ts`.** To change a fact, change the
+  Master Profile and regenerate the module. Regeneration needs the private
+  repository and runs on the maintainer's machine. The build reads only the
+  committed module, so the site never depends on the private repository or
+  on a deploy key.
 * **Palette:** `src/content/palette.ts`. One palette, one constant.
 * **Styles:** `src/styles/global.css`.
 * **Pages:** `src/pages/`. Components: `src/components/`. Shared layout:

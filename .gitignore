@@ -5,6 +5,6 @@ _site/
 vendor/
 .DS_Store
 info/
-node_modules/
+node_modules
 dist/
 .astro/

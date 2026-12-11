@@ -43,11 +43,16 @@ The build writes plain HTML into `dist`. Deploy the contents of that folder.
 ## Where the content comes from
 
 Every fact on the site comes from the Master Profile, and every record
-carries the line range it was transcribed from. The content layer in
-`src/content/` is transitional: it is transcribed by hand from the Master
-Profile today, and the generated content module replaces it. The generator
-reads the Master Profile and writes a typed module, so a page can never
-drift from the source.
+carries the line range it came from. `src/content/master-profile.ts` is
+generated from the Master Profile by the generator in the private profile
+repository, and it is the only source of truth on this side.
+`src/content/records.ts` is a view over it: the order the records meet a
+reader in, and the helpers the pages share.
+
+The generated module is committed, so the build needs nothing but this
+repository. Regeneration runs on the maintainer's machine and needs the
+private repository. The module holds no private path and no private
+repository name.
 
 ## Checks
 

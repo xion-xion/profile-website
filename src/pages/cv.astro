@@ -18,23 +18,24 @@ import {
   contact,
   education,
   headline,
+  incident,
   languages,
   roles,
+  site,
   yearsOfPractice,
-} from '../content/profile';
+} from '../content/master-profile';
 import {
   allRecords,
   clientRecords,
   detailPath,
-  incidentRecord,
   productRecord,
   ventureRecords,
 } from '../content/records';
 ---
 
 <Base
-  title={`CV, ${contact.name}`}
-  description={`The complete record of ${contact.name}: ${headline.clientEngagements} client engagements at E-Apaci, the hardware and product work, every role, the education and the languages.`}
+  title={`CV, ${site.shortName}`}
+  description={`The complete record of ${site.shortName}: ${headline.clientEngagements.value} client engagements at E-Apaci, the hardware and product work, every role, the education and the languages.`}
 >
   <div class="min-h-screen">
     <header class="border-b border-[color:var(--p-border)]">
@@ -45,7 +46,7 @@ import {
           class="font-geist text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase hover:text-[color:var(--p-accent)]"
           href="/"
         >
-          {contact.shortName} / {contact.role}
+          {site.shortName} / {site.role}
         </a>
         <nav aria-label="Primary">
           <ul
@@ -76,19 +77,19 @@ import {
       <div class="border-b-2 border-[color:var(--p-text)] pb-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 class="font-instrument text-3xl font-semibold tracking-tight">{contact.name}</h1>
-            <p class="font-instrument mt-1 text-lg text-[color:var(--p-body)]">{contact.role}</p>
+            <h1 class="font-instrument text-3xl font-semibold tracking-tight">{site.shortName}</h1>
+            <p class="font-instrument mt-1 text-lg text-[color:var(--p-body)]">{site.role}</p>
             <p class="font-instrument mt-3 max-w-xl leading-relaxed text-[color:var(--p-body2)]">
-              {contact.tagline}
+              {site.tagline}
             </p>
           </div>
           <div class="font-geist text-[11px] leading-relaxed">
             <p>
-              <a class="underline underline-offset-4" href={`mailto:${contact.email}`}>{contact.email}</a>
+              <a class="underline underline-offset-4" href={`mailto:${contact.email.text}`}>{contact.email.text}</a>
             </p>
-            <p><a href={`tel:${contact.phone.replace(' ', '')}`}>{contact.phone}</a></p>
-            <p><a href={contact.linkedin} rel="noopener">linkedin.com/in/khairisam</a></p>
-            <p>{contact.location}</p>
+            <p><a href={`tel:${contact.phone.text.replace(' ', '')}`}>{contact.phone.text}</a></p>
+            <p><a href={contact.linkedin.text} rel="noopener">linkedin.com/in/khairisam</a></p>
+            <p>{site.location}</p>
           </div>
         </div>
       </div>
@@ -102,18 +103,18 @@ import {
             yearsOfPractice.slice(0, 8).map((entry) => (
               <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
                 <span class="font-instrument">{entry.label}</span>
-                <span class="font-geist tabular-nums">{entry.years} yrs</span>
+                <span class="font-geist tabular-nums">{entry.years.value} yrs</span>
               </li>
             ))
           }
           <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
             <span class="font-instrument">Client engagements at E-Apaci</span>
-            <span class="font-geist tabular-nums">{headline.clientEngagements}</span>
+            <span class="font-geist tabular-nums">{headline.clientEngagements.value}</span>
           </li>
           <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
             <span class="font-instrument">Owned end to end</span>
             <span class="font-geist tabular-nums">
-              {headline.ownedEndToEnd} of {headline.clientEngagements}
+              {headline.ownedEndToEnd.value} of {headline.clientEngagements.value}
             </span>
           </li>
         </ul>
@@ -128,14 +129,16 @@ import {
             roles.map((role) => (
               <li>
                 <p class="font-instrument font-semibold">
-                  {role.title}, {role.company}
+                  {role.title.text}, {role.company.text}
                 </p>
                 <p class="font-geist text-[11px] tracking-[0.12em] text-[color:var(--p-body3)] uppercase">
-                  {role.period}
+                  {role.period.text}
                 </p>
-                <p class="font-instrument mt-1 text-[13px] leading-relaxed text-[color:var(--p-body2)]">
-                  {role.note}
-                </p>
+                {role.details.map((detail) => (
+                  <p class="font-instrument mt-1 text-[13px] leading-relaxed text-[color:var(--p-body2)]">
+                    {detail.text}
+                  </p>
+                ))}
               </li>
             ))
           }
@@ -144,7 +147,7 @@ import {
 
       <section class="mt-7">
         <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Client engagements, E-Apaci Sdn Bhd ({headline.clientEngagements})
+          Client engagements, E-Apaci Sdn Bhd ({headline.clientEngagements.value})
         </h2>
         <table class="mt-3 w-full border-collapse text-left text-[12px]">
           <thead>
@@ -174,26 +177,26 @@ import {
               clientRecords.map((record) => (
                 <tr class="align-top">
                   <td class="font-geist border-b border-[color:var(--p-border)] py-1.5 pr-3 whitespace-nowrap text-[color:var(--p-body3)]">
-                    {record.period}
+                    {record.period.text}
                   </td>
                   <td class="font-instrument border-b border-[color:var(--p-border)] py-1.5 pr-3">
                     <a
                       class="hover:text-[color:var(--p-accent)]"
-                      href={detailPath(record.ref)}
+                      href={detailPath(record.slug)}
                     >
-                      {record.title}
+                      {record.displayTitle.text}
                     </a>
                     <span class="font-geist block text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                      {record.ref} · {record.site}
+                      {record.ref} · {record.site.text}
                     </span>
                     <span class="font-geist block text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                      {record.tech.join(' · ')}
+                      {record.technologies.map((technology) => technology.text).join(' · ')}
                     </span>
                   </td>
                   <td class="font-instrument border-b border-[color:var(--p-border)] py-1.5 text-[color:var(--p-body2)]">
                     <ul>
-                      {record.outcomes.map((outcome) => (
-                        <li>{outcome}</li>
+                      {record.results.map((result) => (
+                        <li>{result.text}</li>
                       ))}
                     </ul>
                   </td>
@@ -211,30 +214,30 @@ import {
         <ul class="mt-3 space-y-2">
           <li>
             <p class="font-instrument font-semibold">
-              <a class="hover:text-[color:var(--p-accent)]" href={detailPath(productRecord.ref)}>
-                {productRecord.title}
+              <a class="hover:text-[color:var(--p-accent)]" href={detailPath(productRecord.slug)}>
+                {productRecord.displayTitle.text}
               </a>{' '}
               <span class="font-geist text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
                 commercial product
               </span>
             </p>
             <p class="font-instrument text-[12px] leading-relaxed text-[color:var(--p-body2)]">
-              {productRecord.summary}
+              {productRecord.summary.text}
             </p>
           </li>
           {
             ventureRecords.map((record) => (
               <li>
                 <p class="font-instrument font-semibold">
-                  <a class="hover:text-[color:var(--p-accent)]" href={detailPath(record.ref)}>
-                    {record.title}
+                  <a class="hover:text-[color:var(--p-accent)]" href={detailPath(record.slug)}>
+                    {record.displayTitle.text}
                   </a>{' '}
                   <span class="font-geist text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                    {record.ref} · {record.period}
+                    {record.ref} · {record.period.text}
                   </span>
                 </p>
                 <p class="font-instrument text-[12px] leading-relaxed text-[color:var(--p-body2)]">
-                  {record.summary}
+                  {record.summary.text}
                 </p>
               </li>
             ))
@@ -248,9 +251,9 @@ import {
             Education
           </h2>
           <p class="font-instrument mt-2 text-[13px]">
-            {education.degree}<br />
-            {education.university}, {education.year}<br />
-            CGPA {education.cgpa}
+            {education.degree.text}<br />
+            {education.university.text}, {education.year.text}<br />
+            CGPA {education.cgpa.text}
           </p>
         </div>
         <div>
@@ -258,7 +261,7 @@ import {
             Languages
           </h2>
           <ul class="mt-2 space-y-1 text-[13px]">
-            {languages.map((language) => <li>{language.name}: {language.level}</li>)}
+            {languages.map((language) => <li>{language.name.text}: {language.level.text}</li>)}
           </ul>
         </div>
       </section>
@@ -268,7 +271,7 @@ import {
           A failure and a recovery
         </h2>
         <p class="font-instrument mt-2 text-[13px] leading-relaxed text-[color:var(--p-body2)]">
-          {incidentRecord.note}
+          {incident.note?.text}
         </p>
       </section>
 
@@ -292,9 +295,9 @@ import {
 
       <footer class="mt-8 border-t border-[color:var(--p-border)] pt-4">
         <p class="font-geist text-[10px] leading-relaxed tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-          The complete record of {allRecords.length} records, transcribed from the Master Profile.
-          Bursa Ops is omitted until the Master Profile documents it. Every record carries the
-          Master Profile line range it came from.
+          The complete record of {allRecords.length} records, generated from the Master Profile.
+          Bursa Ops is omitted until the Master Profile documents it. The issue that tracks it is
+          #98. Every record carries the Master Profile line range it came from.
         </p>
         <p class="print:hidden mt-4">
           <a

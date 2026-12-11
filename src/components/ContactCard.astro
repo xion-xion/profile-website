@@ -9,7 +9,7 @@
  * The download renders only when the PDF asset is in the build, so a site
  * built before the PDF exists shows no broken link.
  */
-import { contact } from '../content/profile';
+import { contact } from '../content/master-profile';
 import { cvDownload } from '../content/cv-download';
 ---
 
@@ -21,28 +21,28 @@ import { cvDownload } from '../content/cv-download';
   </p>
   <a
     class="font-archivo mt-3 block text-xl leading-tight font-bold tracking-tight break-all text-[color:var(--p-inkText)] hover:text-[color:var(--p-inkAccent)] sm:text-2xl"
-    href={`mailto:${contact.email}`}
+    href={`mailto:${contact.email.text}`}
   >
-    {contact.email}
+    {contact.email.text}
   </a>
   <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
     <a
       class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
-      href={`mailto:${contact.email}`}
+      href={`mailto:${contact.email.text}`}
     >
       Send an email
     </a>
     <a
       class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
-      href={contact.linkedin}
+      href={contact.linkedin.text}
     >
       LinkedIn
     </a>
     <a
       class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
-      href={`tel:${contact.phone.replace(' ', '')}`}
+      href={`tel:${contact.phone.text.replace(' ', '')}`}
     >
-      {contact.phone}
+      {contact.phone.text}
     </a>
     {
       cvDownload && (

@@ -1,133 +1,91 @@
 /**
  * THE RECORD LAYER.
  *
- * The join between the one-line facts in the profile module and the deep
- * record behind each one. A record is the shape a detail route renders:
- * the problem as written in the Master Profile, the work the candidate did,
- * the work other people did, the results, the technologies and the source
- * range.
+ * A view over the generated content module. The module holds the records
+ * and the copy; this file holds the order a reader meets the records in,
+ * and the helpers the pages share.
  *
- * Nothing here invents a fact. Every field is copied from the profile
- * module.
- *
- * The problem, the results and the note are empty in the shell. They come
- * from the Master Profile through the generated content module, which
- * replaces the profile module in the content ticket.
+ * Nothing here states a fact. Every value comes from the generated
+ * module, so the site has one source of truth and cannot drift from the
+ * Master Profile the module was built from.
  */
 import {
-  CURATED_REFS,
-  engagements,
-  incident,
-  product,
-  ventures,
-  type Engagement,
-  type Venture,
-} from './profile';
+  records,
+  recordsBySlug,
+  workIndex as workIndexGroups,
+  type MasterProfileRecord,
+  type RecordKind,
+  type Slug,
+  type SourceRange,
+} from './master-profile';
 
-export type RecordKind = 'client' | 'product' | 'venture';
-
-export interface Record {
-  /** The stable source reference. The slug of the detail route. */
-  ref: string;
-  /** What kind of record it is. */
-  kind: RecordKind;
-  title: string;
-  /** The client site or production line. Empty for the product and the ventures. */
-  site: string;
-  /** The dates, as written in the Master Profile. */
-  period: string;
-  /** Sortable ISO start month. */
-  start: string;
-  /** One line summary of the problem and the answer. */
-  summary: string;
-  /** Two or three outcome bullets, with the numbers kept as written. */
-  outcomes: string[];
-  /** The problem as written in the Master Profile. Empty when the record has none. */
-  problem: string;
-  /** What happened as a result. */
-  results: string[];
-  /** The project note, when the Master Profile records one. */
-  note: string;
-  /** The technologies the work used. */
-  tech: string[];
-  /** What the candidate personally did. */
-  own: string[];
-  /** What other people did. */
-  delegated: string[];
-  /** Master profile line range for the whole entry. */
-  source: string;
-}
-
-function build(entry: Engagement | Venture, kind: RecordKind): Record {
-  const client = entry as Partial<Engagement>;
-  return {
-    ref: entry.ref,
-    kind,
-    title: entry.title,
-    site: client.site ?? '',
-    period: entry.period,
-    start: entry.start,
-    summary: entry.summary,
-    outcomes: entry.outcomes,
-    problem: '',
-    results: [],
-    note: '',
-    tech: entry.tech,
-    own: entry.own,
-    delegated: entry.delegated,
-    source: entry.source,
-  };
-}
-
-/** The 14 client engagements at E-Apaci, in chronological order. */
-export const clientRecords: Record[] = [...engagements]
-  .sort((a, b) => a.start.localeCompare(b.start))
-  .map((entry) => build(entry, 'client'));
-
-/** Energy Eye. A commercial product, not a client engagement. */
-export const productRecord: Record = build(product, 'product');
-
-/** The personal ventures, in chronological order. */
-export const ventureRecords: Record[] = [...ventures]
-  .sort((a, b) => a.start.localeCompare(b.start))
-  .map((entry) => build(entry, 'venture'));
-
-/** Everything, in the order a reader should meet it. */
-export const allRecords: Record[] = [...clientRecords, productRecord, ...ventureRecords];
+/** The order the kinds of record meet a reader in. */
+const KIND_ORDER: Record<RecordKind, number> = { client: 0, product: 1, venture: 2 };
 
 /**
- * The JACE overload and recovery.
- *
- * It sits inside two client engagements, so it is a record but it is not a
- * twentieth-first project and it has no detail route. It appears on the
- * landing as a narrative section.
+ * Every record, in the order a reader meets them: the client engagements
+ * in time, then the commercial product, then the ventures in time.
  */
-export const incidentRecord = {
-  ref: 'I-01',
-  title: incident.title,
-  period: incident.period,
-  group: incident.group,
-  problem: incident.problem,
-  steps: [...incident.fix],
-  results: [...incident.results],
-  note: incident.note,
-  source: incident.source,
-} as const;
+export const allRecords: MasterProfileRecord[] = [...records].sort(
+  (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.start.localeCompare(b.start),
+);
+
+/** The client engagements at E-Apaci, in time. */
+export const clientRecords: MasterProfileRecord[] = allRecords.filter(
+  (record) => record.kind === 'client',
+);
+
+/** The commercial product. */
+const product = allRecords.find((record) => record.kind === 'product');
+if (!product) {
+  throw new Error('The generated content module holds no commercial product record.');
+}
+
+/** The commercial product, Energy Eye. */
+export const productRecord: MasterProfileRecord = product;
+
+/** The ventures and the self-directed work, in time. */
+export const ventureRecords: MasterProfileRecord[] = allRecords.filter(
+  (record) => record.kind === 'venture',
+);
 
 /**
  * The public URL of a record.
  *
- * The slug is the source reference, lowercased. The references come from
+ * The slug is the source reference in lower case. The references come from
  * the Master Profile and do not change, so a link never breaks when a
  * title is reworded.
  */
-export function detailPath(ref: string): string {
-  return `/projects/${ref.toLowerCase()}`;
+export function detailPath(slug: Slug): string {
+  return `/projects/${slug}`;
 }
 
-/** The records the landing leads with, in the order the landing lists them. */
-export const curatedRecords: Record[] = CURATED_REFS.map((ref) => {
-  const found = clientRecords.find((record) => record.ref === ref);
-  if (!found) throw new Error(`Curated ref ${ref} is not a client engagement.`);
-  return found;
-});
+/**
+ * The work index, with the records that answer each question.
+ *
+ * The module types the references of a group as slugs, so a group that
+ * names a record that does not exist fails the type check.
+ */
+export const workIndex = workIndexGroups.map((group) => ({
+  ...group,
+  items: group.refs.map((slug) => recordsBySlug[slug]),
+}));
+
+/** The records the work index shows, each one once, in the order they appear. */
+export const curatedRecords: MasterProfileRecord[] = [
+  ...new Map(
+    workIndex
+      .flatMap((group) => group.items)
+      .map((record) => [record.slug, record] as const),
+  ).values(),
+];
+
+/**
+ * The source range of a fact, as the site states it.
+ *
+ * The range points at the lines of the Master Profile the fact came from,
+ * so a reader can open the profile and read the same words.
+ */
+export function sourceRange(source: SourceRange): string {
+  return `Master Profile lines ${source.start}-${source.end}`;
+}

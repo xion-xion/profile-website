@@ -7,7 +7,7 @@
  *
  * Master Profile sha256: 79f7e5220699f50125001e7c33c1674c54ffba740693305c3c23615ec502507f
  * Master Profile lines: 910
- * Content module schema: site-content/4
+ * Content module schema: site-content/5
  *
  * Every fact below carries the lines of the Master Profile it came from.
  */
@@ -1684,6 +1684,111 @@ export const workIndex = [
   },
 ] satisfies readonly WorkIndexGroup[];
 
+/** One entry of a capability track, with the figures it shows. */
+export interface CapabilityEntry {
+  readonly ref: RecordRef;
+  readonly slug: Slug;
+  readonly figures: readonly Fact[];
+}
+
+/** One track of the capability block. */
+export interface CapabilityTrack {
+  readonly id: string;
+  readonly label: string;
+  readonly blurb: string;
+  readonly entries: readonly CapabilityEntry[];
+}
+
+/**
+ * The capability block, the tracks of what the candidate can do.
+ *
+ * An entry names a record and carries the figures the track shows for it.
+ * The figures are the record's own results, so each one carries the line of
+ * the Master Profile it came from.
+ */
+export const capabilityTracks: readonly CapabilityTrack[] = [
+  {
+    id: "systems",
+    label: "Systems and software",
+    blurb: "Fourteen client engagements delivered in three and a half years. Eleven of them scoped, quoted and closed by me, and all fourteen delivered through commissioning to after-sales. Industrial systems: monitoring, control, energy and production data.",
+    entries: [
+      {
+        ref: "E-04",
+        slug: "e-04",
+        figures: [
+          { text: "Identified 5-20 broken pieces per 12-hour shift via the proximity sensor logic.", source: { start: 469, end: 469 } },
+          { text: "On a 24-hour, 6-day-a-week schedule, uncovered $3,900-$15,600 per month in previously undocumented product breakage.", source: { start: 470, end: 470 } },
+        ],
+      },
+      {
+        ref: "E-07",
+        slug: "e-07",
+        figures: [
+          { text: "Achieved a 10-15% reduction in monthly AC energy consumption vs the pre-automation baseline (eliminating unnecessary AC runtime).", source: { start: 183, end: 183 } },
+        ],
+      },
+      {
+        ref: "E-10",
+        slug: "e-10",
+        figures: [
+          { text: "Eliminated 4.5 hours of manual data collection per shift at Plant 6, reducing client OPEX by 3 workers per day.", source: { start: 222, end: 222 } },
+        ],
+      },
+      {
+        ref: "E-12",
+        slug: "e-12",
+        figures: [
+          { text: "Prevented $50,000-$80,000 revenue loss per incident.", source: { start: 714, end: 714 } },
+        ],
+      },
+      {
+        ref: "E-13",
+        slug: "e-13",
+        figures: [
+          { text: "Eliminated ~5 minutes of manual reading and Excel entry per day (~30 hours per year).", source: { start: 261, end: 261 } },
+        ],
+      },
+      {
+        ref: "E-14",
+        slug: "e-14",
+        figures: [
+          { text: "Raised preventive maintenance compliance from approximately 30% to 100% across all 14 press machines, enforcing completion of every scheduled routine check.", source: { start: 426, end: 426 } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "hardware",
+    label: "Hardware and product",
+    blurb: "Sensors, flight systems and a commercial product: a solar aquaculture sensor, an autonomous drone, and a field-tested energy monitor. Designed, specified, wired, assembled, programmed, tested and field-led, with fabrication, board design and back-end code delegated to the partners named on each record.",
+    entries: [
+      {
+        ref: "V-01",
+        slug: "v-01",
+        figures: [
+          { text: "Delivered a functional prototype 75% cheaper than existing market alternatives.", source: { start: 813, end: 813 } },
+        ],
+      },
+      {
+        ref: "V-02",
+        slug: "v-02",
+        figures: [
+          { text: "Achieved 45-minute autonomous flight times and reliably executed automated data collection flights twice daily.", source: { start: 841, end: 841 } },
+        ],
+      },
+      {
+        ref: "P-01",
+        slug: "p-01",
+        figures: [
+          { text: "Presented the product-market fit findings to the executive team and guided the transition to a high-value B2B focus targeting retail outlets, factories and hotels, applying Lean Startup methodology.", source: { start: 744, end: 744 } },
+          { text: "Field testing and direct customer feedback disproved B2C residential product-market fit: residential consumers did not value the data visibility enough to justify the device cost.", source: { start: 742, end: 742 } },
+          { text: "Catching that early prevented further sunk costs in over-engineering the product.", source: { start: 743, end: 743 } },
+        ],
+      },
+    ],
+  },
+];
+
 /** The copy the site renders that is not a fact of a record. */
 export interface NavItem {
   readonly label: string;
@@ -1691,17 +1796,10 @@ export interface NavItem {
   readonly href: string;
 }
 
-/** A value the landing page states. */
-export interface ValueItem {
-  readonly title: string;
-  readonly text: string;
-}
-
 /** The claim the landing page makes, and what it rests on. */
 export interface AboutCopy {
   readonly claim: string;
   readonly argument: string;
-  readonly value: readonly ValueItem[];
 }
 
 /** A figure on the first screen of the landing page. */
@@ -1737,38 +1835,29 @@ export const copy = {
       href: "#about",
     },
     {
+      label: "What I can do",
+      short: "Can do",
+      href: "#capability",
+    },
+    {
       label: "What are you hiring for",
       short: "Work",
       href: "#work",
-    },
-    {
-      label: "Beyond the plant",
-      short: "Beyond",
-      href: "#beyond",
     },
     {
       label: "CV",
       short: "CV",
       href: "/cv",
     },
+    {
+      label: "Get in touch",
+      short: "Get in touch",
+      href: "#contact",
+    },
   ],
   about: {
     claim: "I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.",
     argument: "On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.",
-    value: [
-      {
-        title: "Enterprise IIoT systems",
-        text: "Niagara Workbench architecture, sensor telemetry, and dashboards that removed manual data entry from the floor.",
-      },
-      {
-        title: "Hardware and sensing",
-        text: "Solar powered aquaculture nodes with C++ drift compensation, the optical pulse capture node specified for a commercial product, and autonomous drone work: PID tuning, mission setup, and the ground control station.",
-      },
-      {
-        title: "Commercial delivery",
-        text: "Co-founded and ran a self-service laundry across four stack washer-dryer units with three maintenance staff on site, wrote the operating procedures, and repaid the starting loan inside three years.",
-      },
-    ],
   },
   heroStats: [
     {

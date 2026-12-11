@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "npm run check:palette && astro check && astro build",
     "preview": "astro preview",
     "check:palette": "node scripts/check-palette.js"
   },

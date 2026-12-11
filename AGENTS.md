@@ -1,36 +1,53 @@
-# AI Agent Guide (AGENTSV2.md)
+# AI Agent Guide
 
-This is the personal Jekyll-based portfolio of **Muhammad Khairi bin Samsudin**, hosted at [xion-xion.github.io](https://xion-xion.github.io/).
-
----
-
-## 1. Context & Purpose (WHY & WHAT)
-*   **Target Profile:** System Integration \u0026 IIoT Specialist.
-*   **Core Theme:** "Bridging physical \u0026 digital silos to deliver real ROI."
-*   **Tech Stack:** Jekyll (Kramdown engine), Vanilla HTML5/CSS3, ES6 JS.
-*   **Constraint:** Do **NOT** use CSS frameworks (e.g., Tailwind, Bootstrap).
+This is the personal portfolio of **Muhammad Khairi bin Samsudin**. It is an
+Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.dev).
 
 ---
 
-## 2. Dev Environment (HOW)
-*   **Run Jekyll Local:** `bundle exec jekyll serve` or `jekyll serve`.
-*   **Fallback Local Server:** `python3 -m http.server 8000`.
+## 1. Context and purpose
+* **Target profile:** System Integration and IIoT specialist.
+* **Core theme:** "Bridging physical and digital silos to deliver real ROI."
+* **Tech stack:** Astro 7, Tailwind 4 through the Vite plugin, vanilla CSS, ES6.
+* **Output:** static HTML in `dist`. No server code and no hosting adapter.
 
 ---
 
-## 3. Reference Pointers
-*   **Source of Truth (Read-Only):** [info/Khairi_Information.md](file:///home/xion/xion-xion.github.io/info/Khairi_Information.md). Do not hallucinate or invent info/metrics. Note: The `info/` directory is git-ignored; do **NOT** stage or commit changes to it.
-*   **Task List (Writable):** [PORTFOLIO_UPGRADE_PLAN.md](file:///home/xion/xion-xion.github.io/PORTFOLIO_UPGRADE_PLAN.md). Update task status as completed.
-*   **Style Sheet (Writable):** [assets/css/style.css](file:///home/xion/xion-xion.github.io/assets/css/style.css). Contains typography, layout utilities, and custom grids.
-*   **Pages (Writable):** [index.html](file:///home/xion/xion-xion.github.io/index.html) and files under [projects/](file:///home/xion/xion-xion.github.io/projects/).
+## 2. Dev environment
+* **Install:** `npm install`
+* **Run locally:** `npm run dev`
+* **Build:** `npm run build`. It runs the palette check, the type check and the build.
+* **Serve the built site:** `npm run preview`
 
 ---
 
-## 4. Key Rules
-*   **Relative Paths:** Use Liquid relative URL filter for internal assets/links:
-    *   `{{ '/path' | relative_url }}`.
-*   **Front Matter:** Every page requires Jekyll front matter (specifying `layout: default`, `title`, plus outcomes-focused `description` and `og_image` for dynamic SEO preview cards).
-*   **Aesthetics:** Align styles with the premium navy-accented layout in [assets/css/style.css](file:///home/xion/xion-xion.github.io/assets/css/style.css). Do not use dummy image placeholders (prefer SVGs).
+## 3. Reference pointers
+* **Source of truth (read only):** the Master Profile at
+  `/home/xion/resume-creator/Khairi_Information.md`. Do not invent figures.
+  Every metric on the site is a value the Master Profile states, and every
+  record carries the line range it came from.
+* **Content:** `src/content/`. The content layer is transitional until the
+  generated content module lands.
+* **Palette:** `src/content/palette.ts`. One palette, one constant.
+* **Styles:** `src/styles/global.css`.
+* **Pages:** `src/pages/`. Components: `src/components/`. Shared layout:
+  `src/layouts/Base.astro`.
+
+---
+
+## 4. Key rules
+* **One script.** The scroll reveal observer in `src/layouts/Base.astro` is the
+  only script on the site. No framework, no hydration islands, no theme
+  switch, no variant switcher and no variant query parameter.
+* **Colours come from the palette constant.** A component reads
+  `var(--p-...)` and never names a colour itself.
+* **Three font families only.** Archivo for display, Instrument Sans for body,
+  Geist Mono for metadata.
+* **Every page** carries a skip link, real landmarks, exactly one `h1`,
+  ordered headings and visible focus rings.
+* **Reduced motion.** The reveal observer does not install when the reader
+  asks for reduced motion, and nothing on the site moves on its own.
+* **Assets** live in `src/assets/` and are imported, so the build optimises them.
 
 ---
 

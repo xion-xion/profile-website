@@ -75,6 +75,22 @@ const attribution = [
  * line, so a reader does not wonder what was left out.
  */
 const personalOnly = attribution.length === 1 && attribution[0].key === 'personal';
+
+/**
+ * The lines the problem section states.
+ *
+ * A record with a top-level problem states it on its own lines. A record
+ * with only named parts states each part on its own lines, so the section
+ * spans them all.
+ */
+const problemSource = record.problem
+  ? record.problem.source
+  : record.problemParts.length > 0
+    ? {
+        start: Math.min(...record.problemParts.map((part) => part.source.start)),
+        end: Math.max(...record.problemParts.map((part) => part.source.end)),
+      }
+    : null;
 ---
 
 <Base
@@ -195,7 +211,7 @@ const personalOnly = attribution.length === 1 && attribution[0].key === 'persona
 
       <!-- The problem -->
       {
-        record.problem && (
+        (record.problem || record.problemParts.length > 0) && (
           <section class="border-b border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
             <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
               <div class="grid gap-8 lg:grid-cols-12">
@@ -204,21 +220,26 @@ const personalOnly = attribution.length === 1 && attribution[0].key === 'persona
                     The problem
                   </h2>
                   <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                    {sourceRange(record.problem.source)}
+                    {problemSource && sourceRange(problemSource)}
                   </p>
                 </div>
                 <div class="lg:col-span-7 lg:col-start-6">
-                  <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
-                    {record.problem.text}
-                  </p>
+                  {record.problem && (
+                    <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                      {record.problem.text}
+                    </p>
+                  )}
                   {record.problemParts.length > 0 && (
-                    <ul class="font-instrument mt-6 space-y-3 text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    <ul class="font-instrument mt-6 space-y-5 text-[15px] leading-relaxed text-[color:var(--p-body)]">
                       {record.problemParts.map((part) => (
                         <li class="border-l border-[color:var(--p-border)] pl-5">
                           <span class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
                             {part.label}
                           </span>{' '}
                           {part.text}
+                          <span class="font-geist ml-2 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+                            {sourceRange(part.source)}
+                          </span>
                         </li>
                       ))}
                     </ul>

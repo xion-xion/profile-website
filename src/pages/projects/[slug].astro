@@ -197,14 +197,20 @@ const problemSource = record.problem
                 </div>
                 <div class="lg:col-span-7 lg:col-start-6">
                   {record.problem && (
-                    <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    <p
+                      data-problem="statement"
+                      class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]"
+                    >
                       {record.problem.text}
                     </p>
                   )}
                   {record.problemParts.length > 0 && (
-                    <ul class="font-instrument mt-6 space-y-5 text-[15px] leading-relaxed text-[color:var(--p-body)]">
+                    <ul
+                      data-problem="parts"
+                      class="font-instrument mt-6 space-y-5 text-[15px] leading-relaxed text-[color:var(--p-body)]"
+                    >
                       {record.problemParts.map((part) => (
-                        <li class="border-l border-[color:var(--p-border)] pl-5">
+                        <li data-problem="part" class="border-l border-[color:var(--p-border)] pl-5">
                           <span class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
                             {part.label}
                           </span>{' '}

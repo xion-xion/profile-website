@@ -1,10 +1,20 @@
 /**
  * THE OPTIONAL SECTIONS AUDIT.
  *
- * A record may leave out the section that states the problem, and a
- * record may not have finished yet. The pages follow the Master Profile
- * in both cases: a record without a problem carries no problem section,
- * and a record without an end date carries no end date.
+ * A record may state a problem, a record may state only the named parts
+ * of a problem, and a record may state no problem at all. The pages
+ * follow the Master Profile in every case, and a record may not have
+ * finished yet, so a record without an end date carries no end date.
+ *
+ * The problem section follows a rule of three:
+ *
+ * 1. A record that states a top-level problem renders it.
+ * 2. A record that states no top-level problem but names parts renders
+ *    those parts and nothing else.
+ * 3. A record that states neither renders no problem section.
+ *
+ * The audit reads the problem section by the mark the page puts on it,
+ * so it reads the words the site shows and does not hold a copy of them.
  */
 import { allRecords } from '../expectations.mjs';
 
@@ -18,10 +28,6 @@ const DATE = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4
  *
  * It answers the heading of the page, the sections it carries, the
  * problem section and the line that names the record and its period.
- *
- * The problem section is found by the mark the page puts on it, so the
- * audit reads the heading the page shows instead of holding a copy of
- * the words.
  */
 const readDetail = () => {
   const headings = [...document.querySelectorAll('h2')].map((heading) =>
@@ -40,7 +46,10 @@ const readDetail = () => {
     problem: problem
       ? {
           heading: (problem.querySelector('h2')?.textContent || '').trim(),
-          text: (problem.textContent || '').trim(),
+          statement: (problem.querySelector('[data-problem="statement"]')?.textContent || '').trim(),
+          parts: [...problem.querySelectorAll('[data-problem="part"]')].map((part) =>
+            (part.textContent || '').trim(),
+          ),
         }
       : null,
     eyebrow: (eyebrow?.textContent || '').trim(),
@@ -60,6 +69,8 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
+  let topLevel = 0;
+  let named = 0;
   let problemless = 0;
   let endless = 0;
 
@@ -70,27 +81,78 @@ export async function run({ browser, baseUrl, routes }) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const shown = await page.evaluate(readDetail);
 
-    // The problem section stands when the Master Profile states a problem.
-    const hasProblem = record.problem !== null || record.problemParts.length > 0;
-    const showsProblem = shown.problem !== null;
+    const parts = record.problemParts.map((part) => part.text);
+    const shownParts = shown.problem?.parts ?? [];
 
-    if (!hasProblem) problemless += 1;
+    // The rule of three, and the name of the rule that applies.
+    if (record.problem) {
+      topLevel += 1;
+      if (!shown.problem) {
+        failures.push({
+          route,
+          message: 'the record states a top-level problem, and the page carries no problem section',
+        });
+      } else if (!shown.problem.statement.includes(record.problem.text)) {
+        failures.push({
+          route,
+          message:
+            'the record states a top-level problem, and the page does not show it, ' +
+            `under "${shown.problem.heading}"`,
+        });
+      }
+      notes.push(
+        `${route}  the top-level problem rule: the page shows the problem the record states`,
+      );
+    } else if (parts.length > 0) {
+      named += 1;
+      if (!shown.problem) {
+        failures.push({
+          route,
+          message:
+            'the record states named problem parts, and the page carries no problem section',
+        });
+      } else if (shown.problem.statement !== '') {
+        failures.push({
+          route,
+          message:
+            'the record states no top-level problem, and the page shows one, ' +
+            `under "${shown.problem.heading}"`,
+        });
+      } else if (shownParts.length !== parts.length) {
+        failures.push({
+          route,
+          message:
+            `the record states ${parts.length} named problem parts, and the page shows ` +
+            `${shownParts.length}`,
+        });
+      } else {
+        for (const [index, part] of parts.entries()) {
+          if (!shownParts[index].includes(part)) {
+            failures.push({
+              route,
+              message: `the record names a problem part the page does not show: "${part}"`,
+            });
+          }
+        }
+      }
+      notes.push(
+        `${route}  the named parts rule: the page shows the ${parts.length} named parts ` +
+          'and no top-level problem',
+      );
+    } else {
+      problemless += 1;
+      if (shown.problem) {
+        failures.push({
+          route,
+          message:
+            `the record states no problem, and the page carries a ` +
+            `"${shown.problem.heading}" section`,
+        });
+      }
+      notes.push(`${route}  the no problem rule: the page carries no problem section`);
+    }
+
     if (!record.end) endless += 1;
-
-    if (hasProblem && !showsProblem) {
-      failures.push({
-        route,
-        message: 'the record states a problem, and the page carries no problem section',
-      });
-    }
-    if (!hasProblem && showsProblem) {
-      failures.push({
-        route,
-        message:
-          `the record states no problem, and the page carries a ` +
-          `"${shown.problem.heading}" section`,
-      });
-    }
 
     // The page shows the period the Master Profile states.
     const period = record.period?.text ?? '';
@@ -120,7 +182,9 @@ export async function run({ browser, baseUrl, routes }) {
     notes,
     summary:
       `${allRecords.length} detail routes follow the Master Profile: ` +
-      `${problemless} record carries no problem section because it states no problem, ` +
-      `${endless} record carries no end date because it states none`,
+      `${topLevel} records show the top-level problem they state, ` +
+      `${named} show only the named parts they state, ` +
+      `${problemless} shows no problem section because it states no problem, ` +
+      `${endless} carries no end date because it states none`,
   };
 }

@@ -13,12 +13,13 @@
 import {
   allSlugs,
   cvSlugs,
+  forbiddenRecordNames,
   homepageSlugs,
   incidentNarrative,
   incidentSlug,
   incidentTitle,
   moduleHomepageSlugs,
-  omittedNames,
+  moduleOmissionMarkers,
 } from '../expectations.mjs';
 
 export const name = 'content';
@@ -56,7 +57,40 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
-  const forbidden = omittedNames();
+  const forbidden = forbiddenRecordNames;
+
+  // The pinned list of forbidden records cannot be empty, or the check
+  // below checks nothing.
+  if (forbidden.length === 0) {
+    failures.push({
+      route: '/',
+      message:
+        'the pinned list of forbidden records is empty, so the content check ' +
+        'checks nothing',
+    });
+  }
+
+  // The module keeps its omission marker, and the pinned list and the
+  // marker name the same records.
+  const marked = moduleOmissionMarkers();
+  for (const name of forbidden) {
+    if (!marked.includes(name)) {
+      failures.push({
+        route: '/',
+        message: `the module no longer marks "${name}" as omitted from every record set`,
+      });
+    }
+  }
+  for (const name of marked) {
+    if (!forbidden.includes(name)) {
+      failures.push({
+        route: '/',
+        message:
+          `the module marks "${name}" as omitted and the pinned list does not, ` +
+          'so the record could appear on the site',
+      });
+    }
+  }
 
   // The module and the pinned list must agree on the homepage's records.
   if (moduleHomepageSlugs.length !== homepageSlugs.length ||

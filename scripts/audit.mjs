@@ -18,7 +18,10 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './audit/server.mjs';
 import { routes } from './audit/expectations.mjs';
 
+import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
+import * as keyboard from './audit/checks/keyboard.mjs';
+import * as responsive from './audit/checks/responsive.mjs';
 
 // The browser lives in the project directory, so the audits do not depend
 // on the home directory of the user that runs them.
@@ -29,7 +32,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= fileURLToPath(
 const { chromium } = await import('playwright-core');
 
 /** The checks, in the order they run. The run stops at the first failure. */
-const CHECKS = [contrast];
+const CHECKS = [contrast, accessibility, keyboard, responsive];
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 

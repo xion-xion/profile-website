@@ -1,0 +1,23 @@
+---
+/**
+ * THE FULL RECORD LINK.
+ *
+ * The landing shows a curated set of records. The complete record of all
+ * fourteen client engagements lives on the /cv route, so the reader can
+ * always find the whole history from wherever they are on the page.
+ */
+interface Props {
+  /** Class list for the anchor. */
+  class?: string;
+  /** How many engagements the full record holds. */
+  count?: number;
+}
+
+const { class: className = '', count = 14 } = Astro.props;
+---
+
+<a href="/cv" class={className}>
+  <span>Full record</span>
+  <span aria-hidden="true">→</span>
+  <span class="sr-only">of all {count} client engagements, roles, and education</span>
+</a>

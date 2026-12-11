@@ -1,0 +1,59 @@
+---
+/**
+ * THE CONTACT CARD.
+ *
+ * The last thing on the page. It carries email, LinkedIn, phone and the
+ * CV PDF download, and it carries nothing else: no contact form, no
+ * availability line, no third party mail service.
+ *
+ * The download renders only when the PDF asset is in the build, so a site
+ * built before the PDF exists shows no broken link.
+ */
+import { contact } from '../content/profile';
+import { cvDownload } from '../content/cv-download';
+---
+
+<div
+  class="rounded-sm border border-[color:var(--p-border)] bg-[color:var(--p-ink)] p-6 sm:p-8"
+>
+  <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-inkMuted)] uppercase">
+    Direct
+  </p>
+  <a
+    class="font-archivo mt-3 block text-xl leading-tight font-bold tracking-tight break-all text-[color:var(--p-inkText)] hover:text-[color:var(--p-inkAccent)] sm:text-2xl"
+    href={`mailto:${contact.email}`}
+  >
+    {contact.email}
+  </a>
+  <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+    <a
+      class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
+      href={`mailto:${contact.email}`}
+    >
+      Send an email
+    </a>
+    <a
+      class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
+      href={contact.linkedin}
+    >
+      LinkedIn
+    </a>
+    <a
+      class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase hover:text-[color:var(--p-inkAccent)]"
+      href={`tel:${contact.phone.replace(' ', '')}`}
+    >
+      {contact.phone}
+    </a>
+    {
+      cvDownload && (
+        <a
+          class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-inkText)] uppercase underline hover:text-[color:var(--p-inkAccent)]"
+          href={cvDownload.href}
+          download={cvDownload.filename}
+        >
+          Download CV
+        </a>
+      )
+    }
+  </div>
+</div>

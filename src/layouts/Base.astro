@@ -1,0 +1,87 @@
+---
+/**
+ * THE DOCUMENT SHELL.
+ *
+ * Every page on the site renders inside this layout. It carries the
+ * document head, the Carbon palette, the skip link, and the one script
+ * the site ships: the scroll reveal observer.
+ *
+ * It holds no visual design of its own. Each page renders its own
+ * header, main content and footer.
+ */
+import '../styles/global.css';
+import { carbon } from '../content/palette';
+
+interface Props {
+  /** The page title. */
+  title: string;
+  /** The page description, used for search results and link previews. */
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+/**
+ * The canonical URL. It is built from the configured site address, so
+ * every page points at the production address and nowhere else.
+ */
+const site = Astro.site ?? new URL('https://khairisam.pages.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body
+    style={carbon.vars}
+    class:list={[
+      'min-h-screen antialiased bg-[color:var(--p-bg)] text-[color:var(--p-text)] selection:bg-[color:var(--p-accentFill)] selection:text-[color:var(--p-onAccent)]',
+    ]}
+  >
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <slot />
+  </body>
+</html>
+
+<script>
+  /**
+   * THE SCROLL REVEAL.
+   *
+   * This is the only script the site ships. Any element marked
+   * `data-reveal` fades and rises once when it first enters the
+   * viewport. The observer stops watching an element after the
+   * transition, so a page never animates twice.
+   *
+   * When the reader has asked for reduced motion, nothing animates at
+   * all: the observer is never installed and every element is revealed
+   * immediately.
+   */
+  const targets = document.querySelectorAll('[data-reveal]');
+
+  if (targets.length > 0) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (reduced.matches) {
+      targets.forEach((el) => el.setAttribute('data-revealed', ''));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.setAttribute('data-revealed', '');
+            observer.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+      );
+
+      targets.forEach((el) => observer.observe(el));
+    }
+  }
+</script>

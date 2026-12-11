@@ -1,0 +1,9 @@
+/*
+  THE THREE FONT FAMILIES THE SITE SHIPS.
+
+  Archivo for display, Instrument Sans for body, Geist Mono for metadata
+  and labels. Nothing else loads, and there is no font switcher.
+*/
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/geist-mono';

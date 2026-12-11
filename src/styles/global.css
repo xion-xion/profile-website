@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/*
+  SITE PRIMITIVES.
+
+  The Carbon palette lives in the site source as a constant
+  (`src/content/palette.ts`) and is applied to the page wrapper as inline
+  custom properties, so this file names no colour.
+
+  The font tokens are the three families the site ships.
+*/
+@theme {
+  --font-archivo: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-instrument: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-geist: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Skip link: out of the way until it takes keyboard focus. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #161616;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+/* Every focusable element keeps a visible focus ring. */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* A hidden attribute always wins over a display utility. */
+[hidden] {
+  display: none !important;
+}
+
+/*
+  Stretched link. The anchor keeps one accessible name, the record title,
+  while the click area covers the whole row. The row must be positioned.
+*/
+.stretched-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/*
+  Scroll reveal. The base layout installs one IntersectionObserver for
+  every element marked `data-reveal`. Elements start hidden and settle
+  into place. The reduced motion block below turns the whole effect off,
+  so the content is never trapped behind an animation that will not run.
+*/
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

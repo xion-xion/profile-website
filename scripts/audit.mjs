@@ -23,6 +23,7 @@ import { routes } from './audit/expectations.mjs';
 
 import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
+import * as findability from './audit/checks/findability.mjs';
 import * as keyboard from './audit/checks/keyboard.mjs';
 import * as content from './audit/checks/content.mjs';
 import * as facts from './audit/checks/facts.mjs';
@@ -31,6 +32,7 @@ import * as links from './audit/checks/links.mjs';
 import * as motion from './audit/checks/motion.mjs';
 import * as optional from './audit/checks/optional.mjs';
 import * as responsive from './audit/checks/responsive.mjs';
+import * as seo from './audit/checks/seo.mjs';
 import * as wrapping from './audit/checks/wrapping.mjs';
 
 // The browser lives in the project directory, so the audits do not depend
@@ -54,6 +56,8 @@ const CHECKS = [
   details,
   links,
   wrapping,
+  seo,
+  findability,
 ];
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));

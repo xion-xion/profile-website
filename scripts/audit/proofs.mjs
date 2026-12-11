@@ -11,8 +11,8 @@
  * as it stands.
  *
  * The script refuses to run when the working tree carries changes under
- * `src/`, because it restores that folder with git and it will not throw
- * away work.
+ * `src/`, `public/` or `astro.config.mjs`, because it restores those
+ * with git and it will not throw away work.
  *
  * Usage: node scripts/audit/proofs.mjs [name ...]
  *
@@ -326,6 +326,37 @@ const PROOFS = [
     ],
   },
   {
+    name: 'seo-card',
+    check: 'seo',
+    edits: [['src/layouts/Base.astro', '    <meta property="og:title" content={title} />\n', '']],
+  },
+  {
+    name: 'seo-person',
+    check: 'seo',
+    edits: [['src/content/seo.ts', '    name: contact.name.text,', "    name: 'Someone else',"]],
+  },
+  {
+    name: 'seo-favicon',
+    check: 'seo',
+    edits: [
+      [
+        'src/content/seo.ts',
+        "export const favicons: readonly Favicon[] = [\n  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },\n  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },\n  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },\n];",
+        'export const favicons: readonly Favicon[] = [];',
+      ],
+    ],
+  },
+  {
+    name: 'findability-robots',
+    check: 'findability',
+    edits: [['public/robots.txt', 'Allow: /', 'Disallow: /']],
+  },
+  {
+    name: 'findability-sitemap',
+    check: 'findability',
+    edits: [['astro.config.mjs', '  integrations: [sitemap()],', '  integrations: [],']],
+  },
+  {
     name: 'wrapping-email',
     check: 'wrapping',
     edits: [
@@ -338,9 +369,15 @@ const PROOFS = [
   },
 ];
 
-/** Puts the site back. */
+/**
+ * Puts the site back.
+ *
+ * The proofs break the site in the folders it is built from, and the
+ * folders are restored with git, so a proof never leaves a broken site
+ * behind.
+ */
 function restore() {
-  execSync('git checkout -- src/', { cwd: repo });
+  execSync('git checkout -- src/ public/ astro.config.mjs', { cwd: repo });
 }
 
 /** The lines of the audit output that carry the verdict. */
@@ -354,11 +391,16 @@ function verdict(output) {
   return { headline: lines[start].trim(), detail: detail.trim() };
 }
 
-// The tree must be clean, because the script restores src/ with git.
-const dirty = execSync('git status --porcelain -- src/', { cwd: repo, encoding: 'utf8' }).trim();
+// The tree must be clean, because the script restores the folders it
+// breaks with git.
+const dirty = execSync(
+  'git status --porcelain -- src/ public/ astro.config.mjs',
+  { cwd: repo, encoding: 'utf8' },
+).trim();
 if (dirty) {
-  console.log('The working tree carries changes under src/. The proofs restore that folder with git,');
-  console.log('so they will not run over unsaved work. Commit or stash the changes and run them again.');
+  console.log('The working tree carries changes under src/, public/ or astro.config.mjs.');
+  console.log('The proofs restore those with git, so they will not run over unsaved work.');
+  console.log('Commit or stash the changes and run them again.');
   process.exit(1);
 }
 

@@ -15,6 +15,7 @@ import {
   contact,
   incident,
   records,
+  site,
   workIndex,
 } from '../../src/content/master-profile.ts';
 
@@ -161,5 +162,42 @@ export const productNames = [
 export const redirectMap = JSON.parse(
   readFileSync(new URL('../fixtures/redirect-map.json', import.meta.url), 'utf8'),
 );
+
+/** The address the site is published at. */
+export const siteUrl = site.url;
+
+/** The social card image every page carries. */
+export const cardImage = {
+  path: '/og-card.png',
+  width: 1200,
+  height: 630,
+};
+
+/**
+ * The favicon set every page links.
+ *
+ * The sizes are the sizes the files carry, so a link that states a size
+ * the file does not have fails the check. The mark is a vector, so it
+ * states no size and takes the size the browser gives it.
+ */
+export const favicons = [
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png', width: 32, height: 32 },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png', width: 180, height: 180 },
+];
+
+/** The keys the Person block of the structured data carries, and no others. */
+export const personKeys = [
+  '@context',
+  '@type',
+  'address',
+  'email',
+  'jobTitle',
+  'name',
+  'sameAs',
+  'skills',
+  'telephone',
+  'url',
+];
 
 export const fixtureDirectory = here;

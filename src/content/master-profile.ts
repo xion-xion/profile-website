@@ -7,7 +7,7 @@
  *
  * Master Profile sha256: 79f7e5220699f50125001e7c33c1674c54ffba740693305c3c23615ec502507f
  * Master Profile lines: 910
- * Content module schema: site-content/5
+ * Content module schema: site-content/6
  *
  * Every fact below carries the lines of the Master Profile it came from.
  */
@@ -65,8 +65,8 @@ export interface ProblemPart {
   readonly source: SourceRange;
 }
 
-/** The kind of record it is. */
-export type RecordKind = 'client' | 'product' | 'venture';
+/** The kind of record it is, and the group the complete record lists it in. */
+export type RecordKind = 'client' | 'delivery' | 'product' | 'venture';
 
 /** The four attribution lines, kept apart and never merged. */
 export interface Attribution {
@@ -998,7 +998,7 @@ export const recordsBySlug = {
   "v-01": {
     ref: "V-01",
     slug: "v-01",
-    kind: "venture",
+    kind: "delivery",
     title: { text: "Low-Cost Aquaculture Sensor Development", source: { start: 796, end: 796 } },
     displayTitle: { text: "Low-Cost Aquaculture Sensor Development", source: { start: 796, end: 817 } },
     site: { text: "Precision Agriculture Robotics", source: { start: 796, end: 817 } },
@@ -1048,7 +1048,7 @@ export const recordsBySlug = {
   "v-02": {
     ref: "V-02",
     slug: "v-02",
-    kind: "venture",
+    kind: "delivery",
     title: { text: "Autonomous Drone System for Plantation & Aquaculture Monitoring", source: { start: 821, end: 821 } },
     displayTitle: { text: "Autonomous Drone System for Plantation and Aquaculture Monitoring", source: { start: 821, end: 845 } },
     site: { text: "Precision Agriculture Robotics", source: { start: 821, end: 845 } },
@@ -1139,7 +1139,7 @@ export const recordsBySlug = {
   "v-04": {
     ref: "V-04",
     slug: "v-04",
-    kind: "venture",
+    kind: "delivery",
     title: { text: "Autonomous Aquaculture Monitoring System", source: { start: 758, end: 758 } },
     displayTitle: { text: "Autonomous Aquaculture Monitoring System", source: { start: 758, end: 785 } },
     site: { text: "Precision Agriculture Robotics", source: { start: 758, end: 785 } },
@@ -1256,6 +1256,103 @@ export const recordsBySlug = {
 
 /** The records of the Master Profile, in the order the registry holds them. */
 export const records: readonly MasterProfileRecord[] = Object.values(recordsBySlug);
+
+/** A group of the complete record, and the records it holds. */
+export interface RecordGroup {
+  readonly id: RecordKind;
+  readonly label: string;
+  readonly note: string;
+  readonly company: string | null;
+  readonly count: number;
+  readonly refs: readonly Slug[];
+}
+
+/**
+ * The four groups of the complete record.
+ *
+ * The client engagements, the paid delivery for Precision Agriculture
+ * Robotics, the commercial product and the personal ventures. A record sits
+ * in the group its category names, so the three Precision Agriculture
+ * Robotics records read as delivery and never as personal ventures.
+ */
+export const recordGroups: readonly RecordGroup[] = [
+  {
+    id: "client",
+    label: "Client engagements",
+    note: "Eleven of the fourteen were scoped, quoted and closed by me. All fourteen were delivered through commissioning and after-sales.",
+    company: "E-Apaci Sdn Bhd",
+    count: 14,
+    refs: ["e-01", "e-02", "e-03", "e-04", "e-05", "e-06", "e-07", "e-08", "e-09", "e-10", "e-11", "e-12", "e-13", "e-14"],
+  },
+  {
+    id: "delivery",
+    label: "Paid delivery",
+    note: "Delivered for the employer under a contract, at the scale of a client engagement. These records are not personal ventures.",
+    company: "Precision Agriculture Robotics Sdn Bhd",
+    count: 3,
+    refs: ["v-01", "v-02", "v-04"],
+  },
+  {
+    id: "product",
+    label: "Commercial product",
+    note: "A product of the company rather than a client engagement. I ran it end to end as lead Project Manager and technical liaison.",
+    company: "E-Apaci Sdn Bhd",
+    count: 1,
+    refs: ["p-01"],
+  },
+  {
+    id: "venture",
+    label: "Personal ventures",
+    note: "Work I started and ran myself, outside any client engagement.",
+    company: null,
+    count: 2,
+    refs: ["v-03", "v-05"],
+  },
+];
+
+/** A figure the CV summary states, and the record it came from. */
+export interface SummaryFigure {
+  readonly ref: RecordRef;
+  readonly slug: Slug;
+  readonly value: string;
+  readonly term: string;
+  readonly place: string;
+  readonly source: SourceRange;
+}
+
+/**
+ * The figures the CV summary states.
+ *
+ * Each one carries the term and the plant of its own record, so the figure
+ * of one plant is never called the figure of the other.
+ */
+export const summaryFigures: readonly SummaryFigure[] = [
+  {
+    ref: "E-01",
+    slug: "e-01",
+    value: "181",
+    term: "heating zones",
+    place: "Plant 5",
+    source: { start: 120, end: 146 },
+  },
+  {
+    ref: "E-10",
+    slug: "e-10",
+    value: "287",
+    term: "temperature controllers",
+    place: "Plant 6",
+    source: { start: 191, end: 227 },
+  },
+];
+
+/** The label the CV summary puts above its figures. */
+export const summaryFiguresLabel = "Temperature points under live monitoring";
+
+/** The job title the candidate holds now. */
+export const jobTitle = {
+  text: "System Integration Engineer",
+  source: { start: 103, end: 103 },
+} satisfies Fact;
 
 /** A record of the Master Profile that is not a published record. */
 export interface Incident {

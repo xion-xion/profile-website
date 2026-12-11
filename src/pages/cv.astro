@@ -2,14 +2,21 @@
 /**
  * THE CV ROUTE.
  *
- * One page that holds the complete record: every client engagement, the
- * three records delivered for Precision Agriculture Robotics, the
- * commercial product, the two personal ventures, the roles, the education
- * and the languages. Every record links to its detail route, so the reader
- * can always go from the summary to the full record.
+ * One page that holds the complete record: the fourteen client
+ * engagements, the three records delivered for Precision Agriculture
+ * Robotics, the commercial product, the two personal ventures, the roles,
+ * the education and the languages. Every record links to its full record,
+ * so the route is a table of contents and never a second copy of the
+ * content.
  *
- * The page is a resume shaped document. It is the one place on the site
- * that carries the candidate's job title and the tagline stack.
+ * The page is a resume shaped document, and it is the one place on the
+ * site that carries the candidate's job title, so it agrees with the CV
+ * PDF. The roles carry their title, their company and their period and
+ * nothing more, because the detail of one of them names the incident, and
+ * the incident belongs to the homepage alone.
+ *
+ * The route carries the print sheet, so a hiring manager who prints it
+ * gets a document: no navigation and no contact card chrome.
  */
 import Base from '../layouts/Base.astro';
 import ContactCard from '../components/ContactCard.astro';
@@ -18,27 +25,34 @@ import {
   contact,
   education,
   headline,
+  jobTitle,
   languages,
   roles,
   site,
+  summaryFigures,
+  summaryFiguresLabel,
   yearsOfPractice,
 } from '../content/master-profile';
 import {
   allRecords,
-  clientRecords,
   detailPath,
   periodLabel,
-  productRecord,
-  ventureRecords,
+  recordGroups,
+  sourceRange,
 } from '../content/records';
+import '../styles/print.css';
+
+/** The LinkedIn address as the document shows it: no scheme, no trailing slash. */
+const linkedinLabel = contact.linkedin.text.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
 
 <Base
   title={`CV, ${site.shortName}`}
-  description={`The complete record of ${site.shortName}: ${headline.clientEngagements.value} client engagements at E-Apaci, the hardware and product work, every role, the education and the languages.`}
+  description={`The complete record of ${contact.name.text}: ${headline.clientEngagements.value} client engagements at E-Apaci, the records delivered for Precision Agriculture Robotics, the commercial product, the personal ventures, every role, the education and the languages.`}
 >
   <div class="min-h-screen">
-    <header class="border-b border-[color:var(--p-border)]">
+    <!-- The frame of the site. The print sheet drops it. -->
+    <header class="print:hidden border-b border-[color:var(--p-border)]">
       <div
         class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-6 sm:px-10"
       >
@@ -74,55 +88,96 @@ import {
     </header>
 
     <main id="main" class="mx-auto max-w-4xl px-6 py-10">
-      <div class="border-b-2 border-[color:var(--p-text)] pb-5">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 class="font-instrument text-3xl font-semibold tracking-tight">{site.shortName}</h1>
-            <p class="font-instrument mt-1 text-lg text-[color:var(--p-body)]">{site.role}</p>
-            <p class="font-instrument mt-3 max-w-xl leading-relaxed text-[color:var(--p-body2)]">
-              {site.tagline}
-            </p>
-          </div>
-          <div class="font-geist text-[11px] leading-relaxed">
-            <p>
-              <a class="underline underline-offset-4" href={`mailto:${contact.email.text}`}>{contact.email.text}</a>
-            </p>
-            <p><a href={`tel:${contact.phone.text.replace(' ', '')}`}>{contact.phone.text}</a></p>
-            <p><a href={contact.linkedin.text} rel="noopener">linkedin.com/in/khairisam</a></p>
-            <p>{site.location}</p>
-          </div>
+      <!-- The head of the document. -->
+      <section class="border-b-2 border-[color:var(--p-text)] pb-6">
+        <h1 class="font-archivo text-3xl font-extrabold tracking-tight sm:text-4xl">
+          {contact.name.text}
+        </h1>
+        <p class="font-instrument mt-1 text-lg text-[color:var(--p-body)]">{jobTitle.text}</p>
+        <p class="font-instrument mt-3 max-w-xl leading-relaxed text-[color:var(--p-body2)]">
+          {site.tagline}
+        </p>
+        <div class="font-geist mt-5 text-[11px] leading-relaxed">
+          <p>
+            <a class="underline underline-offset-4" href={`mailto:${contact.email.text}`}>{contact.email.text}</a>
+          </p>
+          <p><a href={`tel:${contact.phone.text.replace(' ', '')}`}>{contact.phone.text}</a></p>
+          <p><a href={contact.linkedin.text} rel="noopener">{linkedinLabel}</a></p>
+          <p>{site.location}</p>
         </div>
-      </div>
+        {
+          cvDownload && (
+            <p class="mt-5">
+              <a
+                class="print-action font-geist inline-block rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
+                href={cvDownload.href}
+                download={cvDownload.filename}
+              >
+                Download the CV (PDF)
+              </a>
+            </p>
+          )
+        }
+      </section>
 
-      <section class="mt-6">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Snapshot
+      <!-- The summary. The figures name their own plant and their own term. -->
+      <section class="mt-7">
+        <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          Summary
         </h2>
-        <ul class="mt-3 grid gap-x-8 gap-y-1 text-[13px] sm:grid-cols-2">
+        <dl class="mt-3 text-[13px]">
+          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
+            <dt class="font-instrument">Years in engineering</dt>
+            <dd class="font-geist tabular-nums">
+              {headline.totalEngineeringYears.value} (as of {headline.asOf.text})
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
+            <dt class="font-instrument">Client engagements delivered</dt>
+            <dd class="font-geist tabular-nums">{headline.clientEngagements.value}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1.5">
+            <dt class="font-instrument">Scoped, quoted and closed by me</dt>
+            <dd class="font-geist tabular-nums">
+              {headline.ownedEndToEnd.value} of {headline.clientEngagements.value}
+            </dd>
+          </div>
+        </dl>
+        <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+          {summaryFiguresLabel}
+        </p>
+        <ul class="mt-1 text-[13px]">
           {
-            yearsOfPractice.slice(0, 8).map((entry) => (
+            summaryFigures.map((figure) => (
+              <li class="font-instrument border-b border-[color:var(--p-border)] py-1.5">
+                <span class="font-geist font-bold tabular-nums">{figure.value}</span> {figure.term} on {figure.place}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- The years, and the domain each of them went into. -->
+      <section class="mt-7">
+        <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          Years by domain
+        </h2>
+        <ul class="mt-3 grid gap-x-8 text-[13px] sm:grid-cols-2">
+          {
+            yearsOfPractice.map((entry) => (
               <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
                 <span class="font-instrument">{entry.label}</span>
                 <span class="font-geist tabular-nums">{entry.years.value} yrs</span>
               </li>
             ))
           }
-          <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
-            <span class="font-instrument">Client engagements at E-Apaci</span>
-            <span class="font-geist tabular-nums">{headline.clientEngagements.value}</span>
-          </li>
-          <li class="flex items-baseline justify-between gap-4 border-b border-[color:var(--p-border)] py-1">
-            <span class="font-instrument">Owned end to end</span>
-            <span class="font-geist tabular-nums">
-              {headline.ownedEndToEnd.value} of {headline.clientEngagements.value}
-            </span>
-          </li>
         </ul>
       </section>
 
+      <!-- The roles. The detail of a role is not here, so the incident stays on the homepage. -->
       <section class="mt-7">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Professional experience
+        <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          Experience
         </h2>
         <ol class="mt-3 space-y-3">
           {
@@ -134,121 +189,65 @@ import {
                 <p class="font-geist text-[11px] tracking-[0.12em] text-[color:var(--p-body3)] uppercase">
                   {role.period.text}
                 </p>
-                {role.details.map((detail) => (
-                  <p class="font-instrument mt-1 text-[13px] leading-relaxed text-[color:var(--p-body2)]">
-                    {detail.text}
-                  </p>
-                ))}
               </li>
             ))
           }
         </ol>
       </section>
 
+      <!-- The complete record, in the four groups it sits in. -->
       <section class="mt-7">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Client engagements, E-Apaci Sdn Bhd ({headline.clientEngagements.value})
+        <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          The complete record
         </h2>
-        <table class="mt-3 w-full border-collapse text-left text-[12px]">
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                class="font-geist border-b border-[color:var(--p-border)] py-1 pr-3 text-[10px] tracking-[0.14em] uppercase"
-              >
-                Period
-              </th>
-              <th
-                scope="col"
-                class="font-geist border-b border-[color:var(--p-border)] py-1 pr-3 text-[10px] tracking-[0.14em] uppercase"
-              >
-                Engagement
-              </th>
-              <th
-                scope="col"
-                class="font-geist border-b border-[color:var(--p-border)] py-1 text-[10px] tracking-[0.14em] uppercase"
-              >
-                Headline outcome
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              clientRecords.map((record) => (
-                <tr class="align-top">
-                  <td class="font-geist border-b border-[color:var(--p-border)] py-1.5 pr-3 text-[color:var(--p-body3)]">
-                    {periodLabel(record)}
-                  </td>
-                  <td class="font-instrument border-b border-[color:var(--p-border)] py-1.5 pr-3">
-                    <a
-                      class="hover:text-[color:var(--p-accent)]"
-                      href={detailPath(record.slug)}
-                    >
-                      {record.displayTitle.text}
-                    </a>
-                    <span class="font-geist block text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                      {record.ref} · {record.site.text}
-                    </span>
-                    <span class="font-geist block text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                      {record.technologies.map((technology) => technology.text).join(' · ')}
-                    </span>
-                  </td>
-                  <td class="font-instrument border-b border-[color:var(--p-border)] py-1.5 text-[color:var(--p-body2)]">
-                    <ul>
-                      {record.results.map((result) => (
-                        <li>{result.text}</li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </section>
-
-      <section class="mt-7">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
-          Commercial product and personal ventures
-        </h2>
-        <ul class="mt-3 space-y-2">
-          <li>
-            <p class="font-instrument font-semibold">
-              <a class="hover:text-[color:var(--p-accent)]" href={detailPath(productRecord.slug)}>
-                {productRecord.displayTitle.text}
-              </a>{' '}
-              <span class="font-geist text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                commercial product
-              </span>
-            </p>
-            <p class="font-instrument text-[12px] leading-relaxed text-[color:var(--p-body2)]">
-              {productRecord.summary.text}
-            </p>
-          </li>
-          {
-            ventureRecords.map((record) => (
-              <li>
-                <p class="font-instrument font-semibold">
-                  <a class="hover:text-[color:var(--p-accent)]" href={detailPath(record.slug)}>
-                    {record.displayTitle.text}
-                  </a>{' '}
-                  <span class="font-geist text-[10px] tracking-[0.12em] text-[color:var(--p-muted)] uppercase">
-                    {record.ref}
-                    {periodLabel(record) && <span> · {periodLabel(record)}</span>}
-                  </span>
-                </p>
-                <p class="font-instrument text-[12px] leading-relaxed text-[color:var(--p-body2)]">
-                  {record.summary.text}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
+        <p class="font-instrument mt-2 text-[13px] text-[color:var(--p-body2)]">
+          {allRecords.length} records in four groups. Every entry links to its full record.
+        </p>
+        {
+          recordGroups.map((group) => (
+            <div class="mt-6">
+              <h3 class="print-keep font-instrument text-[15px] font-semibold">
+                {group.label}
+                {group.company && <span class="font-geist font-normal text-[color:var(--p-body3)]">, {group.company}</span>}
+                <span class="font-geist font-normal text-[color:var(--p-body3)]"> ({group.count})</span>
+              </h3>
+              <p class="print-keep font-instrument mt-1 max-w-2xl text-[12px] leading-relaxed text-[color:var(--p-body3)]">
+                {group.note}
+              </p>
+              <ul class="mt-3">
+                {group.records.map((record) => (
+                  <li class="record-entry border-b border-[color:var(--p-border)] py-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                      <a
+                        class="font-instrument text-[14px] font-semibold hover:text-[color:var(--p-accent)]"
+                        href={detailPath(record.slug)}
+                      >
+                        {record.displayTitle.text}
+                      </a>
+                      <span class="font-geist text-[11px] tracking-[0.12em] text-[color:var(--p-body3)] uppercase">
+                        {periodLabel(record)}
+                      </span>
+                    </div>
+                    <p class="font-geist mt-1 text-[10px] tracking-[0.14em] text-[color:var(--p-muted)] uppercase">
+                      {record.ref} · {record.site.text} · {sourceRange(record.source)}
+                    </p>
+                    <p class="font-instrument mt-1 text-[13px] text-[color:var(--p-body2)]">
+                      <span class="font-geist font-bold tabular-nums text-[color:var(--p-text)]">
+                        {record.metric.value}
+                      </span>{' '}
+                      {record.metric.label}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
       </section>
 
       <section class="mt-7 grid gap-6 sm:grid-cols-2">
         <div>
-          <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
             Education
           </h2>
           <p class="font-instrument mt-2 text-[13px]">
@@ -258,7 +257,7 @@ import {
           </p>
         </div>
         <div>
-          <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+          <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
             Languages
           </h2>
           <ul class="mt-2 space-y-1 text-[13px]">
@@ -268,21 +267,12 @@ import {
       </section>
 
       <section class="mt-7">
-        <h2 class="font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
+        <h2 class="print-keep font-geist border-b border-[color:var(--p-border)] pb-1 text-[11px] tracking-[0.2em] uppercase">
           Contact
         </h2>
         <div class="mt-4">
           <ContactCard />
         </div>
-        {
-          cvDownload && (
-            <p class="font-geist mt-4 text-[11px] tracking-[0.18em] uppercase">
-              <a class="underline underline-offset-4" href={cvDownload.href} download={cvDownload.filename}>
-                Download the CV
-              </a>
-            </p>
-          )
-        }
       </section>
 
       <footer class="mt-8 border-t border-[color:var(--p-border)] pt-4">

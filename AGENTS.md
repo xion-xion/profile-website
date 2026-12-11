@@ -36,7 +36,8 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
   committed module, so the site never depends on the private repository or
   on a deploy key.
 * **Palette:** `src/content/palette.ts`. One palette, one constant.
-* **Styles:** `src/styles/global.css`.
+* **Styles:** `src/styles/global.css`. The print sheet of the CV route is
+  `src/styles/print.css`.
 * **Pages:** `src/pages/`. Components: `src/components/`. Shared layout:
   `src/layouts/Base.astro`.
 

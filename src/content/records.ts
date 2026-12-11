@@ -11,6 +11,7 @@
  */
 import {
   capabilityTracks as capabilityTrackGroups,
+  recordGroups as recordGroupGroups,
   records,
   recordsBySlug,
   workIndex as workIndexGroups,
@@ -21,33 +22,20 @@ import {
 } from './master-profile';
 
 /** The order the kinds of record meet a reader in. */
-const KIND_ORDER: Record<RecordKind, number> = { client: 0, product: 1, venture: 2 };
+const KIND_ORDER: Record<RecordKind, number> = {
+  client: 0,
+  delivery: 1,
+  product: 2,
+  venture: 3,
+};
 
 /**
  * Every record, in the order a reader meets them: the client engagements
- * in time, then the commercial product, then the ventures in time.
+ * in time, then the paid delivery, then the commercial product, then the
+ * ventures in time.
  */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
   (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.start.localeCompare(b.start),
-);
-
-/** The client engagements at E-Apaci, in time. */
-export const clientRecords: MasterProfileRecord[] = allRecords.filter(
-  (record) => record.kind === 'client',
-);
-
-/** The commercial product. */
-const product = allRecords.find((record) => record.kind === 'product');
-if (!product) {
-  throw new Error('The generated content module holds no commercial product record.');
-}
-
-/** The commercial product, Energy Eye. */
-export const productRecord: MasterProfileRecord = product;
-
-/** The ventures and the self-directed work, in time. */
-export const ventureRecords: MasterProfileRecord[] = allRecords.filter(
-  (record) => record.kind === 'venture',
 );
 
 /**
@@ -71,6 +59,17 @@ export function detailPath(slug: Slug): string {
 export function periodLabel(record: MasterProfileRecord): string {
   return record.period?.text ?? '';
 }
+
+/**
+ * The groups of the complete record.
+ *
+ * The module types the references of a group as slugs, so a group that
+ * names a record the module does not carry fails the type check.
+ */
+export const recordGroups = recordGroupGroups.map((group) => ({
+  ...group,
+  records: group.refs.map((slug) => recordsBySlug[slug]),
+}));
 
 /**
  * The work index, with the records that answer each question.

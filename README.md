@@ -1,23 +1,24 @@
 # The portfolio site
 
 The personal site of **Muhammad Khairi bin Samsudin**, a systems integration
-and IIoT engineer. The site is a static Astro build. It is published at
+and IIoT engineer. The site is a static Astro build, published at
 [khairisam.pages.dev](https://khairisam.pages.dev).
 
-## What the site is
+It is written for hiring managers. The landing page leads with what the
+engineer can do, and every claim on the site carries the line range of the
+Master Profile it came from, so a reader can check it.
 
-A capability led site. The landing page carries the positioning, the
-about section, the client work grouped by the problem each engagement
-solved, one incident that went wrong and was recovered, the commercial
-product and the ventures, and a contact card at the end.
+## Running it
 
-Three routes carry the record:
+```bash
+npm install
+npm run dev      # the dev server on http://localhost:4321
+npm run build    # the gate: palette check, type check, build, browser, audits
+npm run preview  # serve the built site
+```
 
-| Route | What it holds |
-| --- | --- |
-| `/` | The landing page. |
-| `/cv` | The complete record as a table of contents: the fourteen client engagements, the paid delivery for Precision Agriculture Robotics, the commercial product, the two personal ventures, every role, the education and the languages. Every entry links to its full record. |
-| `/projects/<slug>` | One page per record, with the problem, the attribution, the results and the technologies. |
+The build writes plain HTML into `dist`. `npm run build` is the gate, and
+all of it has to pass.
 
 ## The stack
 
@@ -29,51 +30,48 @@ Three routes carry the record:
 * One script: the scroll reveal observer, which does not install when the
   reader asks for reduced motion.
 
-## Running it
+## The routes
 
-```bash
-npm install
-npm run dev      # the dev server on http://localhost:4321
-npm run build    # palette check, type check, then the build into dist/
-npm run preview  # serve the built site
-```
+| Route | What it holds |
+| --- | --- |
+| `/` | The landing page: the positioning, the about section, the capability block, the work index, the incident, and the contact card. |
+| `/cv` | The complete record as a table of contents: the fourteen client engagements, the three paid deliveries for Precision Agriculture Robotics, the commercial product, the two personal ventures, every role, the education and the languages. Every entry links to its full record. |
+| `/projects/<slug>` | One page per record, with the problem, the four attribution lines, the results, the technologies and the source range. There are twenty. |
 
-The build writes plain HTML into `dist`. Deploy the contents of that folder.
-
-## The CV route
-
-The CV route is a table of contents for the twenty records, in the four
-groups the content module carries: the client engagements, the paid delivery
-for Precision Agriculture Robotics, the commercial product and the personal
-ventures. It states the job title, the roles without their detail, the
-education and the languages.
-
-The route carries a print sheet, `src/styles/print.css`. It drops the
-navigation and the chrome of the contact card, and keeps the content, so a
-hiring manager who prints the page gets a document. The sheet is imported by
-the route alone, so it changes nothing on the other routes.
+The CV route carries a print sheet, `src/styles/print.css`. It drops the
+navigation and the chrome of the contact card and keeps the content, so a
+hiring manager who prints the page gets a document.
 
 ## Where the content comes from
 
 Every fact on the site comes from the Master Profile, and every record
-carries the line range it came from. `src/content/master-profile.ts` is
-generated from the Master Profile by the generator in the private profile
-repository, and it is the only source of truth on this side.
-`src/content/records.ts` is a view over it: the order the records meet a
-reader in, and the helpers the pages share.
+carries the line range it came from. The Master Profile lives in a private
+repository and the site never reads it.
 
-The generated module is committed, so the build needs nothing but this
-repository. Regeneration runs on the maintainer's machine and needs the
-private repository. The module holds no private path and no private
-repository name.
+A generator in that private repository reads the Master Profile and writes
+one typed content module. The module is committed here as
+`src/content/master-profile.ts`, and it is the only source of truth on this
+side. `src/content/records.ts` is a view over it: the order the records meet
+a reader in, and the helpers the pages share.
 
-## Checks
+To change a fact:
+
+1. Change the Master Profile.
+2. Run the generator in the private repository.
+3. Commit the changed module here.
+
+Never hand-edit `src/content/master-profile.ts`. The generator overwrites it,
+and the change would be lost. Because the module is committed, the public
+build needs nothing but this repository.
+
+## The checks
 
 `npm run build` runs five gates:
 
 1. `npm run check:palette` computes the WCAG contrast for every colour pair
    the pages render, and fails the build when a pair falls short.
-2. `astro check` type checks the Astro components and the TypeScript.
+2. `astro check` type checks the Astro components and the TypeScript, the
+   generated content module included.
 3. `astro build` writes the static site.
 4. `npm run audit:browser` installs the Chromium headless shell into
    `.playwright-browsers/`, with no root and no system packages.
@@ -97,13 +95,28 @@ npm run audit:proofs
 
 `npm run audit:proofs` proves every rule can fail. It breaks the site on
 purpose, builds it, runs one check, reads what the check said and puts the
-site back. It refuses to run over uncommitted work under `src/`.
+site back. `docs/audit.md` holds the failure proof of every check and the
+notes on the browser recipe.
 
-`docs/audit.md` holds the failure proof of every check and the notes on the
-browser recipe.
+## How it is deployed
 
-## The branches
+The site is published on Cloudflare Pages. The Pages project is named
+`khairisam` and watches `main`, so a merge into `main` deploys the site. The
+build command is `npm run build` and the output directory is `dist`, set
+explicitly in the dashboard. The first deployment proves the whole chain,
+because it only succeeds if the checks passed inside the hosting build.
 
-* `main` still holds the legacy Jekyll site and still serves the live
-  address. The rebuild lands on `production` first.
-* `production` carries the Astro site.
+The old address keeps working through a redirect stub in its own repository.
+Each of the twenty old paths carries a redirect to its new target, because
+GitHub Pages cannot issue a true HTTP redirect. The map of the twenty rows
+is copied into this repository as a fixture at
+`scripts/fixtures/redirect-map.json`.
+
+## Reading further
+
+* `AGENTS.md` is the agent guide for this repository.
+* `GLOSSARY.md` holds the words the site uses for itself.
+* `docs/adr/` holds the decisions that were hard to reverse: the hosting,
+  the framework, the palette and type pairing, and the content pipeline.
+* `docs/audit.md` holds the rendered audits and the failure proof of every
+  rule.

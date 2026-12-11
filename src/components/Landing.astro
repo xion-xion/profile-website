@@ -102,7 +102,7 @@ const heroStats = copy.heroStats;
   </header>
 
   <!-- Hero -->
-  <section id="top" class="relative flex min-h-[92svh] items-end overflow-hidden">
+  <section id="top" class="relative flex min-h-[96svh] items-end overflow-hidden">
     <Photo
       photo="jacePanel"
       class="absolute inset-0 h-full w-full"
@@ -115,15 +115,20 @@ const heroStats = copy.heroStats;
     </div>
 
     <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16">
-      <p class="font-geist text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
-        System integration and IIoT / {site.location}
-      </p>
-
       <h1
-        class="font-archivo mt-5 max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
+        class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
       >
         Khairi<br />Samsudin
       </h1>
+
+      <!--
+        The role and the place. The line sits under the name and over the
+        white ground of the veil, because the accent blue over the
+        photograph does not clear WCAG AA.
+      -->
+      <p class="font-geist mt-6 text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
+        System integration and IIoT / {site.location}
+      </p>
 
       <!-- The positioning line. -->
       <p

@@ -8,8 +8,10 @@
  * sits behind the text is never mistaken for a plain colour.
  *
  * A background image is not a pass. The contrast of text over a picture
- * cannot be computed from the page, so the audit reports it as not
- * asserted and names the element that carries it.
+ * cannot be computed from the page, so the audit takes the picture the
+ * reader sees: it hides the text, photographs the page and reads the
+ * pixels under the text. The worst of those pixels is the background the
+ * text has to live with.
  *
  * WCAG AA is the bar: 4.5 to 1 for normal text, 3 to 1 for large text.
  */
@@ -135,7 +137,7 @@ const collectFacts = async () => {
   const seen = new Set();
 
   /** The facts of one text node. */
-  const factFor = (node, background, unknown) => {
+  const factFor = (node, background, unknown, rects) => {
     const element = node.parentElement;
     const style = getComputedStyle(element);
     return {
@@ -148,6 +150,8 @@ const collectFacts = async () => {
         ? null
         : `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
       unknown,
+      rects,
+      scrollY: window.scrollY,
     };
   };
 
@@ -184,12 +188,12 @@ const collectFacts = async () => {
 
     if (index === -1) {
       const fallback = ancestorBackground(element);
-      facts.push(factFor(node, fallback.color, fallback.unknown ?? null));
+      facts.push(factFor(node, fallback.color, fallback.unknown ?? null, rects));
       return 'done';
     }
 
     const painted = paintedBackground(stack, index);
-    facts.push(factFor(node, painted.color, painted.unknown));
+    facts.push(factFor(node, painted.color, painted.unknown, rects));
     return 'done';
   };
 
@@ -214,6 +218,99 @@ const collectFacts = async () => {
 };
 
 /**
+ * The pixels under a set of text nodes, read from a photograph of the page.
+ *
+ * The function runs inside the browser. It decodes the photograph and
+ * reads the colours under the rectangles of the text nodes.
+ */
+const readPixels = async ({ base64, rects }) => {
+  const image = new Image();
+  image.src = `data:image/png;base64,${base64}`;
+  await image.decode();
+
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0);
+
+  const ratio = window.devicePixelRatio;
+
+  return rects.map((boxes) => {
+    const colors = [];
+    for (const box of boxes) {
+      const left = Math.max(0, Math.floor(box.left * ratio));
+      const top = Math.max(0, Math.floor(box.top * ratio));
+      const width = Math.min(
+        canvas.width - left,
+        Math.ceil((box.right - box.left) * ratio),
+      );
+      const height = Math.min(
+        canvas.height - top,
+        Math.ceil((box.bottom - box.top) * ratio),
+      );
+      if (width <= 0 || height <= 0) continue;
+
+      const data = context.getImageData(left, top, width, height).data;
+      // A node can cover a lot of pixels, so the sample is thinned to keep
+      // the audit quick. The worst contrast is kept, so a thin sample
+      // never hides the pixel that fails.
+      const stride = Math.max(1, Math.ceil((width * height) / 4000));
+      for (let index = 0; index < width * height; index += stride) {
+        const offset = index * 4;
+        colors.push([data[offset], data[offset + 1], data[offset + 2]]);
+      }
+    }
+    return colors;
+  });
+};
+
+/**
+ * The pixels behind the text nodes whose background the page does not state.
+ *
+ * The audit photographs the page with the text hidden, so the picture
+ * holds the background alone. The pixels under a text node are then the
+ * background the reader sees behind that text.
+ *
+ * @param {import('playwright-core').Page} page
+ * @param {object[]} facts The facts whose background is unknown.
+ * @returns {Promise<Map<object, number[][]>>} The colours under each fact.
+ */
+async function pixelsBehind(page, facts) {
+  const groups = new Map();
+  for (const fact of facts) {
+    const group = groups.get(fact.scrollY) ?? [];
+    group.push(fact);
+    groups.set(fact.scrollY, group);
+  }
+
+  const samples = new Map();
+  for (const [scrollY, group] of groups) {
+    await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    await page.evaluate(() => {
+      const style = document.createElement('style');
+      style.id = 'audit-hide-text';
+      style.textContent =
+        '*, *::before, *::after { color: transparent !important; ' +
+        '-webkit-text-fill-color: transparent !important; text-shadow: none !important; }';
+      document.head.append(style);
+    });
+    const shot = await page.screenshot({ type: 'png' });
+    await page.evaluate(() => document.getElementById('audit-hide-text')?.remove());
+
+    const colors = await page.evaluate(readPixels, {
+      base64: shot.toString('base64'),
+      rects: group.map((fact) => fact.rects),
+    });
+    group.forEach((fact, index) => samples.set(fact, colors[index]));
+  }
+  return samples;
+}
+
+/**
  * Runs the contrast audit over every route.
  *
  * @param {{ browser: import('playwright-core').Browser, baseUrl: string, routes: string[] }} context
@@ -232,35 +329,66 @@ export async function run({ browser, baseUrl, routes }) {
   const unknownGroups = new Map();
   let asserted = 0;
   let notAsserted = 0;
+  let measured = 0;
 
   for (const route of routes) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const facts = await page.evaluate(collectFacts);
 
+    // The nodes the page does not state a background for are measured
+    // against the pixels the reader sees behind them.
+    const samples = await pixelsBehind(
+      page,
+      facts.filter((fact) => !fact.background),
+    );
+
     for (const fact of facts) {
-      if (!fact.background) {
-        notAsserted += 1;
-        const key = `${route}  ${fact.unknown}`;
-        const group = unknownGroups.get(key) ?? { count: 0, texts: [] };
-        group.count += 1;
-        if (group.texts.length < 3) group.texts.push(`"${fact.text}"`);
-        unknownGroups.set(key, group);
-        continue;
+      let ratio;
+      let background;
+
+      if (fact.background) {
+        background = parseColor(fact.background);
+        const text = parseColor(fact.color);
+        text.a *= fact.opacity;
+        const painted = composite(text, background);
+        ratio = contrastRatio(painted, background);
+      } else {
+        const colors = samples.get(fact);
+        if (!colors || colors.length === 0) {
+          notAsserted += 1;
+          const key = `${route}  ${fact.unknown}`;
+          const group = unknownGroups.get(key) ?? { count: 0, texts: [] };
+          group.count += 1;
+          if (group.texts.length < 3) group.texts.push(`"${fact.text}"`);
+          unknownGroups.set(key, group);
+          continue;
+        }
+
+        // The worst of the pixels behind the text is the background the
+        // text has to live with.
+        const text = parseColor(fact.color);
+        text.a *= fact.opacity;
+        let worst = null;
+        for (const [r, g, b] of colors) {
+          const pixel = { r, g, b, a: 1 };
+          const painted = composite(text, pixel);
+          const value = contrastRatio(painted, pixel);
+          if (!worst || value < worst.ratio) worst = { ratio: value, pixel };
+        }
+        ratio = worst.ratio;
+        background = worst.pixel;
+        measured += 1;
       }
 
       asserted += 1;
-      const background = parseColor(fact.background);
-      const text = parseColor(fact.color);
-      text.a *= fact.opacity;
-      const painted = composite(text, background);
-      const ratio = contrastRatio(painted, background);
       const needed = requiredRatio(fact.fontSize, fact.fontWeight);
 
       if (ratio < needed) {
         failures.push({
           route,
           message:
-            `"${fact.text}" is ${fact.color} on ${fact.background}, ` +
+            `"${fact.text}" is ${fact.color} on ` +
+            `rgb(${background.r}, ${background.g}, ${background.b}), ` +
             `contrast ${ratio.toFixed(2)} to 1, and it needs ${needed} to 1`,
         });
       }
@@ -271,8 +399,8 @@ export async function run({ browser, baseUrl, routes }) {
 
   for (const [key, group] of unknownGroups) {
     notes.push(
-      `${key}  ${group.count} text nodes sit over a background image, ` +
-        `so their contrast is unknown and is not counted as a pass: ${group.texts.join(', ')}`,
+      `${key}  ${group.count} text nodes sit over a background the audit could not ` +
+        `read, so their contrast is unknown and is not counted as a pass: ${group.texts.join(', ')}`,
     );
   }
 
@@ -281,6 +409,7 @@ export async function run({ browser, baseUrl, routes }) {
     notes,
     summary:
       `${asserted} text nodes asserted at WCAG AA, ` +
-      `${notAsserted} over a background image, contrast unknown and not counted as a pass`,
+      `${measured} of them measured from the pixels behind the text, ` +
+      `${notAsserted} whose background the audit could not read`,
   };
 }

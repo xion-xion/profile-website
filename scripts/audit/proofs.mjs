@@ -41,6 +41,17 @@ const PROOFS = [
     edits: [['src/content/palette.ts', "'--p-body2': '#525252',", "'--p-body2': '#c9c9c9',"]],
   },
   {
+    name: 'contrast-photo',
+    check: 'contrast',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '        class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
+        '        class="font-archivo text-[color:var(--p-inkText)] max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
+      ],
+    ],
+  },
+  {
     name: 'accessibility-alt',
     check: 'accessibility',
     edits: [['src/components/Photo.astro', 'alt={item.alt}', 'alt=""']],

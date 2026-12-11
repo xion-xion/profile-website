@@ -24,6 +24,7 @@ import { copy, headline, incident, site, skillGroups } from '../content/master-p
 import {
   curatedRecords,
   detailPath,
+  periodLabel,
   productRecord,
   ventureRecords,
   workIndex,
@@ -387,7 +388,8 @@ const heroStats = copy.heroStats;
               }
             </ul>
             <p class="font-geist mt-8 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-              {productRecord.period.text} / Lead Project Manager and technical liaison
+              {periodLabel(productRecord) && <span>{periodLabel(productRecord)} / </span>}
+              Lead Project Manager and technical liaison
             </p>
           </div>
 
@@ -424,7 +426,8 @@ const heroStats = copy.heroStats;
                     <div class="grid gap-3 py-7 lg:grid-cols-12 lg:items-baseline lg:gap-8">
                       <div class="lg:col-span-4">
                         <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-                          {item.ref} / {item.period.text}
+                          {item.ref}
+                          {periodLabel(item) && <span> / {periodLabel(item)}</span>}
                         </p>
                       </div>
                       <div class="lg:col-span-8">

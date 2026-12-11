@@ -7,6 +7,7 @@
  *
  * Master Profile sha256: 79f7e5220699f50125001e7c33c1674c54ffba740693305c3c23615ec502507f
  * Master Profile lines: 910
+ * Content module schema: site-content/4
  *
  * Every fact below carries the lines of the Master Profile it came from.
  */
@@ -93,7 +94,7 @@ export interface MasterProfileRecord {
   readonly company: Fact;
   readonly role: Fact;
   readonly group: Fact | null;
-  readonly period: Fact;
+  readonly period: Fact | null;
   readonly start: string;
   readonly end: string;
   readonly summary: Fact;

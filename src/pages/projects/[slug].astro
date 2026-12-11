@@ -24,7 +24,7 @@ import {
   site,
   type MasterProfileRecord,
 } from '../../content/master-profile';
-import { allRecords, detailPath, sourceRange } from '../../content/records';
+import { allRecords, detailPath, periodLabel, sourceRange } from '../../content/records';
 
 export function getStaticPaths() {
   return allRecords.map((record, index) => ({
@@ -44,6 +44,14 @@ const { record, index, total } = Astro.props;
 const shot = casePhotos[record.ref];
 const previous = allRecords[(index - 1 + total) % total];
 const next = allRecords[(index + 1) % total];
+
+/**
+ * The period the record covers.
+ *
+ * A record that states no period shows no date, so the page carries no
+ * date the record does not have.
+ */
+const period = periodLabel(record);
 
 /**
  * The four attribution lines, in the order the Master Profile states them.
@@ -95,7 +103,7 @@ const problemSource = record.problem
 
 <Base
   title={`${record.displayTitle.text}, ${site.shortName}`}
-  description={`${record.summary.text} ${record.ref}, ${record.period.text}.`}
+  description={`${record.summary.text} ${record.ref}${period ? `, ${period}` : ''}.`}
 >
   <div class="min-h-screen">
     <header class="border-b border-[color:var(--p-border)]">
@@ -146,7 +154,8 @@ const problemSource = record.problem
       <section class="border-b border-[color:var(--p-border)]">
         <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
           <p class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-accent)] uppercase">
-            {record.ref} / {record.period.text}
+            {record.ref}
+            {period && <span> / {period}</span>}
             {record.site.text && <span> / {record.site.text}</span>}
           </p>
           <h1

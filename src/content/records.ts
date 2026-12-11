@@ -61,6 +61,17 @@ export function detailPath(slug: Slug): string {
 }
 
 /**
+ * The period a record covers, as the site shows it.
+ *
+ * A record that states no period shows no date at all, and a record
+ * whose period leaves the end date out shows the start on its own. The
+ * page never carries a date the record does not have.
+ */
+export function periodLabel(record: MasterProfileRecord): string {
+  return record.period?.text ?? '';
+}
+
+/**
  * The work index, with the records that answer each question.
  *
  * The module types the references of a group as slugs, so a group that

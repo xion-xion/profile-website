@@ -12,6 +12,7 @@ import tailwindcss from '@tailwindcss/vite';
  */
 export default defineConfig({
   site: 'https://khairisam.pages.dev',
+  outDir: './dist',
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
 });

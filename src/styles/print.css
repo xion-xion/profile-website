@@ -16,13 +16,13 @@
   /* The page is a sheet of paper. */
   html,
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: var(--p-printGround) !important;
+    color: var(--p-printInk) !important;
   }
 
   /* A link still reads as a link on paper. */
   a {
-    color: #000000 !important;
+    color: var(--p-printInk) !important;
   }
 
   /* The contact card keeps its details and loses its chrome. */
@@ -39,16 +39,16 @@
   }
 
   .contact-card-link {
-    color: #000000 !important;
+    color: var(--p-printInk) !important;
     text-decoration: underline;
   }
 
   /* A filled action becomes a line of text. */
   .print-action {
     background: none !important;
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--p-printInk) !important;
     border-radius: 0 !important;
-    color: #000000 !important;
+    color: var(--p-printInk) !important;
     padding: 0.25rem 0 !important;
   }
 

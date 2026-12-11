@@ -41,6 +41,7 @@ const PAIRS = [
   ['inkMuted', 'ink', 4.5],
   ['inkAccent', 'ink', 4.5],
   ['accentFill', 'ink', 3],
+  ['printInk', 'printGround', 4.5],
 ];
 
 const hex = (value) => {

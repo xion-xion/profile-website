@@ -11,6 +11,7 @@
  */
 import {
   capabilityTracks as capabilityTrackGroups,
+  recordGroups as recordGroupGroups,
   records,
   recordsBySlug,
   workIndex as workIndexGroups,
@@ -21,7 +22,12 @@ import {
 } from './master-profile';
 
 /** The order the kinds of record meet a reader in. */
-const KIND_ORDER: Record<RecordKind, number> = { client: 0, product: 1, venture: 2 };
+const KIND_ORDER: Record<RecordKind, number> = {
+  client: 0,
+  delivery: 1,
+  product: 2,
+  venture: 3,
+};
 
 /**
  * Every record, in the order a reader meets them: the client engagements
@@ -34,6 +40,11 @@ export const allRecords: MasterProfileRecord[] = [...records].sort(
 /** The client engagements at E-Apaci, in time. */
 export const clientRecords: MasterProfileRecord[] = allRecords.filter(
   (record) => record.kind === 'client',
+);
+
+/** The records delivered for Precision Agriculture Robotics, in time. */
+export const deliveryRecords: MasterProfileRecord[] = allRecords.filter(
+  (record) => record.kind === 'delivery',
 );
 
 /** The commercial product. */
@@ -71,6 +82,17 @@ export function detailPath(slug: Slug): string {
 export function periodLabel(record: MasterProfileRecord): string {
   return record.period?.text ?? '';
 }
+
+/**
+ * The groups of the complete record.
+ *
+ * The module types the references of a group as slugs, so a group that
+ * names a record the module does not carry fails the type check.
+ */
+export const recordGroups = recordGroupGroups.map((group) => ({
+  ...group,
+  records: group.refs.map((slug) => recordsBySlug[slug]),
+}));
 
 /**
  * The work index, with the records that answer each question.

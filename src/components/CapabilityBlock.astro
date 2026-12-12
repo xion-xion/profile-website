@@ -11,7 +11,6 @@
  * above the work index, which repeats the same six client engagements,
  * so a reader scanning either one finds the client record.
  */
-import { headline } from '../content/master-profile';
 import { navLabel } from '../content/nav';
 import { capabilityTracks, detailPath } from '../content/records';
 import FullRecordLink from './FullRecordLink.astro';
@@ -40,7 +39,6 @@ import FullRecordLink from './FullRecordLink.astro';
         <p class="font-geist text-[10px] tracking-[0.24em] uppercase">
           <FullRecordLink
             class="inline-flex items-center gap-2 text-[color:var(--p-accent)] hover:text-[color:var(--p-accentHi)]"
-            count={headline.clientEngagements.value}
           />
         </p>
       </div>

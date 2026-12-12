@@ -111,11 +111,10 @@ left out.
   document. See `src/pages/cv.astro`.
 
 **CV PDF**
-: The downloadable document. The contact card and the CV route link to it,
-  and the link renders only when the PDF asset is in the build, so a site
-  built before the PDF exists shows no broken link. The PDF is not in the
-  build yet. It is a separate artefact from the CV route, and the two may
-  differ in layout but never in content. See `src/content/cv-download.ts`.
+: The downloadable document. It is a separate artefact from the CV route,
+  and the two may differ in layout but never in content. The CV route and
+  the contact card link to it. The link check asks for the file and fails
+  the build when it does not answer. See `src/content/cv-download.ts`.
 
 **Redirect Stub**
 : The static site that keeps the old address alive, in its own repository

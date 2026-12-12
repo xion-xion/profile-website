@@ -5,9 +5,10 @@
  * One command. It serves the built output over HTTP, drives Chromium
  * over every route, and asserts what a reader can experience: contrast,
  * landmarks and heading order, keyboard operation, focus visibility,
- * overflow and clipped content at five widths, the record set on each
- * route, the optional sections, reduced motion, the detail routes, the
- * link graph and word breaking.
+ * overflow and clipped content at five widths, the ink of the name under
+ * the scrim of the header, the record set on each route, the optional
+ * sections, reduced motion, the detail routes, the link graph and word
+ * breaking.
  *
  * The audits run as the last step of the hosting build, so a failing
  * audit fails the build and a failed build does not deploy.
@@ -24,6 +25,7 @@ import { routes } from './audit/expectations.mjs';
 import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
 import * as findability from './audit/checks/findability.mjs';
+import * as heroScrim from './audit/checks/hero-scrim.mjs';
 import * as keyboard from './audit/checks/keyboard.mjs';
 import * as content from './audit/checks/content.mjs';
 import * as facts from './audit/checks/facts.mjs';
@@ -49,6 +51,7 @@ const CHECKS = [
   accessibility,
   keyboard,
   responsive,
+  heroScrim,
   content,
   facts,
   optional,

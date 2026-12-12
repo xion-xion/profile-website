@@ -31,13 +31,16 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ├── GLOSSARY.md              the words the site uses for itself
 ├── astro.config.mjs         the site address, the output directory, the Tailwind plugin
 ├── package.json             the scripts, including the build gate
+├── public/                  the files a crawler reads, copied straight through
 ├── docs/
 │   ├── adr/                 the decisions that were hard to reverse
 │   ├── agents/              the issue tracker, the triage labels, the domain docs
 │   └── audit.md             the rendered audits and the failure proof of every rule
 ├── scripts/
 │   ├── check-palette.js     the WCAG check on the palette constant
+│   ├── wcag.mjs             the WCAG maths, the one set of numbers the checks share
 │   ├── install-browser.mjs  the Chromium headless shell, no root, no system packages
+│   ├── render-icons.mjs     the raster icons, rendered from the mark
 │   ├── cut-portrait.py      the cut-out of the portrait, the tool that made the hero picture
 │   ├── audit.mjs            the rendered audits
 │   ├── audit/               the audit checks and the failure proofs

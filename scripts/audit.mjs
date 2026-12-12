@@ -62,7 +62,6 @@ const CHECKS = [
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
-/** The checks the run was asked for. */
 const asked = process.argv.slice(2);
 const wanted = asked.length === 0 ? CHECKS : CHECKS.filter((check) => asked.includes(check.name));
 if (wanted.length === 0) {

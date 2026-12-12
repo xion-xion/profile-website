@@ -20,10 +20,8 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 
-/** The command line tool of Playwright, which downloads the browser. */
 const cli = fileURLToPath(new URL('cli.js', pathToFileURL(require.resolve('playwright-core/package.json'))));
 
-/** Where the browser lands. */
 const browsers = fileURLToPath(new URL('../.playwright-browsers', import.meta.url));
 
 console.log(`Installing the Chromium headless shell into ${browsers}`);

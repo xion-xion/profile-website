@@ -34,7 +34,6 @@ import { readImage } from '../image.mjs';
 
 export const name = 'seo';
 
-/** The head of a page, read once. */
 const readHead = () => {
   const content = (selector) =>
     document.querySelector(selector)?.getAttribute('content') ?? '';
@@ -111,7 +110,6 @@ function cardWords(route) {
   };
 }
 
-/** The skills the module holds, one list. */
 const moduleSkills = skillGroups.flatMap((group) => group.items.map((item) => item.text));
 
 /** The same list, sorted, so two lists can be compared. */
@@ -160,7 +158,6 @@ export async function run({ browser, baseUrl, routes }) {
 
     const head = await page.evaluate(readHead);
 
-    // The Open Graph card.
     if (head.og.title === '' || head.og.description === '') {
       failures.push({
         route,
@@ -220,7 +217,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The Twitter card, which mirrors the Open Graph card.
     if (head.twitter.card !== 'summary_large_image') {
       failures.push({
         route,
@@ -248,7 +244,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The card of a route names what that route is about.
     const words = cardWords(route);
     if (words) {
       for (const word of words.title) {
@@ -269,7 +264,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The favicon set.
     for (const favicon of favicons) {
       const link = head.favicons.find(
         (entry) =>
@@ -286,7 +280,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The structured data.
     if (head.blocks.length !== 1) {
       failures.push({
         route,
@@ -316,7 +309,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The block carries the fields the module holds, and nothing else.
     const keys = Object.keys(block).sort();
     if (JSON.stringify(keys) !== JSON.stringify([...personKeys].sort())) {
       failures.push({

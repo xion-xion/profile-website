@@ -8,7 +8,6 @@
  * does not follow them. The rule lives here and both audits read it.
  */
 
-/** The forms of a link that points outside the site. */
 export const OUTSIDE_LINK = /^(mailto:|tel:|sms:|https?:\/\/)/i;
 
 /**

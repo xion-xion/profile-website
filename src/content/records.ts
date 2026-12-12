@@ -30,11 +30,6 @@ import {
  */
 const kindOrder = new Map(recordGroupGroups.map((group, index) => [group.id, index]));
 
-/**
- * Every record, in the order a reader meets them: the client engagements
- * in time, then the paid delivery, then the commercial product, then the
- * ventures in time.
- */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
   (a, b) =>
     (kindOrder.get(a.kind) ?? 0) - (kindOrder.get(b.kind) ?? 0) ||

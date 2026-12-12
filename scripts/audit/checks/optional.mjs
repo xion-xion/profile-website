@@ -23,12 +23,6 @@ export const name = 'optional';
 /** Matches a month and a year, or a bare year. */
 const DATE = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4}\b|\b\d{4}-\d{2}\b/gi;
 
-/**
- * Reads the detail route.
- *
- * It answers the heading of the page, the sections it carries, the
- * problem section and the line that names the record and its period.
- */
 const readDetail = () => {
   const headings = [...document.querySelectorAll('h2')].map((heading) =>
     (heading.textContent || '').trim(),

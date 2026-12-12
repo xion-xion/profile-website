@@ -8,12 +8,6 @@ import { VIEWPORTS } from '../viewports.mjs';
 
 export const name = 'responsive';
 
-/**
- * Reads the page at one width.
- *
- * It answers the width the page scrolls sideways by, the elements that
- * stick out past the page, and the elements a container cuts off.
- */
 const readLayout = () => {
   const root = document.documentElement;
   const limit = root.clientWidth;
@@ -40,7 +34,6 @@ const readLayout = () => {
     // An element entirely off the side was never visible to a reader.
     if (rect.right <= 0 || rect.left >= limit) continue;
 
-    // The text of an element that does not fit its own box.
     const textOverflows =
       element.scrollWidth > element.clientWidth + 1 &&
       [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '');

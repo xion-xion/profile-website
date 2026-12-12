@@ -380,7 +380,6 @@ function restore() {
   execSync('git checkout -- src/ public/ astro.config.mjs', { cwd: repo });
 }
 
-/** The lines of the audit output that carry the verdict. */
 function verdict(output) {
   const lines = output.split('\n');
   const start = lines.findIndex((line) => line.startsWith('FAIL'));

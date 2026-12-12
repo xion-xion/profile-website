@@ -30,13 +30,10 @@ const { chromium } = await import('playwright-core');
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
-/** The palette of the site. The drawing takes its colours from here. */
 const colour = (name) => carbon.vars[name];
 
-/** The mark of the site, as it is drawn. */
 const mark = readFileSync(`${repo}/public/favicon.svg`, 'utf8');
 
-/** The address of the site, as the card shows it. */
 const host = new URL(site.url).host;
 
 /**
@@ -50,7 +47,6 @@ function fontData(file) {
   return `data:font/woff2;base64,${bytes.toString('base64')}`;
 }
 
-/** The three font faces of the card. */
 const FACES = `
 @font-face {
   font-family: 'Archivo Variable';
@@ -70,7 +66,6 @@ const FACES = `
 }
 `;
 
-/** The card, as the page that renders it. */
 const CARD = `<!doctype html>
 <html lang="en">
 <head>
@@ -148,7 +143,6 @@ h1 {
 </html>
 `;
 
-/** The mark alone, as the page that renders it. */
 function markPage(size) {
   return `<!doctype html>
 <html lang="en">
@@ -182,7 +176,6 @@ function pngSize(bytes) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
-/** The files the renderer writes. */
 const TARGETS = [
   { file: 'public/favicon-32.png', width: 32, height: 32, page: markPage(32) },
   { file: 'public/apple-touch-icon.png', width: 180, height: 180, page: markPage(180) },

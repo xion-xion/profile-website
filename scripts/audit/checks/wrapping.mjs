@@ -26,7 +26,6 @@ export const longStrings = [
   { kind: 'product name', text: productNames[0] },
 ].filter((entry) => entry.text);
 
-/** The elements whose text runs past their own box. */
 const readOverflow = (strings) => {
   const overflowing = [];
   for (const element of document.querySelectorAll('body *')) {
@@ -49,7 +48,6 @@ const readOverflow = (strings) => {
   return overflowing;
 };
 
-/** The element that holds a piece of text, and the box it holds it in. */
 const findHolder = (text) => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {

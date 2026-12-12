@@ -24,7 +24,6 @@ import {
 
 export const name = 'content';
 
-/** The record links, the other links and the words of the page. */
 const readPage = () => ({
   recordLinks: [...new Set(
     [...document.querySelectorAll('a[href^="/projects/"]')].map((link) =>
@@ -38,7 +37,6 @@ const readPage = () => ({
   text: document.body.innerText,
 });
 
-/** The same three lists, compared as sets. */
 function sameSet(left, right) {
   if (left.length !== right.length) return false;
   const wanted = new Set(right);
@@ -70,8 +68,6 @@ export async function run({ browser, baseUrl, routes }) {
     });
   }
 
-  // The module keeps its omission marker, and the pinned list and the
-  // marker name the same records.
   const marked = moduleOmissionMarkers();
   for (const name of forbidden) {
     if (!marked.includes(name)) {
@@ -92,7 +88,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // The module and the pinned list must agree on the homepage's records.
   if (moduleHomepageSlugs.length !== homepageSlugs.length ||
       !homepageSlugs.every((slug) => moduleHomepageSlugs.includes(slug))) {
     failures.push({
@@ -108,7 +103,6 @@ export async function run({ browser, baseUrl, routes }) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const shown = await page.evaluate(readPage);
 
-    // A record that must not appear appears nowhere.
     for (const name of forbidden) {
       if (shown.text.includes(name)) {
         failures.push({
@@ -118,7 +112,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // Every record link points at a record the site publishes.
     for (const link of shown.links) {
       if (!link.startsWith('/projects/')) continue;
       const slug = link.replace('/projects/', '');
@@ -130,7 +123,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The incident belongs to the homepage alone.
     const showsIncident = shown.headings.includes(incidentTitle);
     if (route === '/' && !showsIncident) {
       failures.push({ route, message: 'the incident is missing from the homepage' });
@@ -142,7 +134,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The narrative of the incident belongs to the homepage alone.
     const carriesNarrative = incidentNarrative !== '' && shown.text.includes(incidentNarrative);
     if (route !== '/' && carriesNarrative) {
       failures.push({
@@ -151,7 +142,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The incident has no route.
     if (routes.includes(`/projects/${incidentSlug}`)) {
       failures.push({ route: '/', message: 'the incident has a route, and it must have none' });
     }
@@ -164,7 +154,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The record set of the homepage and of the CV route.
     if (route === '/' && !sameSet(shown.recordLinks, homepageSlugs)) {
       failures.push({
         route,

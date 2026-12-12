@@ -19,18 +19,15 @@ import { readImage } from '../image.mjs';
 
 export const name = 'findability';
 
-/** The path of an address in the sitemap, without the trailing slash. */
 function pathOf(loc) {
   const path = new URL(loc).pathname.replace(/\/+$/, '');
   return path === '' ? '/' : path;
 }
 
-/** The addresses of a sitemap, read out of the XML. */
 function locations(xml) {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((match) => match[1]);
 }
 
-/** The colours of the palette, as the mark has to stay inside them. */
 const paletteColours = new Set(
   Object.values(carbon.vars)
     .filter((value) => value.startsWith('#'))
@@ -47,7 +44,6 @@ export async function run({ baseUrl }) {
   const failures = [];
   const notes = [];
 
-  // The robots file.
   const robots = await fetch(`${baseUrl}/robots.txt`);
 
   if (robots.status !== 200) {
@@ -161,7 +157,6 @@ export async function run({ baseUrl }) {
     }
   }
 
-  // The favicon set.
   for (const favicon of favicons) {
     const response = await fetch(`${baseUrl}${favicon.href}`);
 

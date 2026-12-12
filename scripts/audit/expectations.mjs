@@ -18,13 +18,10 @@ import {
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-/** Every record the site publishes, in the order the module holds them. */
 export const allRecords = records;
 
-/** The slug of every record. */
 export const allSlugs = records.map((record) => record.slug);
 
-/** The title every record shows. */
 export const titlesBySlug = new Map(records.map((record) => [record.slug, record.displayTitle.text]));
 
 /**
@@ -60,10 +57,8 @@ export const moduleHomepageSlugs = [
   ]),
 ];
 
-/** The records the CV route lists. Every published record. */
 export const cvSlugs = allSlugs;
 
-/** Every route the site publishes. */
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];
 
 /** The title of the incident, which has a home on the homepage and nowhere else. */
@@ -138,10 +133,8 @@ function recordStrings() {
   return strings;
 }
 
-/** The email address the site shows. */
 export const email = contact.email.text;
 
-/** The financial figures the site shows, the longest one first. */
 export const figures = [
   ...new Set(
     recordStrings()
@@ -150,7 +143,6 @@ export const figures = [
   ),
 ].sort((a, b) => b.length - a.length);
 
-/** The product and component names the site shows, the longest one first. */
 export const productNames = [
   ...new Set(records.flatMap((record) => record.technologies.map((fact) => fact.text))),
 ].sort((a, b) => b.length - a.length);
@@ -160,10 +152,8 @@ export const redirectMap = JSON.parse(
   readFileSync(new URL('../fixtures/redirect-map.json', import.meta.url), 'utf8'),
 );
 
-/** The address the site is published at. */
 export const siteUrl = site.url;
 
-/** The social card image every page carries. */
 export const cardImage = {
   path: '/og-card.png',
   width: 1200,

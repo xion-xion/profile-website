@@ -87,7 +87,6 @@ def cut(source, target):
     out = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
     out[:, :, 3] = alpha
 
-    # Trim the empty frame around the body.
     ys, xs = np.where(alpha > 0)
     out = out[int(ys.min()) : int(ys.max()) + 1, int(xs.min()) : int(xs.max()) + 1]
 

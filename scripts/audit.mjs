@@ -5,8 +5,8 @@
  * One command. It serves the built output over HTTP, drives Chromium
  * over every route, and asserts what a reader can experience: contrast,
  * landmarks and heading order, keyboard operation, focus visibility,
- * overflow and clipped content at five widths, the ink of the name under
- * the header, the record set on each route, the optional
+ * overflow and clipped content at five widths, the ink of the name and the
+ * portrait under the header, the record set on each route, the optional
  * sections, reduced motion, the detail routes, the link graph and word
  * breaking.
  *

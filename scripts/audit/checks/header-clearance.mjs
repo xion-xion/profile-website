@@ -2,7 +2,7 @@
  * THE HEADER CLEARANCE AUDIT.
  *
  * From the md breakpoint up the header leaves the flow and floats over the
- * hero, so the content of the hero starts under it. The name and the
+ * hero, so the content of the hero starts below it. The name and the
  * portrait have to clear the header.
  *
  * The check reads the ink of the name, not the box of the heading. The
@@ -11,9 +11,6 @@
  * give that distance: the canvas measures the ascent of the ink and the
  * ascent and the descent of the font, and the half leading sits between
  * the top of the line box and the baseline.
- *
- * The header is measured by its own box, because the header is the thing
- * the hero has to clear.
  */
 export const name = 'header-clearance';
 

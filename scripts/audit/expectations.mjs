@@ -4,9 +4,6 @@
  * The expectations come from the generated content module, which is the
  * only source of truth for the published facts, and from the redirect map
  * fixture, which is a copy of the map the spec pins.
- *
- * Nothing here is written by hand. If the Master Profile changes, the
- * module changes, and the expectations change with it.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

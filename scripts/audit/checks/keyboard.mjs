@@ -27,7 +27,6 @@ const readElements = () =>
     text: (element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50),
   }));
 
-/** True when a link points outside the site. */
 /**
  * Runs the keyboard audit over every route.
  *

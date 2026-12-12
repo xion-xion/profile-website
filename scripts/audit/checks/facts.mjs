@@ -19,7 +19,6 @@ import { sourceRanges } from '../../../src/content/format.ts';
 
 export const name = 'facts';
 
-/** The blocks of the complete record, read from the rendered route. */
 const readBlocks = () => {
   const blocks = {};
   for (const section of document.querySelectorAll('[data-block]')) {
@@ -39,7 +38,6 @@ const readBlocks = () => {
   return blocks;
 };
 
-/** The metrics on a page, read from the rendered route. */
 const readMetrics = () =>
   [...document.querySelectorAll('[data-metric]')].map((element) => ({
     slug: element.dataset.metric,
@@ -63,8 +61,6 @@ export async function run({ browser, baseUrl, routes }) {
   await page.goto(`${baseUrl}/cv`, { waitUntil: 'load' });
   const shown = await page.evaluate(readBlocks);
 
-  // Every block of the module is on the route, and every block on the
-  // route is a block of the module.
   for (const block of cvBlocks) {
     if (!shown[block.id]) {
       failures.push({
@@ -89,7 +85,6 @@ export async function run({ browser, baseUrl, routes }) {
     const shownBlock = shown[block.id];
     if (!shownBlock) continue;
 
-    // The heading and the source range of the block.
     if (shownBlock.heading !== block.heading) {
       failures.push({
         route: '/cv',
@@ -104,8 +99,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // Every row of the module is on the route, and it states the value the
-    // module states.
     for (const row of block.rows) {
       rows += 1;
       const shownRow = shownBlock.rows.find((entry) => entry.label === row.label);
@@ -134,8 +127,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // Every figure of the module is on the route, and it states the figure
-    // of the record it names.
     for (const figure of block.figures) {
       figures += 1;
       const shownFigure = shownBlock.figures.find((entry) => entry.ref === figure.ref);
@@ -173,8 +164,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // The metric of every record the site shows is the metric the module
-  // holds.
   let metrics = 0;
 
   await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
@@ -200,8 +189,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // Every entry of a capability track shows the metric of its record, with
-  // the label that tells the figure apart.
   for (const track of capabilityTracks) {
     for (const entry of track.entries) {
       const shown = shownMetrics.find(
@@ -242,7 +229,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // Every detail route shows the metric of its own record.
   for (const route of routes) {
     if (!route.startsWith('/projects/')) continue;
     const slug = route.replace('/projects/', '');

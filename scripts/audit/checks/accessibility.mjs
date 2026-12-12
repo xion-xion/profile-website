@@ -9,7 +9,6 @@ import { markFocusables, tabWalk } from '../focus.mjs';
 
 export const name = 'accessibility';
 
-/** The structure of the page, read once. */
 const readStructure = () => {
   const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => ({
     level: Number(heading.tagName.slice(1)),
@@ -61,7 +60,6 @@ export async function run({ browser, baseUrl, routes }) {
 
     const structure = await page.evaluate(readStructure);
 
-    // One h1 per page.
     const h1s = structure.headings.filter((heading) => heading.level === 1);
     if (h1s.length !== 1) {
       failures.push({
@@ -70,7 +68,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // Headings in order, without skipping a level.
     let previous = null;
     for (const heading of structure.headings) {
       if (previous !== null && heading.level > previous + 1) {
@@ -82,7 +79,6 @@ export async function run({ browser, baseUrl, routes }) {
       previous = heading.level;
     }
 
-    // Real landmarks.
     if (structure.mains !== 1) {
       failures.push({
         route,
@@ -104,7 +100,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // Alt text on every image.
     for (const image of structure.images) {
       if (image.alt === null || image.alt.trim() === '') {
         failures.push({
@@ -114,7 +109,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The skip link.
     if (structure.skipLinks.length === 0) {
       failures.push({ route, message: 'the page carries no skip link' });
     } else if (structure.skipLinks[0].href !== '#main') {
@@ -130,7 +124,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // A visible focus ring on every focusable element.
     await markFocusables(page);
     const stops = await tabWalk(page);
 
@@ -152,8 +145,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The skip link must come to the reader first and must appear when it
-    // takes focus.
     const first = stops[0];
     if (first && first.index !== 0) {
       failures.push({

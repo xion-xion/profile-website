@@ -45,7 +45,6 @@ const collectFacts = async () => {
   const parse = (value) => window.__auditWcag.parseColor(value);
   const over = (top, bottom) => window.__auditWcag.composite(top, bottom);
 
-  /** A short name for an element, so a failure points at something a reader can find. */
   const describe = (element) => {
     const tag = element.tagName.toLowerCase();
     const id = element.id ? `#${element.id}` : '';
@@ -72,7 +71,6 @@ const collectFacts = async () => {
     return opacity;
   };
 
-  /** The nearest painted background, found by walking up the tree. */
   const ancestorBackground = (element) => {
     const chain = [];
     for (let node = element; node; node = node.parentElement) chain.push(node);
@@ -138,7 +136,6 @@ const collectFacts = async () => {
   const facts = [];
   const seen = new Set();
 
-  /** The facts of one text node. */
   const factFor = (node, background, unknown, rects) => {
     const element = node.parentElement;
     const style = getComputedStyle(element);
@@ -337,8 +334,6 @@ export async function run({ browser, baseUrl, routes }) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const facts = await page.evaluate(collectFacts);
 
-    // The nodes the page does not state a background for are measured
-    // against the pixels the reader sees behind them.
     const samples = await pixelsBehind(
       page,
       facts.filter((fact) => !fact.background),
@@ -366,8 +361,6 @@ export async function run({ browser, baseUrl, routes }) {
           continue;
         }
 
-        // The worst of the pixels behind the text is the background the
-        // text has to live with.
         const text = parseColor(fact.color);
         text.a *= fact.opacity;
         let worst = null;

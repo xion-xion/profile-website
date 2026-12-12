@@ -10,7 +10,6 @@ import { allRecords, allSlugs, titlesBySlug } from '../expectations.mjs';
 
 export const name = 'details';
 
-/** The heading, the source range and the two neighbours. */
 const readDetail = () => {
   const neighbour = (label) => {
     const caption = [...document.querySelectorAll('p, span, div')].find(
@@ -56,7 +55,6 @@ export async function run({ browser, baseUrl, routes }) {
 
     const shown = await page.evaluate(readDetail);
 
-    // The route shows the record.
     const title = titlesBySlug.get(record.slug);
     if (shown.h1 !== title) {
       failures.push({
@@ -65,7 +63,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The route shows the range of the Master Profile it comes from.
     const range = `Master Profile lines ${record.source.start}-${record.source.end}`;
     if (!shown.raw.includes(range)) {
       failures.push({
@@ -74,7 +71,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The route points at its neighbours.
     for (const side of ['previous', 'next']) {
       const neighbour = shown[side];
       if (!neighbour) {

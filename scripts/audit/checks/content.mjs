@@ -6,6 +6,10 @@
  * document yet appears in no record list, on no route and in no
  * navigation.
  *
+ * The work index repeats the client engagements of the Systems and
+ * software track, so a reader who scans either one finds the client
+ * record.
+ *
  * The incident is the one exception. It is a failure inside two client
  * engagements, so it appears on the homepage as a narrative section with
  * no route behind it, and nowhere else.
@@ -14,17 +18,18 @@ import {
   allSlugs,
   cvSlugs,
   forbiddenRecordNames,
-  homepageSlugs,
   incidentNarrative,
   incidentSlug,
   incidentTitle,
   moduleHomepageSlugs,
   moduleOmissionMarkers,
+  moduleOmittedRecords,
+  PINNED_HOMEPAGE_SLUGS,
+  systemsTrackLabel,
 } from '../expectations.mjs';
 
 export const name = 'content';
 
-/** The record links, the other links and the words of the page. */
 const readPage = () => ({
   recordLinks: [...new Set(
     [...document.querySelectorAll('a[href^="/projects/"]')].map((link) =>
@@ -38,7 +43,22 @@ const readPage = () => ({
   text: document.body.innerText,
 });
 
-/** The same three lists, compared as sets. */
+const readHomepageBlocks = () => {
+  const slugs = (root) => [...new Set(
+    [...root.querySelectorAll('a[href^="/projects/"]')].map((link) =>
+      link.getAttribute('href').replace('/projects/', ''),
+    ),
+  )];
+  const work = document.querySelector('#work');
+  return {
+    tracks: [...document.querySelectorAll('#capability section[data-reveal]')].map((track) => ({
+      label: (track.querySelector('h3')?.textContent || '').trim(),
+      recordLinks: slugs(track),
+    })),
+    workIndexRecordLinks: work ? slugs(work) : [],
+  };
+};
+
 function sameSet(left, right) {
   if (left.length !== right.length) return false;
   const wanted = new Set(right);
@@ -70,37 +90,40 @@ export async function run({ browser, baseUrl, routes }) {
     });
   }
 
-  // The module keeps its omission marker, and the pinned list and the
-  // marker name the same records.
   const marked = moduleOmissionMarkers();
-  for (const name of forbidden) {
-    if (!marked.includes(name)) {
-      failures.push({
-        route: '/',
-        message: `the module no longer marks "${name}" as omitted from every record set`,
-      });
-    }
-  }
-  for (const name of marked) {
-    if (!forbidden.includes(name)) {
-      failures.push({
-        route: '/',
-        message:
-          `the module marks "${name}" as omitted and the pinned list does not, ` +
-          'so the record could appear on the site',
-      });
-    }
+  const omitted = moduleOmittedRecords;
+
+  // The pinned list and the export must name the same records.
+  if (!sameSet(forbidden, omitted)) {
+    failures.push({
+      route: '/',
+      message:
+        `the pinned list names ${forbidden.length} records (${forbidden.join(', ')}) ` +
+        `and the module exports ${omitted.length} (${omitted.join(', ')}), so the two ` +
+        'must be brought back together',
+    });
   }
 
-  // The module and the pinned list must agree on the homepage's records.
-  if (moduleHomepageSlugs.length !== homepageSlugs.length ||
-      !homepageSlugs.every((slug) => moduleHomepageSlugs.includes(slug))) {
+  // The marker and the export must name the same records, so the marker
+  // stays audited.
+  if (!sameSet(omitted, marked)) {
+    failures.push({
+      route: '/',
+      message:
+        `the module exports ${omitted.length} omitted records (${omitted.join(', ')}) ` +
+        `and marks ${marked.length} (${marked.join(', ')}), so the marker and the export ` +
+        'have parted ways',
+    });
+  }
+
+  if (moduleHomepageSlugs.length !== PINNED_HOMEPAGE_SLUGS.length ||
+      !PINNED_HOMEPAGE_SLUGS.every((slug) => moduleHomepageSlugs.includes(slug))) {
     failures.push({
       route: '/',
       message:
         `the module names ${moduleHomepageSlugs.length} records for the homepage ` +
-        `(${moduleHomepageSlugs.join(', ')}) and the pinned list names ${homepageSlugs.length} ` +
-        `(${homepageSlugs.join(', ')}), so the two must be brought back together`,
+        `(${moduleHomepageSlugs.join(', ')}) and the pinned list names ${PINNED_HOMEPAGE_SLUGS.length} ` +
+        `(${PINNED_HOMEPAGE_SLUGS.join(', ')}), so the two must be brought back together`,
     });
   }
 
@@ -108,7 +131,6 @@ export async function run({ browser, baseUrl, routes }) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const shown = await page.evaluate(readPage);
 
-    // A record that must not appear appears nowhere.
     for (const name of forbidden) {
       if (shown.text.includes(name)) {
         failures.push({
@@ -118,7 +140,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // Every record link points at a record the site publishes.
     for (const link of shown.links) {
       if (!link.startsWith('/projects/')) continue;
       const slug = link.replace('/projects/', '');
@@ -130,7 +151,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The incident belongs to the homepage alone.
     const showsIncident = shown.headings.includes(incidentTitle);
     if (route === '/' && !showsIncident) {
       failures.push({ route, message: 'the incident is missing from the homepage' });
@@ -142,7 +162,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The narrative of the incident belongs to the homepage alone.
     const carriesNarrative = incidentNarrative !== '' && shown.text.includes(incidentNarrative);
     if (route !== '/' && carriesNarrative) {
       failures.push({
@@ -151,7 +170,6 @@ export async function run({ browser, baseUrl, routes }) {
       });
     }
 
-    // The incident has no route.
     if (routes.includes(`/projects/${incidentSlug}`)) {
       failures.push({ route: '/', message: 'the incident has a route, and it must have none' });
     }
@@ -164,11 +182,10 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The record set of the homepage and of the CV route.
-    if (route === '/' && !sameSet(shown.recordLinks, homepageSlugs)) {
+    if (route === '/' && !sameSet(shown.recordLinks, PINNED_HOMEPAGE_SLUGS)) {
       failures.push({
         route,
-        message: `the homepage shows ${shown.recordLinks.length} records (${shown.recordLinks.join(', ')}) and it must show exactly ${homepageSlugs.length} (${homepageSlugs.join(', ')})`,
+        message: `the homepage shows ${shown.recordLinks.length} records (${shown.recordLinks.join(', ')}) and it must show exactly ${PINNED_HOMEPAGE_SLUGS.length} (${PINNED_HOMEPAGE_SLUGS.join(', ')})`,
       });
     }
     if (route === '/cv' && !sameSet(shown.recordLinks, cvSlugs)) {
@@ -176,6 +193,26 @@ export async function run({ browser, baseUrl, routes }) {
         route,
         message: `the CV route shows ${shown.recordLinks.length} records and it must show exactly ${cvSlugs.length}`,
       });
+    }
+
+    if (route === '/') {
+      const blocks = await page.evaluate(readHomepageBlocks);
+      const track = blocks.tracks.find((entry) => entry.label === systemsTrackLabel);
+      if (!track) {
+        failures.push({
+          route,
+          message: `the homepage shows no "${systemsTrackLabel}" track`,
+        });
+      } else if (!sameSet(track.recordLinks, blocks.workIndexRecordLinks)) {
+        failures.push({
+          route,
+          message:
+            `the "${systemsTrackLabel}" track shows ${track.recordLinks.length} records ` +
+            `(${track.recordLinks.join(', ')}) and the work index shows ` +
+            `${blocks.workIndexRecordLinks.length} (${blocks.workIndexRecordLinks.join(', ')}), ` +
+            'so the work index must repeat the records of the track',
+        });
+      }
     }
   }
 
@@ -185,7 +222,7 @@ export async function run({ browser, baseUrl, routes }) {
     failures,
     notes,
     summary:
-      `the homepage shows ${homepageSlugs.length} records, the CV route ${cvSlugs.length}, ` +
+      `the homepage shows ${PINNED_HOMEPAGE_SLUGS.length} records, the CV route ${cvSlugs.length}, ` +
       `and ${forbidden.length} record the Master Profile does not document yet appears nowhere`,
   };
 }

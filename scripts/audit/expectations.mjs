@@ -4,9 +4,6 @@
  * The expectations come from the generated content module, which is the
  * only source of truth for the published facts, and from the redirect map
  * fixture, which is a copy of the map the spec pins.
- *
- * Nothing here is written by hand. If the Master Profile changes, the
- * module changes, and the expectations change with it.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +11,7 @@ import {
   capabilityTracks,
   contact,
   incident,
+  omittedRecords,
   records,
   site,
   workIndex,
@@ -21,13 +19,10 @@ import {
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-/** Every record the site publishes, in the order the module holds them. */
 export const allRecords = records;
 
-/** The slug of every record. */
 export const allSlugs = records.map((record) => record.slug);
 
-/** The title every record shows. */
 export const titlesBySlug = new Map(records.map((record) => [record.slug, record.displayTitle.text]));
 
 /**
@@ -38,7 +33,7 @@ export const titlesBySlug = new Map(records.map((record) => [record.slug, record
  * so a change in the module cannot move the expectation on its own. The
  * content audit compares the two and fails when they part ways.
  */
-export const homepageSlugs = [
+export const PINNED_HOMEPAGE_SLUGS = [
   'e-04',
   'e-12',
   'e-07',
@@ -63,10 +58,14 @@ export const moduleHomepageSlugs = [
   ]),
 ];
 
-/** The records the CV route lists. Every published record. */
+/**
+ * The label of the Systems and software track, the track the work index repeats.
+ */
+export const systemsTrackLabel =
+  capabilityTracks.find((track) => track.id === 'systems')?.label ?? '';
+
 export const cvSlugs = allSlugs;
 
-/** Every route the site publishes. */
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];
 
 /** The title of the incident, which has a home on the homepage and nowhere else. */
@@ -87,19 +86,23 @@ export const incidentNarrative = (incident.problem?.text ?? '').slice(0, 80);
  * The Master Profile does not document these records yet, so no route may
  * name them. The list is pinned here, because a list that is read out of
  * the generated module can go empty without anyone noticing, and a check
- * with an empty list checks nothing. The module keeps its own omission
- * marker, and the content check reads the module to prove the marker is
- * still there.
+ * with an empty list checks nothing. The module exports the records it
+ * omits, and the content check reads the export and the marker.
  */
 export const forbiddenRecordNames = ['Bursa Ops'];
 
 /**
- * The records the module marks as omitted.
+ * The records the module exports as omitted.
+ */
+export const moduleOmittedRecords = omittedRecords;
+
+/**
+ * The records the module marks with a comment.
  *
  * The module marks each omitted record with a comment at the place it
  * would sit, because the spec asks for the marker. The content check
- * reads the markers, so the pinned list and the module cannot drift
- * apart.
+ * reads the markers and holds them to the export, so the marker and the
+ * data cannot drift apart.
  *
  * @returns {string[]} the names the module marks.
  */
@@ -141,10 +144,8 @@ function recordStrings() {
   return strings;
 }
 
-/** The email address the site shows. */
 export const email = contact.email.text;
 
-/** The financial figures the site shows, the longest one first. */
 export const figures = [
   ...new Set(
     recordStrings()
@@ -153,7 +154,6 @@ export const figures = [
   ),
 ].sort((a, b) => b.length - a.length);
 
-/** The product and component names the site shows, the longest one first. */
 export const productNames = [
   ...new Set(records.flatMap((record) => record.technologies.map((fact) => fact.text))),
 ].sort((a, b) => b.length - a.length);
@@ -163,10 +163,8 @@ export const redirectMap = JSON.parse(
   readFileSync(new URL('../fixtures/redirect-map.json', import.meta.url), 'utf8'),
 );
 
-/** The address the site is published at. */
 export const siteUrl = site.url;
 
-/** The social card image every page carries. */
 export const cardImage = {
   path: '/og-card.png',
   width: 1200,

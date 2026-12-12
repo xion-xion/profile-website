@@ -7,7 +7,6 @@
  * both read the page the same way.
  */
 
-/** The elements a reader can reach with the keyboard. */
 export const FOCUSABLE_SELECTOR = [
   'a[href]',
   'area[href]',

@@ -8,8 +8,7 @@
  * 1. A metrics bar at the bottom of the hero. Three numbers, above the
  *    fold, so the scale of the work lands before any project copy.
  * 2. A claim, not a label. The About Me heading asserts something.
- * 3. A capability block with two tracks, directly above the work index,
- *    so a reader who scans either one finds the client record.
+ * 3. A capability block with two tracks, directly above the work index.
  * 4. A question led index. The client work is grouped under the question
  *    it answers, because a hiring manager thinks in problems.
  * 5. The incident, the one thing the site renders with no route behind
@@ -101,7 +100,6 @@ const heroStats = copy.heroStats;
     </div>
   </header>
 
-  <!-- Hero -->
   <section id="top" class="relative flex min-h-[96svh] items-end overflow-hidden">
     <Photo
       photo="jacePanel"
@@ -177,7 +175,6 @@ const heroStats = copy.heroStats;
   </section>
 
   <main id="main">
-    <!-- About me -->
     <section id="about" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
       <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
         <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -212,7 +209,6 @@ const heroStats = copy.heroStats;
     <!-- The capability block. It sits directly above the work index. -->
     <CapabilityBlock />
 
-    <!-- What are you hiring for -->
     <section id="work" class="border-t border-[color:var(--p-border)]">
       <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
         <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -233,7 +229,6 @@ const heroStats = copy.heroStats;
             <p class="font-geist text-[10px] tracking-[0.24em] uppercase">
               <FullRecordLink
                 class="inline-flex items-center gap-2 text-[color:var(--p-accent)] hover:text-[color:var(--p-accentHi)]"
-                count={headline.clientEngagements.value}
               />
             </p>
           </div>
@@ -369,7 +364,6 @@ const heroStats = copy.heroStats;
     </section>
   </main>
 
-  <!-- Contact. The card is the last thing on the page. -->
   <footer id="contact" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
     <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
       <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">

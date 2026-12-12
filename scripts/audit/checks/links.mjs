@@ -35,13 +35,9 @@ export async function run({ browser, baseUrl, routes }) {
   const failures = [];
   const notes = [];
 
-  /** The internal paths the site links to, and the pages that link to them. */
   const paths = new Map();
-  /** The hash links, the page they sit on and the page they point at. */
   const anchors = new Map();
-  /** The links to a PDF, and the pages that carry them. */
   const pdfs = [];
-  /** The ids every page carries. */
   const ids = new Map();
   let outside = 0;
 
@@ -78,7 +74,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // Every internal path answers.
   for (const [path, where] of paths) {
     const response = await fetch(`${baseUrl}${path}`);
     if (response.status !== 200) {
@@ -89,7 +84,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // Every anchor link lands on a part of the page it points at.
   for (const [id, where] of anchors) {
     const missing = where.filter((entry) => !(ids.get(entry.target) ?? []).includes(id));
     if (missing.length > 0) {
@@ -100,7 +94,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // The link to the CV PDF must answer, like every other link.
   if (pdfs.length === 0) {
     notes.push('the site renders no link to the CV PDF');
   }
@@ -119,7 +112,6 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  // The redirect map the spec pins.
   if (redirectMap.rows.length !== MAP_ROWS) {
     failures.push({
       route: '/',

@@ -16,7 +16,6 @@ import { pointsOutside } from '../outside-link.mjs';
 
 export const name = 'keyboard';
 
-/** The interactive elements of the page, with the place each one holds. */
 const readElements = () =>
   window.__auditFocusables.map((element, index) => ({
     index,
@@ -27,7 +26,6 @@ const readElements = () =>
     text: (element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50),
   }));
 
-/** True when a link points outside the site. */
 /**
  * Runs the keyboard audit over every route.
  *
@@ -53,7 +51,6 @@ export async function run({ browser, baseUrl, routes }) {
     const items = await page.evaluate(readElements);
     elements += items.length;
 
-    // Every interactive element is reachable.
     const reached = new Set(stops.map((stop) => stop.index));
     for (const item of items) {
       if (!reached.has(item.index)) {
@@ -64,7 +61,6 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    // The order of the stops is the order of the page.
     let previous = -1;
     for (const stop of stops) {
       if (stop.index <= previous) {
@@ -76,7 +72,6 @@ export async function run({ browser, baseUrl, routes }) {
       previous = stop.index;
     }
 
-    // Every distinct action is operable with the keyboard alone.
     const tried = new Set();
     for (const item of items) {
       const key = item.tag === 'a' ? `a:${item.href}` : `${item.tag}:${item.index}`;
@@ -148,7 +143,6 @@ export async function run({ browser, baseUrl, routes }) {
           continue;
         }
 
-        // The link must land on a page that answers.
         const answer = await answered;
         if (!answer) {
           failures.push({

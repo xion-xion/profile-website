@@ -181,6 +181,28 @@ const PROOFS = [
     edits: [['src/content/master-profile.ts', '    refs: ["e-04", "e-12"],', '    refs: ["e-04", "e-12", "e-11"],']],
   },
   {
+    name: 'content-systems-track',
+    check: 'content',
+    edits: [
+      [
+        'src/content/master-profile.ts',
+        '      {\n        ref: "E-14",\n        slug: "e-14",\n        metric: {\n          value: "30% to 100%",\n          label: "preventive maintenance compliance across 14 press machines",\n          source: { start: 392, end: 428 },\n        },\n      },\n',
+        '',
+      ],
+    ],
+  },
+  {
+    name: 'content-omission',
+    check: 'content',
+    edits: [
+      [
+        'src/content/master-profile.ts',
+        'export const omittedRecords: readonly string[] = ["Bursa Ops"];',
+        'export const omittedRecords: readonly string[] = ["Another Project"];',
+      ],
+    ],
+  },
+  {
     name: 'facts-row',
     check: 'facts',
     edits: [
@@ -380,7 +402,6 @@ function restore() {
   execSync('git checkout -- src/ public/ astro.config.mjs', { cwd: repo });
 }
 
-/** The lines of the audit output that carry the verdict. */
 function verdict(output) {
   const lines = output.split('\n');
   const start = lines.findIndex((line) => line.startsWith('FAIL'));

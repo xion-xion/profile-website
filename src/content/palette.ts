@@ -22,10 +22,8 @@ export interface Palette {
 
 export const carbon: Palette = {
   vars: {
-    /* The page ground and the alternate band. */
     '--p-bg': '#ffffff',
     '--p-surface': '#f4f4f4',
-    /* Hairlines and dividers. */
     '--p-border': '#e0e0e0',
     /* Text, in reading order. */
     '--p-text': '#161616',
@@ -53,9 +51,7 @@ export const carbon: Palette = {
     /* The veil over the hero photo, from the foot upward. */
     '--p-heroGradient':
       'linear-gradient(to top, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 1) 70%, rgba(255, 255, 255, 0.85) 86%, rgba(255, 255, 255, 0) 100%)',
-    /* How strongly the hero photo shows through. */
     '--p-photo-opacity': '1',
-    /* The veil behind the header. */
     '--p-scrimHeader': 'rgba(255, 255, 255, 0.96)',
     '--p-scrimHeaderMid': 'rgba(255, 255, 255, 0.9)',
     '--p-scrimHeaderEnd': 'rgba(255, 255, 255, 0.8)',

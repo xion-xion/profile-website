@@ -30,11 +30,6 @@ import {
  */
 const kindOrder = new Map(recordGroupGroups.map((group, index) => [group.id, index]));
 
-/**
- * Every record, in the order a reader meets them: the client engagements
- * in time, then the paid delivery, then the commercial product, then the
- * ventures in time.
- */
 export const allRecords: MasterProfileRecord[] = [...records].sort(
   (a, b) =>
     (kindOrder.get(a.kind) ?? 0) - (kindOrder.get(b.kind) ?? 0) ||
@@ -64,38 +59,47 @@ export function periodLabel(record: MasterProfileRecord): string {
 }
 
 /**
- * The groups of the complete record.
+ * The record a reference names.
  *
- * The module types the references of a group as slugs, so a group that
- * names a record the module does not carry fails the type check.
+ * The module types every reference as a slug, and a slug is a key of the
+ * record table, so a reference that names no record fails the type
+ * check. The lookup lives here, so the guarantee is in one typed place.
+ */
+function resolveRef(ref: Slug): MasterProfileRecord {
+  return recordsBySlug[ref];
+}
+
+/**
+ * The records a list of references names.
+ */
+function resolveRefs(refs: readonly Slug[]): MasterProfileRecord[] {
+  return refs.map(resolveRef);
+}
+
+/**
+ * The groups of the complete record.
  */
 export const recordGroups = recordGroupGroups.map((group) => ({
   ...group,
-  records: group.refs.map((slug) => recordsBySlug[slug]),
+  records: resolveRefs(group.refs),
 }));
 
 /**
  * The work index, with the records that answer each question.
- *
- * The module types the references of a group as slugs, so a group that
- * names a record that does not exist fails the type check.
  */
 export const workIndex = workIndexGroups.map((group) => ({
   ...group,
-  items: group.refs.map((slug) => recordsBySlug[slug]),
+  items: resolveRefs(group.refs),
 }));
 
 /**
  * The capability tracks, with the record each entry names.
- *
- * The module types the reference of an entry as a slug, so an entry that
- * names a record that does not exist fails the type check.
  */
 export const capabilityTracks = capabilityTrackGroups.map((track) => ({
   ...track,
   entries: track.entries.map((entry) => ({
     ...entry,
-    record: recordsBySlug[entry.slug],
+    record: resolveRef(entry.slug),
   })),
 }));
 

@@ -12,7 +12,6 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-/** The content type per file extension. */
 const CONTENT_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',

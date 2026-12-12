@@ -7,11 +7,6 @@
  */
 export const name = 'motion';
 
-/**
- * Reads the page.
- *
- * It answers what is still moving and what is still out of sight.
- */
 const readMotion = () => {
   const running = document.getAnimations().filter((animation) => animation.playState === 'running');
 

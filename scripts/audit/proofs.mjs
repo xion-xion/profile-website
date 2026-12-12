@@ -11,8 +11,8 @@
  * as it stands.
  *
  * The script refuses to run when the working tree carries changes under
- * `src/`, `public/` or `astro.config.mjs`, because it restores those
- * with git and it will not throw away work.
+ * `src/`, `public/`, `astro.config.mjs` or `scripts/fixtures/`, because
+ * it restores those with git and it will not throw away work.
  *
  * Every proof builds the broken site into a folder of its own under
  * `.proofs/`, and the check runs against that folder. So a proof run and
@@ -37,6 +37,14 @@ const out = fileURLToPath(new URL('../../.proofs/', import.meta.url));
  * The edits are matched once and once only, so a proof that no longer
  * lands on the code it was written for says so instead of breaking
  * something else.
+ *
+ * An edit is a file, the exact text to find and the text to write.
+ *
+ * The card image and the favicon set are PNGs, and a text edit cannot
+ * change the size of a PNG. An edit whose replacement is a copy names
+ * the file the bytes come from, so the proof writes the bytes of one
+ * file over another. The text to find still has to match exactly once,
+ * and the header chunk of a PNG is the guard such an edit uses.
  */
 const PROOFS = [
   {
@@ -415,6 +423,166 @@ const PROOFS = [
       ],
     ],
   },
+  {
+    name: 'accessibility-main',
+    check: 'accessibility',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '  </main>\n\n  <footer id="contact"',
+        '  </main>\n\n  <main id="extra-main"></main>\n\n  <footer id="contact"',
+      ],
+    ],
+  },
+  {
+    name: 'accessibility-banner',
+    check: 'accessibility',
+    edits: [
+      ['src/components/Landing.astro', '  <header\n    class:list={[\n', '  <div\n    class:list={[\n'],
+      ['src/components/Landing.astro', '  </header>\n\n  <section id="top"', '  </div>\n\n  <section id="top"'],
+    ],
+  },
+  {
+    name: 'header-clearance-portrait',
+    check: 'header-clearance',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain"',
+        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain -mt-12"',
+      ],
+    ],
+  },
+  {
+    name: 'header-clearance-float',
+    check: 'header-clearance',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'md:absolute md:inset-x-0 md:top-0 md:border-b-0',
+        'md:relative md:inset-x-0 md:top-0 md:border-b-0',
+      ],
+    ],
+  },
+  {
+    name: 'facts-detail-metric',
+    check: 'facts',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '<span data-metric-value>{record.metric.value}</span>',
+        '<span data-metric-value>{record.metric.value}0</span>',
+      ],
+    ],
+  },
+  {
+    name: 'details-previous',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '                <li>\n                  <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">\n                    Previous\n                  </p>\n                  <a\n                    class="font-archivo mt-2 block text-lg leading-snug font-bold tracking-tight hover:text-[color:var(--p-accent)]"\n                    href={detailPath(previous.slug)}\n                  >\n                    {previous.displayTitle.text}\n                  </a>\n                </li>\n',
+        '',
+      ],
+    ],
+  },
+  {
+    name: 'details-chain',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        'const next = allRecords[(index + 1) % total];',
+        "const next = record.slug === 'e-01' ? record : allRecords[(index + 1) % total];",
+      ],
+    ],
+  },
+  {
+    name: 'links-redirect',
+    check: 'links',
+    edits: [
+      [
+        'scripts/fixtures/redirect-map.json',
+        '{ "from": "/projects/project-laundry.html", "to": "/projects/v-03" }',
+        '{ "from": "/projects/project-laundry.html", "to": "/projects/v-99" }',
+      ],
+    ],
+  },
+  {
+    name: 'links-pdf',
+    check: 'links',
+    edits: [
+      [
+        'src/content/cv-download.ts',
+        "{ href: pdfs[0].default, filename: 'Khairi-Samsudin-CV.pdf' }",
+        "{ href: '/nowhere.pdf', filename: 'Khairi-Samsudin-CV.pdf' }",
+      ],
+    ],
+  },
+  {
+    name: 'wrapping-figure',
+    check: 'wrapping',
+    edits: [
+      [
+        'src/components/CapabilityBlock.astro',
+        'class="font-geist font-bold tabular-nums text-[color:var(--p-text)]"',
+        "class:list={[\n                        'font-geist font-bold tabular-nums text-[color:var(--p-text)]',\n                        entry.slug === 'e-12' && 'inline-block w-24 whitespace-nowrap',\n                      ]}",
+      ],
+    ],
+  },
+  {
+    name: 'wrapping-product',
+    check: 'wrapping',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '<div class="lg:col-span-4 lg:col-start-9">',
+        '<div class="min-w-0 overflow-hidden lg:col-span-4 lg:col-start-9">',
+      ],
+      [
+        'src/pages/projects/[slug].astro',
+        '{record.technologies.map((fact) => <li>{fact.text}</li>)}',
+        "{record.technologies.map((fact) => <li class={record.slug === 'e-14' ? 'whitespace-nowrap' : ''}>{fact.text}</li>)}",
+      ],
+    ],
+  },
+  {
+    name: 'seo-twitter',
+    check: 'seo',
+    edits: [
+      [
+        'src/layouts/Base.astro',
+        '<meta name="twitter:card" content="summary_large_image" />',
+        '<meta name="twitter:card" content="summary" />',
+      ],
+    ],
+  },
+  {
+    name: 'seo-card-image',
+    check: 'seo',
+    edits: [['public/og-card.png', 'IHDR', { copy: 'public/favicon-32.png' }]],
+  },
+  {
+    name: 'findability-sitemap-routes',
+    check: 'findability',
+    edits: [
+      [
+        'astro.config.mjs',
+        '  integrations: [sitemap()],',
+        "  integrations: [sitemap({ filter: (page) => !/\\/projects\\/e-01\\/?$/.test(page) })],",
+      ],
+    ],
+  },
+  {
+    name: 'findability-favicon-size',
+    check: 'findability',
+    edits: [['public/favicon-32.png', 'IHDR', { copy: 'public/apple-touch-icon.png' }]],
+  },
+  {
+    name: 'findability-mark-colour',
+    check: 'findability',
+    edits: [['public/favicon.svg', 'fill="#0f62fe"', 'fill="#ff00ff"']],
+  },
 ];
 
 /**
@@ -422,10 +590,11 @@ const PROOFS = [
  *
  * The proofs break the site in the folders it is built from, and the
  * folders are restored with git, so a proof never leaves a broken site
- * behind.
+ * behind. The redirect fixture is restored with them, because the link
+ * graph audit reads it and a proof can break it too.
  */
 function restore() {
-  execSync('git checkout -- src/ public/ astro.config.mjs', { cwd: repo });
+  execSync('git checkout -- src/ public/ astro.config.mjs scripts/fixtures/', { cwd: repo });
 }
 
 function verdict(output) {
@@ -441,11 +610,11 @@ function verdict(output) {
 // The tree must be clean, because the script restores the folders it
 // breaks with git.
 const dirty = execSync(
-  'git status --porcelain -- src/ public/ astro.config.mjs',
+  'git status --porcelain -- src/ public/ astro.config.mjs scripts/fixtures/',
   { cwd: repo, encoding: 'utf8' },
 ).trim();
 if (dirty) {
-  console.log('The working tree carries changes under src/, public/ or astro.config.mjs.');
+  console.log('The working tree carries changes under src/, public/, astro.config.mjs or scripts/fixtures/.');
   console.log('The proofs restore those with git, so they will not run over unsaved work.');
   console.log('Commit or stash the changes and run them again.');
   process.exit(1);
@@ -477,6 +646,12 @@ for (const proof of proofs) {
     if (count !== 1) {
       broken = `the mutation does not match exactly once in ${file} (found ${count})`;
       break;
+    }
+    // A copy writes the bytes of one file over another, which is the
+    // only way to change the size of a PNG.
+    if (typeof to === 'object' && to.copy) {
+      writeFileSync(path, readFileSync(`${repo}${to.copy}`));
+      continue;
     }
     writeFileSync(path, text.replace(from, to));
   }

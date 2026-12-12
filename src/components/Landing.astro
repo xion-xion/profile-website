@@ -153,14 +153,21 @@ const heroStats = copy.heroStats;
 
       <dl
         class="mt-12 grid gap-8 border-t border-[color:var(--p-border)] pt-6 sm:grid-cols-3 sm:gap-10"
+        data-hero-stats
       >
         {
           heroStats.map((stat) => (
-            <div class="flex flex-col-reverse">
-              <dt class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-muted)] uppercase">
+            <div class="flex flex-col-reverse" data-hero-stat>
+              <dt
+                class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-muted)] uppercase"
+                data-hero-label
+              >
                 {stat.label}
               </dt>
-              <dd class="font-archivo text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] text-[color:var(--p-text)] sm:text-[2.25rem]">
+              <dd
+                class="font-archivo text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] text-[color:var(--p-text)] sm:text-[2.25rem]"
+                data-hero-value
+              >
                 {stat.value}
               </dd>
             </div>

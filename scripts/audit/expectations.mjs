@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import {
   capabilityTracks,
   contact,
+  copy,
+  cvBlocks,
+  headline,
   incident,
   omittedRecords,
   records,
@@ -22,6 +25,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 export const allRecords = records;
 
 export const allSlugs = records.map((record) => record.slug);
+
+export { capabilityTracks, cvBlocks };
 
 export const titlesBySlug = new Map(records.map((record) => [record.slug, record.displayTitle.text]));
 
@@ -67,6 +72,46 @@ export const systemsTrackLabel =
 export const cvSlugs = allSlugs;
 
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];
+
+/**
+ * The facts of the hero.
+ *
+ * The three figures on the first screen of the site. The count of
+ * client engagements and the years of engineering are the typed facts of
+ * the headline, and the as-of date is the fact that dates them. The
+ * third figure is the metric of a record, and the module names that
+ * record in the capability track the figure sits in.
+ */
+export const heroFacts = {
+  stats: copy.heroStats,
+  clientEngagements: headline.clientEngagements,
+  years: headline.totalEngineeringYears,
+  asOf: headline.asOf,
+};
+
+/**
+ * The record the module names for a hero metric.
+ *
+ * The label of the metric finds the record, because the module states
+ * the same label on the track entry and on the record. A label that
+ * names no record is a drift, and the caller fails the check on it.
+ *
+ * @param {string} label the label the hero metric carries.
+ * @returns {object | null} the record the module names, or null.
+ */
+export function heroRecord(label) {
+  for (const track of capabilityTracks) {
+    for (const entry of track.entries) {
+      if (entry.metric.label !== label) continue;
+      const record = allRecords.find((entryRecord) => entryRecord.slug === entry.slug);
+      if (record) return record;
+    }
+  }
+  for (const record of allRecords) {
+    if (record.metric.label === label) return record;
+  }
+  return null;
+}
 
 /** The title of the incident, which has a home on the homepage and nowhere else. */
 export const incidentTitle = incident.title.text;

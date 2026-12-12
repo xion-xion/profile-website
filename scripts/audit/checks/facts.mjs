@@ -10,11 +10,18 @@
  * of every entry of a capability track, and a metric is the figure of one
  * record. So the metric on the page is the metric of the module.
  *
+ * The hero shows three figures on the first screen of the site. The
+ * years are the typed fact of the headline and the label carries the
+ * as-of date of the module, the count of client engagements is the typed
+ * fact of the headline, and the third figure is the metric of the record
+ * the module names for it. So a stale number cannot sit on the first
+ * screen.
+ *
  * The audit reads the blocks and the metrics from the rendered routes and
  * holds each row, each figure and each metric to the module, so a fact
  * that drifts from the module fails the build.
  */
-import { capabilityTracks, cvBlocks, records } from '../../../src/content/master-profile.ts';
+import { allRecords, capabilityTracks, cvBlocks, heroFacts, heroRecord } from '../expectations.mjs';
 import { sourceRanges } from '../../../src/content/format.ts';
 
 export const name = 'facts';
@@ -44,6 +51,18 @@ const readMetrics = () =>
     value: (element.querySelector('[data-metric-value]')?.textContent || '').trim(),
     label: (element.querySelector('[data-metric-label]')?.textContent || '').trim(),
   }));
+
+/**
+ * Reads the three figures of the hero, in the order the page shows them.
+ */
+const readHeroStats = () =>
+  [...document.querySelectorAll('[data-hero-stat]')].map((element) => ({
+    value: (element.querySelector('[data-hero-value]')?.textContent || '').trim(),
+    label: (element.querySelector('[data-hero-label]')?.textContent || '').trim(),
+  }));
+
+/** The words the hero metric of a place carries. */
+const HERO_ORDER = ['first', 'second', 'third'];
 
 /**
  * Runs the sourced facts audit.
@@ -145,7 +164,7 @@ export async function run({ browser, baseUrl, routes }) {
             `states "${figure.value}"`,
         });
       }
-      const record = records.find((entry) => entry.ref === figure.ref);
+      const record = allRecords.find((entry) => entry.ref === figure.ref);
       if (!record) {
         failures.push({
           route: '/cv',
@@ -167,11 +186,89 @@ export async function run({ browser, baseUrl, routes }) {
   let metrics = 0;
 
   await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
+  const shownHero = await page.evaluate(readHeroStats);
   const shownMetrics = await page.evaluate(readMetrics);
+
+  // The hero. The order of the three figures is the order of the
+  // module's copy: the count of client engagements, the years of
+  // engineering and the figure of a record.
+  const moduleHero = heroFacts.stats;
+
+  if (shownHero.length !== moduleHero.length) {
+    failures.push({
+      route: '/',
+      message:
+        `the hero shows ${shownHero.length} metrics and the module states ` +
+        `${moduleHero.length}`,
+    });
+  }
+
+  for (const [index, shown] of shownHero.entries()) {
+    const stated = moduleHero[index];
+    if (!stated || !HERO_ORDER[index]) continue;
+    if (shown.label !== stated.label) {
+      failures.push({
+        route: '/',
+        message:
+          `the ${HERO_ORDER[index]} metric of the hero shows the label "${shown.label}" and ` +
+          `the module states "${stated.label}"`,
+      });
+    }
+  }
+
+  const shownEngagements = shownHero[0];
+  if (shownEngagements && shownEngagements.value !== String(heroFacts.clientEngagements.value)) {
+    failures.push({
+      route: '/',
+      message:
+        `the client engagements metric shows "${shownEngagements.value}" and the ` +
+        `module states "${heroFacts.clientEngagements.value}"`,
+    });
+  }
+
+  const shownYears = shownHero[1];
+  if (shownYears) {
+    if (shownYears.value !== String(heroFacts.years.value)) {
+      failures.push({
+        route: '/',
+        message:
+          `the years metric shows "${shownYears.value}" and the module ` +
+          `states "${heroFacts.years.value}"`,
+      });
+    }
+    if (!shownYears.label.includes(heroFacts.asOf.text)) {
+      failures.push({
+        route: '/',
+        message:
+          `the years metric shows the label "${shownYears.label}" and it carries no ` +
+          `as-of date, and the module states "${heroFacts.asOf.text}"`,
+      });
+    }
+  }
+
+  const statedThird = moduleHero[2];
+  const thirdRecord = statedThird ? heroRecord(statedThird.label) : null;
+  if (statedThird && !thirdRecord) {
+    failures.push({
+      route: '/',
+      message:
+        `the third metric of the hero states the label "${statedThird.label}" and no ` +
+        'record of the module carries that metric',
+    });
+  }
+  const shownThird = shownHero[2];
+  if (shownThird && thirdRecord && shownThird.value !== thirdRecord.metric.value) {
+    failures.push({
+      route: '/',
+      message:
+        `the third metric shows "${shownThird.value}" and the module ` +
+        `states "${thirdRecord.metric.value}"`,
+    });
+  }
 
   for (const shown of shownMetrics) {
     metrics += 1;
-    const record = records.find((entry) => entry.slug === shown.slug);
+    const record = allRecords.find((entry) => entry.slug === shown.slug);
     if (!record) {
       failures.push({
         route: '/',
@@ -217,7 +314,7 @@ export async function run({ browser, baseUrl, routes }) {
             `states "${entry.metric.label}"`,
         });
       }
-      const record = records.find((entryRecord) => entryRecord.ref === entry.ref);
+      const record = allRecords.find((entryRecord) => entryRecord.ref === entry.ref);
       if (record && record.metric.value !== entry.metric.value) {
         failures.push({
           route: '/',
@@ -232,7 +329,7 @@ export async function run({ browser, baseUrl, routes }) {
   for (const route of routes) {
     if (!route.startsWith('/projects/')) continue;
     const slug = route.replace('/projects/', '');
-    const record = records.find((entry) => entry.slug === slug);
+    const record = allRecords.find((entry) => entry.slug === slug);
     if (!record) continue;
 
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
@@ -271,6 +368,7 @@ export async function run({ browser, baseUrl, routes }) {
     notes,
     summary:
       `the CV route shows ${cvBlocks.length} blocks, ${rows} rows and ${figures} figures, ` +
-      `and the site shows ${metrics} metrics, each held to the module and to its source range`,
+      `the site shows ${metrics} metrics and the hero shows ${shownHero.length} metrics, ` +
+      `each held to the module and to its source range`,
   };
 }

@@ -38,6 +38,7 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 ├── scripts/
 │   ├── check-palette.js     the WCAG check on the palette constant
 │   ├── install-browser.mjs  the Chromium headless shell, no root, no system packages
+│   ├── cut-portrait.py      the cut-out of the portrait, the tool that made the hero picture
 │   ├── audit.mjs            the rendered audits
 │   ├── audit/               the audit checks and the failure proofs
 │   └── fixtures/            the copy of the redirect map the link graph audit checks
@@ -92,6 +93,9 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * **Reduced motion.** The reveal observer does not install when the reader
   asks for reduced motion, and nothing on the site moves on its own.
 * **Assets** live in `src/assets/` and are imported, so the build optimises them.
+  The one exception is `src/assets/images/profile.jpg`, the source photograph.
+  The build does not serve it. `scripts/cut-portrait.py` reads it and writes
+  the cut-out portrait the hero shows.
 * **The files a crawler reads** live in `public/` and are copied straight
   through: the robots file, the favicon set and the social card. The
   raster files are rendered from the mark with `npm run render:icons`, and

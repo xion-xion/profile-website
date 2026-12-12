@@ -11,9 +11,9 @@ tool only when profile.jpg changes.
 It needs Python with OpenCV and NumPy:
 
     brew install python
-    python3 -m venv .venv-cut
-    .venv-cut/bin/pip install opencv-python-headless numpy
-    .venv-cut/bin/python scripts/cut-portrait.py
+    python3 -m venv .venv-portrait
+    .venv-portrait/bin/pip install opencv-python-headless numpy
+    .venv-portrait/bin/python scripts/cut-portrait.py
 
 The cut itself is GrabCut. The person is the foreground, the leaves are
 the background. The hair is as dark as the leaves, so the head is seeded
@@ -21,9 +21,19 @@ as definite foreground before the first pass, and the leaves that the
 seed drags in are removed afterwards by their green cast.
 """
 import os
+import sys
 
-import cv2
-import numpy as np
+try:
+    import cv2
+    import numpy as np
+except ImportError:
+    sys.exit(
+        'OpenCV and NumPy are needed.\n'
+        '  brew install python\n'
+        '  python3 -m venv .venv-portrait\n'
+        '  .venv-portrait/bin/pip install opencv-python-headless numpy\n'
+        '  .venv-portrait/bin/python scripts/cut-portrait.py'
+    )
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(HERE, 'src', 'assets', 'images', 'profile.jpg')

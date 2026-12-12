@@ -48,6 +48,19 @@ drive, so the PNGs and the SVG cannot drift apart:
 npm run render:icons
 ```
 
+The portrait in the hero is cut out of `src/assets/images/profile.jpg` so
+it sits on the white ground of the page. The cut-out is committed, and the
+tool that makes it needs Python with OpenCV and NumPy:
+
+```bash
+brew install python
+python3 -m venv .venv-portrait
+.venv-portrait/bin/pip install opencv-python-headless numpy
+npm run render:portrait
+```
+
+The build never runs the tool. It reads the committed cut-out.
+
 ## The stack
 
 * Astro 7, static output into `dist`, no hosting adapter and no server code.

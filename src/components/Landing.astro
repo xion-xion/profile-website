@@ -112,7 +112,14 @@ const heroStats = copy.heroStats;
     <div class="absolute inset-0 bg-[image:var(--p-heroGradient)]">
     </div>
 
-    <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16">
+    <!--
+      The clearance from the header. From the md breakpoint up the header
+      floats over the photograph and its scrim washes out anything painted
+      under it. The content is bottom aligned, so the clearance only moves
+      the name when the window is short enough for it to reach the top of
+      the page.
+    -->
+    <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">
       <h1
         class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
       >

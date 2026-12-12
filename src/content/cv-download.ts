@@ -1,12 +1,10 @@
 /**
  * THE CV PDF DOWNLOAD.
  *
- * The contact card links to the CV PDF. The link renders only when the PDF
- * asset is in the build, so a site built before the PDF exists shows no
- * broken link.
- *
- * The PDF lives in `src/assets/cv`. The glob below finds it at build
- * time, and an empty glob means no PDF and no link.
+ * The contact card and the CV route link to the CV PDF. The PDF is
+ * committed in `src/assets/cv`, and the glob below finds it at build
+ * time. An empty glob means no PDF and no link, so a site built without
+ * the PDF publishes no broken link.
  */
 const pdfAssets = import.meta.glob<{ default: string }>('../assets/cv/*.pdf', { eager: true });
 

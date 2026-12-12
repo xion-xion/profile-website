@@ -6,7 +6,7 @@
  * over every route, and asserts what a reader can experience: contrast,
  * landmarks and heading order, keyboard operation, focus visibility,
  * overflow and clipped content at five widths, the ink of the name under
- * the scrim of the header, the record set on each route, the optional
+ * the header, the record set on each route, the optional
  * sections, reduced motion, the detail routes, the link graph and word
  * breaking.
  *
@@ -25,7 +25,7 @@ import { routes } from './audit/expectations.mjs';
 import * as accessibility from './audit/checks/accessibility.mjs';
 import * as contrast from './audit/checks/contrast.mjs';
 import * as findability from './audit/checks/findability.mjs';
-import * as heroScrim from './audit/checks/hero-scrim.mjs';
+import * as headerClearance from './audit/checks/header-clearance.mjs';
 import * as keyboard from './audit/checks/keyboard.mjs';
 import * as content from './audit/checks/content.mjs';
 import * as facts from './audit/checks/facts.mjs';
@@ -51,7 +51,7 @@ const CHECKS = [
   accessibility,
   keyboard,
   responsive,
-  heroScrim,
+  headerClearance,
   content,
   facts,
   optional,

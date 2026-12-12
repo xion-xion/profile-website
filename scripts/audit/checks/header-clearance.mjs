@@ -1,11 +1,9 @@
 /**
- * THE HERO SCRIM AUDIT.
+ * THE HEADER CLEARANCE AUDIT.
  *
- * From the md breakpoint up the header floats over the photograph of the
- * hero with a translucent scrim over its box, and the scrim washes out
- * anything painted under it. The content of the hero is bottom aligned,
- * so on a short window the name reaches the top of the page and its first
- * line sits under the scrim.
+ * From the md breakpoint up the header leaves the flow and floats over the
+ * hero, so the content of the hero starts under it. The name has to clear
+ * the header.
  *
  * The check reads the ink of the name, not the box of the heading. The
  * line box holds the leading of the line around the glyphs, so the ink
@@ -14,18 +12,17 @@
  * ascent and the descent of the font, and the half leading sits between
  * the top of the line box and the baseline.
  *
- * The scrim is measured by the box of the header, because the scrim is
- * an absolutely positioned layer that covers the header from edge to
- * edge.
+ * The header is measured by its own box, because the header is the thing
+ * the name has to clear.
  */
-export const name = 'hero-scrim';
+export const name = 'header-clearance';
 
 /**
  * The widths the check reads.
  *
- * Both are at the md breakpoint and up, where the scrim is painted, and
- * both are short enough for the content of the hero to reach the top of
- * the page.
+ * Both are at the md breakpoint and up, where the header floats, and both
+ * are short enough for the content of the hero to reach the top of the
+ * page.
  */
 const WIDTHS = [
   { width: 1280, height: 633 },
@@ -34,7 +31,7 @@ const WIDTHS = [
 
 /**
  * Reads the hero and returns the ink of the name and the box of the
- * scrim.
+ * header.
  *
  * The function runs inside the browser, so everything it needs is
  * defined inside it.
@@ -44,7 +41,6 @@ const readHero = async () => {
 
   const header = document.querySelector('header');
   const heading = document.querySelector('h1');
-  const scrim = header.querySelector('div[aria-hidden="true"]');
 
   const style = getComputedStyle(heading);
   const font = `${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
@@ -81,7 +77,7 @@ const readHero = async () => {
   return {
     text,
     fontMeasured: context.font.includes(style.fontSize),
-    scrimPainted: getComputedStyle(scrim).display !== 'none',
+    headerFloats: getComputedStyle(header).position === 'absolute',
     headerTop: headerBox.top,
     headerBottom: headerBox.bottom,
     inkTop: baseline - metrics.actualBoundingBoxAscent,
@@ -90,7 +86,7 @@ const readHero = async () => {
 };
 
 /**
- * Runs the hero scrim audit over the homepage.
+ * Runs the header clearance audit over the homepage.
  *
  * @param {{ browser: import('playwright-core').Browser, baseUrl: string }} context
  * @returns {Promise<{ failures: object[], notes: string[], summary: string }>}
@@ -108,11 +104,12 @@ export async function run({ browser, baseUrl }) {
     await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
     const hero = await page.evaluate(readHero);
 
-    // The scrim is hidden below the md breakpoint, so a width without a
-    // painted scrim has nothing to clear.
-    if (!hero.scrimPainted) {
+    // Below the md breakpoint the header is in the flow and pushes the
+    // content down, so a width without a floating header has nothing to
+    // clear.
+    if (!hero.headerFloats) {
       notes.push(
-        `at ${viewport.width} pixels the header paints no scrim, so there is nothing to clear`,
+        `at ${viewport.width} pixels the header is in the flow, so there is nothing to clear`,
       );
       continue;
     }
@@ -135,17 +132,25 @@ export async function run({ browser, baseUrl }) {
       continue;
     }
 
-    // The ink of the name and the box of the scrim share the width of
-    // the page, so the name is washed out when the two overlap.
+    // The ink of the name and the box of the header share the width of
+    // the page, so the name sits under the header when the two overlap.
     if (hero.inkTop < hero.headerBottom && hero.inkBottom > hero.headerTop) {
       failures.push({
         route: '/',
         message:
           `at ${viewport.width} by ${viewport.height} pixels the ink of "${hero.text}" starts at ` +
-          `${hero.inkTop.toFixed(1)} pixels and the scrim of the header ends at ` +
-          `${hero.headerBottom.toFixed(1)} pixels, so the name sits under the scrim`,
+          `${hero.inkTop.toFixed(1)} pixels and the header ends at ` +
+          `${hero.headerBottom.toFixed(1)} pixels, so the name sits under the header`,
       });
+      continue;
     }
+
+    notes.push(
+      `at ${viewport.width} by ${viewport.height} pixels the ink of "${hero.text}" starts at ` +
+        `${hero.inkTop.toFixed(1)} pixels and the header ends at ` +
+        `${hero.headerBottom.toFixed(1)} pixels, so the name clears the header by ` +
+        `${(hero.inkTop - hero.headerBottom).toFixed(1)} pixels`,
+    );
   }
 
   await browserContext.close();
@@ -154,6 +159,6 @@ export async function run({ browser, baseUrl }) {
     failures,
     notes,
     summary:
-      `the homepage read at ${checked} widths, the ink of the name clears the scrim of the header at every one`,
+      `the homepage read at ${checked} widths, the ink of the name clears the header at every one`,
   };
 }

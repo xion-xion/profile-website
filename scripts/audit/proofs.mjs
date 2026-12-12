@@ -46,8 +46,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '        class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
-        '        class="font-archivo text-[color:var(--p-inkText)] max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
+        '            class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
+        '            class="font-archivo text-[color:var(--p-inkText)] max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
       ],
     ],
   },
@@ -78,8 +78,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '        Khairi<br />Samsudin\n      </h1>',
-        '        Khairi<br />Samsudin\n      </h1>\n      <h1 class="font-archivo text-3xl">A second heading</h1>',
+        '            Khairi<br />Samsudin\n          </h1>',
+        '            Khairi<br />Samsudin\n          </h1>\n          <h1 class="font-archivo text-3xl">A second heading</h1>',
       ],
     ],
   },
@@ -105,8 +105,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '          href="/cv"\n        >\n          Full CV',
-        '          href="/cv"\n          tabindex="1"\n        >\n          Full CV',
+        '              href="/cv"\n            >\n              Full CV',
+        '              href="/cv"\n              tabindex="1"\n            >\n              Full CV',
       ],
     ],
   },
@@ -154,8 +154,8 @@ const PROOFS = [
     ],
   },
   {
-    name: 'hero-scrim-clearance',
-    check: 'hero-scrim',
+    name: 'header-clearance-hero',
+    check: 'header-clearance',
     edits: [
       [
         'src/components/Landing.astro',

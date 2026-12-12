@@ -17,8 +17,6 @@ import {
   workIndex,
 } from '../../src/content/master-profile.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-
 export const allRecords = records;
 
 export const allSlugs = records.map((record) => record.slug);
@@ -63,8 +61,6 @@ export const moduleHomepageSlugs = [
  */
 export const systemsTrackLabel =
   capabilityTracks.find((track) => track.id === 'systems')?.label ?? '';
-
-export const cvSlugs = allSlugs;
 
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];
 
@@ -197,5 +193,3 @@ export const personKeys = [
   'telephone',
   'url',
 ];
-
-export const fixtureDirectory = here;

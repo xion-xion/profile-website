@@ -113,8 +113,10 @@ build needs nothing but this repository.
 
 `npm run build` runs five gates:
 
-1. `npm run check:palette` computes the WCAG contrast for every colour pair
-   the pages render, and fails the build when a pair falls short.
+1. `npm run check:palette` computes the WCAG contrast for every opaque
+   colour pair the pages render, and fails the build when a pair falls
+   short. The soft accent carries alpha, so the check does not state the
+   contrast of the rule it paints.
 2. `astro check` type checks the Astro components and the TypeScript, the
    generated content module included.
 3. `astro build` writes the static site.

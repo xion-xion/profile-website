@@ -58,6 +58,12 @@ export const moduleHomepageSlugs = [
   ]),
 ];
 
+/**
+ * The label of the Systems and software track, the track the work index repeats.
+ */
+export const systemsTrackLabel =
+  capabilityTracks.find((track) => track.id === 'systems')?.label ?? '';
+
 export const cvSlugs = allSlugs;
 
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];

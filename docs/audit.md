@@ -26,7 +26,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
-| `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, and the incident stays on the homepage. |
+| `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, the work index repeats the records of the Systems and software track, and the incident stays on the homepage. |
 | `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
 | `motion` | Under `prefers-reduced-motion: reduce` nothing animates and nothing waits for a scroll. |
@@ -96,6 +96,8 @@ every proof.
 | `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |
 | `content-cv-set` | one record dropped from the CV route | 1 failure: "the CV route shows 19 records and it must show exactly 20" |
 | `content-extra-record` | one record added to the module's homepage list | 2 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
+| `content-omission` | the module's export of the omitted records changed | 2 failures: "the pinned list names 1 records (Bursa Ops) and the module exports 1 (Another Project) …" |
+| `content-systems-track` | one client engagement dropped from the Systems and software track | 1 failure: "the "Systems and software" track shows 5 records … and the work index shows 6 …, so the work index must repeat the records of the track" |
 | `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
 | `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |
 | `facts-row` | a figure changed on a row of the CV route | 4 failures: "the row "Years in engineering" shows "9.50" and the module states "9.5"" |

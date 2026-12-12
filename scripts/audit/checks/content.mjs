@@ -6,6 +6,10 @@
  * document yet appears in no record list, on no route and in no
  * navigation.
  *
+ * The work index repeats the client engagements of the Systems and
+ * software track, so a reader who scans either one finds the client
+ * record.
+ *
  * The incident is the one exception. It is a failure inside two client
  * engagements, so it appears on the homepage as a narrative section with
  * no route behind it, and nowhere else.
@@ -21,6 +25,7 @@ import {
   moduleOmissionMarkers,
   moduleOmittedRecords,
   PINNED_HOMEPAGE_SLUGS,
+  systemsTrackLabel,
 } from '../expectations.mjs';
 
 export const name = 'content';
@@ -37,6 +42,22 @@ const readPage = () => ({
   ),
   text: document.body.innerText,
 });
+
+const readHomepageBlocks = () => {
+  const slugs = (root) => [...new Set(
+    [...root.querySelectorAll('a[href^="/projects/"]')].map((link) =>
+      link.getAttribute('href').replace('/projects/', ''),
+    ),
+  )];
+  const work = document.querySelector('#work');
+  return {
+    tracks: [...document.querySelectorAll('#capability section[data-reveal]')].map((track) => ({
+      label: (track.querySelector('h3')?.textContent || '').trim(),
+      recordLinks: slugs(track),
+    })),
+    workIndexRecordLinks: work ? slugs(work) : [],
+  };
+};
 
 function sameSet(left, right) {
   if (left.length !== right.length) return false;
@@ -172,6 +193,26 @@ export async function run({ browser, baseUrl, routes }) {
         route,
         message: `the CV route shows ${shown.recordLinks.length} records and it must show exactly ${cvSlugs.length}`,
       });
+    }
+
+    if (route === '/') {
+      const blocks = await page.evaluate(readHomepageBlocks);
+      const track = blocks.tracks.find((entry) => entry.label === systemsTrackLabel);
+      if (!track) {
+        failures.push({
+          route,
+          message: `the homepage shows no "${systemsTrackLabel}" track`,
+        });
+      } else if (!sameSet(track.recordLinks, blocks.workIndexRecordLinks)) {
+        failures.push({
+          route,
+          message:
+            `the "${systemsTrackLabel}" track shows ${track.recordLinks.length} records ` +
+            `(${track.recordLinks.join(', ')}) and the work index shows ` +
+            `${blocks.workIndexRecordLinks.length} (${blocks.workIndexRecordLinks.join(', ')}), ` +
+            'so the work index must repeat the records of the track',
+        });
+      }
     }
   }
 

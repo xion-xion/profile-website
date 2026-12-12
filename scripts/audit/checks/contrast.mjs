@@ -165,7 +165,6 @@ const collectFacts = async () => {
     if (!element || element.nodeType !== 1) return 'done';
     if (!isVisible(element)) return 'done';
 
-    const style = getComputedStyle(element);
     const opacity = effectiveOpacity(element);
     if (opacity === 0) return 'done';
 

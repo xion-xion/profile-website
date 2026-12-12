@@ -59,11 +59,13 @@ and one technical blue.
 
 ## Consequences
 
-* The palette check computes the WCAG contrast for every pair the pages
-  render and fails the build when a pair falls short. The rendered audit
-  then measures the contrast of every visible text node against the pixels
-  behind it, and it reads the pixels of a picture when a picture sits under
-  the text.
+* The palette check computes the WCAG contrast for every opaque pair the
+  pages render and fails the build when a pair falls short. The one
+  accent that carries alpha is a decorative rule beside a line of text, so
+  the check leaves it out until the check can paint an alpha over its
+  ground. The rendered audit then measures the contrast of every visible
+  text node against the pixels behind it, and it reads the pixels of a
+  picture when a picture sits under the text.
 * A colour change is one edit in `src/content/palette.ts` and one gate.
 * The print sheet carries its own two steps, black on white, because a
   printed page is black on white whatever the screen shows. It is imported

@@ -82,7 +82,6 @@ export async function run({ browser, baseUrl, routes }) {
   const failures = [];
   const notes = [];
   const seen = new Set();
-  const texts = longStrings.map((entry) => entry.text);
 
   for (const route of routes) {
     for (const viewport of VIEWPORTS) {

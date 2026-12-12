@@ -154,6 +154,17 @@ const PROOFS = [
     ],
   },
   {
+    name: 'hero-scrim-clearance',
+    check: 'hero-scrim',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20',
+        'max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16',
+      ],
+    ],
+  },
+  {
     name: 'content-bursa',
     check: 'content',
     edits: [

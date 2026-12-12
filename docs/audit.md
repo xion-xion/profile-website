@@ -26,6 +26,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
+| `hero-scrim` | The ink of the name on the homepage clears the scrim of the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the content of the hero reaches the top of the page. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, the work index repeats the records of the Systems and software track, and the incident stays on the homepage. |
 | `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
@@ -56,6 +57,12 @@ small and the browser version is pinned with the package.
   The audit hides the text, photographs the ground behind it and reads the
   pixels under the text, so the worst of those pixels is the background the
   text has to live with. The nodes over a photo are counted with the rest.
+* **The ink of the name.** The scrim of the header washes out everything
+  painted under it, so the check reads the glyphs of the name and not the
+  box of the heading. The font's own metrics give the distance from the top
+  of the line box to the ink, and the box of the header gives the bottom of
+  the scrim. The scrim is hidden below the md breakpoint, so the check reads
+  the widths where it is painted.
 * **The CV PDF.** The PDF is in the build, so the contact card and the CV
   route both link to it. The link check asks for the PDF and fails the
   build when it does not answer, and the keyboard check presses the link
@@ -93,6 +100,7 @@ every proof.
 | `keyboard-inert` | the work index marked inert | 7 failures: "the keyboard never reaches "Full record…" |
 | `responsive-clip` | a capability track clipped and a title held on one line | 17 failures: "at 320 pixels "Automated Manufacturing Data, Honing Lin" is cut off by its section container" |
 | `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
+| `hero-scrim-clearance` | the clearance from the header taken off the content of the hero | 2 failures: "at 1280 by 633 pixels the ink of \"KHAIRI\" starts at 8.6 pixels and the scrim of the header ends at 63.0 pixels, so the name sits under the scrim" |
 | `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |
 | `content-cv-set` | one record dropped from the CV route | 1 failure: "the CV route shows 19 records and it must show exactly 20" |
 | `content-extra-record` | one record added to the module's homepage list | 3 failures: "the module names 10 records for the homepage … and the pinned list names 9" |

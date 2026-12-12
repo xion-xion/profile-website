@@ -26,7 +26,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
-| `hero-scrim` | The ink of the name on the homepage clears the scrim of the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the content of the hero reaches the top of the page. |
+| `header-clearance` | The ink of the name on the homepage clears the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the header floats over the hero and the content of the hero reaches the top of the page. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, the work index repeats the records of the Systems and software track, and the incident stays on the homepage. |
 | `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
@@ -53,16 +53,19 @@ small and the browser version is pinned with the package.
 
 ## The notes the audits leave
 
-* **Contrast over a background image.** The hero text sits over a photo.
-  The audit hides the text, photographs the ground behind it and reads the
-  pixels under the text, so the worst of those pixels is the background the
-  text has to live with. The nodes over a photo are counted with the rest.
-* **The ink of the name.** The scrim of the header washes out everything
-  painted under it, so the check reads the glyphs of the name and not the
-  box of the heading. The font's own metrics give the distance from the top
-  of the line box to the ink, and the box of the header gives the bottom of
-  the scrim. The scrim is hidden below the md breakpoint, so the check reads
-  the widths where it is painted.
+* **Contrast over a background image.** A text node over a picture is measured
+  from the pixels of the page the reader sees. The audit hides the text,
+  photographs the ground behind it and reads the pixels under the text, so
+  the worst of those pixels is the background the text has to live with. The
+  nodes over a picture are counted with the rest. The hero has no photograph
+  under it now, so the audit finds no node to measure that way.
+* **The ink of the name.** From the md breakpoint up the header leaves the
+  flow and floats over the hero, so the name has to clear the header. The
+  check reads the glyphs of the name and not the box of the heading, because
+  the line box holds the leading of the line around the glyphs. The font's own
+  metrics give the distance from the top of the line box to the ink, and the
+  box of the header gives the bottom of the header. The header is in the flow
+  below the md breakpoint, so the check reads the widths where it floats.
 * **The CV PDF.** The PDF is in the build, so the contact card and the CV
   route both link to it. The link check asks for the PDF and fails the
   build when it does not answer, and the keyboard check presses the link
@@ -88,8 +91,8 @@ every proof.
 | Proof | The break | What the check said |
 | --- | --- | --- |
 | `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
-| `contrast-photo` | the name on the homepage set to white over the photograph | 2 failures: ""Khairi" is rgb(255, 255, 255) on rgb(253, 254, 254), contrast 1.01 to 1, and it needs 3 to 1" |
-| `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image jace_panel.webp carries no alt text" |
+| `contrast-photo` | the name on the homepage set to white | 2 failures: ""Khairi" is rgb(255, 255, 255) on rgb(255, 255, 255), contrast 1.00 to 1, and it needs 3 to 1" |
+| `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image portrait-cutout.webp carries no alt text" |
 | `accessibility-focus` | the focus ring rule set to `outline: none` | 325 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
 | `accessibility-h1` | a second `h1` on the homepage | 1 failure: "the page carries 2 h1 headings, and it must carry exactly one" |
@@ -100,7 +103,7 @@ every proof.
 | `keyboard-inert` | the work index marked inert | 7 failures: "the keyboard never reaches "Full record…" |
 | `responsive-clip` | a capability track clipped and a title held on one line | 17 failures: "at 320 pixels "Automated Manufacturing Data, Honing Lin" is cut off by its section container" |
 | `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
-| `hero-scrim-clearance` | the clearance from the header taken off the content of the hero | 2 failures: "at 1280 by 633 pixels the ink of \"KHAIRI\" starts at 8.6 pixels and the scrim of the header ends at 63.0 pixels, so the name sits under the scrim" |
+| `header-clearance-hero` | the clearance from the header taken off the content of the hero | 2 failures: "at 1280 by 633 pixels the ink of \"KHAIRI\" starts at 8.6 pixels and the header ends at 63.0 pixels, so the name sits under the header" |
 | `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |
 | `content-cv-set` | one record dropped from the CV route | 1 failure: "the CV route shows 19 records and it must show exactly 20" |
 | `content-extra-record` | one record added to the module's homepage list | 3 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
@@ -129,8 +132,8 @@ every proof.
 
 The proofs run against the code as it stands. A proof that no longer breaks
 the site is not a proof, so the table is checked with every change to the
-audits. The `contrast-photo` proof reads the pixels of the photograph, so
-its numbers follow the machine that renders the page.
+audits. The `contrast-photo` proof paints the name in the ink colour, so
+the contrast check reads the white ground of the page behind it.
 
 `npm run audit:proofs` runs them all. It breaks the site, builds it, runs
 one check, reads what the check said, and puts the site back, once per

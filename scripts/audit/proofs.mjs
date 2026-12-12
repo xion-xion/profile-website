@@ -11,8 +11,8 @@
  * as it stands.
  *
  * The script refuses to run when the working tree carries changes under
- * `src/`, `public/` or `astro.config.mjs`, because it restores those
- * with git and it will not throw away work.
+ * `src/`, `public/`, `astro.config.mjs` or `scripts/fixtures/`, because
+ * it restores those with git and it will not throw away work.
  *
  * Every proof builds the broken site into a folder of its own under
  * `.proofs/`, and the check runs against that folder. So a proof run and
@@ -37,6 +37,14 @@ const out = fileURLToPath(new URL('../../.proofs/', import.meta.url));
  * The edits are matched once and once only, so a proof that no longer
  * lands on the code it was written for says so instead of breaking
  * something else.
+ *
+ * An edit is a file, the exact text to find and the text to write.
+ *
+ * The card image and the favicon set are PNGs, and a text edit cannot
+ * change the size of a PNG. An edit whose replacement is a copy names
+ * the file the bytes come from, so the proof writes the bytes of one
+ * file over another. The text to find still has to match exactly once,
+ * and the header chunk of a PNG is the guard such an edit uses.
  */
 const PROOFS = [
   {
@@ -422,10 +430,11 @@ const PROOFS = [
  *
  * The proofs break the site in the folders it is built from, and the
  * folders are restored with git, so a proof never leaves a broken site
- * behind.
+ * behind. The redirect fixture is restored with them, because the link
+ * graph audit reads it and a proof can break it too.
  */
 function restore() {
-  execSync('git checkout -- src/ public/ astro.config.mjs', { cwd: repo });
+  execSync('git checkout -- src/ public/ astro.config.mjs scripts/fixtures/', { cwd: repo });
 }
 
 function verdict(output) {
@@ -441,11 +450,11 @@ function verdict(output) {
 // The tree must be clean, because the script restores the folders it
 // breaks with git.
 const dirty = execSync(
-  'git status --porcelain -- src/ public/ astro.config.mjs',
+  'git status --porcelain -- src/ public/ astro.config.mjs scripts/fixtures/',
   { cwd: repo, encoding: 'utf8' },
 ).trim();
 if (dirty) {
-  console.log('The working tree carries changes under src/, public/ or astro.config.mjs.');
+  console.log('The working tree carries changes under src/, public/, astro.config.mjs or scripts/fixtures/.');
   console.log('The proofs restore those with git, so they will not run over unsaved work.');
   console.log('Commit or stash the changes and run them again.');
   process.exit(1);
@@ -477,6 +486,12 @@ for (const proof of proofs) {
     if (count !== 1) {
       broken = `the mutation does not match exactly once in ${file} (found ${count})`;
       break;
+    }
+    // A copy writes the bytes of one file over another, which is the
+    // only way to change the size of a PNG.
+    if (typeof to === 'object' && to.copy) {
+      writeFileSync(path, readFileSync(`${repo}${to.copy}`));
+      continue;
     }
     writeFileSync(path, text.replace(from, to));
   }

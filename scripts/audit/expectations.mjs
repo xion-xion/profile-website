@@ -32,7 +32,7 @@ export const titlesBySlug = new Map(records.map((record) => [record.slug, record
  * so a change in the module cannot move the expectation on its own. The
  * content audit compares the two and fails when they part ways.
  */
-export const homepageSlugs = [
+export const PINNED_HOMEPAGE_SLUGS = [
   'e-04',
   'e-12',
   'e-07',

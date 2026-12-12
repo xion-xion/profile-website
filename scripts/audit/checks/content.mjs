@@ -14,12 +14,12 @@ import {
   allSlugs,
   cvSlugs,
   forbiddenRecordNames,
-  homepageSlugs,
   incidentNarrative,
   incidentSlug,
   incidentTitle,
   moduleHomepageSlugs,
   moduleOmissionMarkers,
+  PINNED_HOMEPAGE_SLUGS,
 } from '../expectations.mjs';
 
 export const name = 'content';
@@ -88,14 +88,14 @@ export async function run({ browser, baseUrl, routes }) {
     }
   }
 
-  if (moduleHomepageSlugs.length !== homepageSlugs.length ||
-      !homepageSlugs.every((slug) => moduleHomepageSlugs.includes(slug))) {
+  if (moduleHomepageSlugs.length !== PINNED_HOMEPAGE_SLUGS.length ||
+      !PINNED_HOMEPAGE_SLUGS.every((slug) => moduleHomepageSlugs.includes(slug))) {
     failures.push({
       route: '/',
       message:
         `the module names ${moduleHomepageSlugs.length} records for the homepage ` +
-        `(${moduleHomepageSlugs.join(', ')}) and the pinned list names ${homepageSlugs.length} ` +
-        `(${homepageSlugs.join(', ')}), so the two must be brought back together`,
+        `(${moduleHomepageSlugs.join(', ')}) and the pinned list names ${PINNED_HOMEPAGE_SLUGS.length} ` +
+        `(${PINNED_HOMEPAGE_SLUGS.join(', ')}), so the two must be brought back together`,
     });
   }
 
@@ -154,10 +154,10 @@ export async function run({ browser, baseUrl, routes }) {
       }
     }
 
-    if (route === '/' && !sameSet(shown.recordLinks, homepageSlugs)) {
+    if (route === '/' && !sameSet(shown.recordLinks, PINNED_HOMEPAGE_SLUGS)) {
       failures.push({
         route,
-        message: `the homepage shows ${shown.recordLinks.length} records (${shown.recordLinks.join(', ')}) and it must show exactly ${homepageSlugs.length} (${homepageSlugs.join(', ')})`,
+        message: `the homepage shows ${shown.recordLinks.length} records (${shown.recordLinks.join(', ')}) and it must show exactly ${PINNED_HOMEPAGE_SLUGS.length} (${PINNED_HOMEPAGE_SLUGS.join(', ')})`,
       });
     }
     if (route === '/cv' && !sameSet(shown.recordLinks, cvSlugs)) {
@@ -174,7 +174,7 @@ export async function run({ browser, baseUrl, routes }) {
     failures,
     notes,
     summary:
-      `the homepage shows ${homepageSlugs.length} records, the CV route ${cvSlugs.length}, ` +
+      `the homepage shows ${PINNED_HOMEPAGE_SLUGS.length} records, the CV route ${cvSlugs.length}, ` +
       `and ${forbidden.length} record the Master Profile does not document yet appears nowhere`,
   };
 }

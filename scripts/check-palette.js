@@ -2,9 +2,9 @@
 /**
  * Palette contrast check.
  *
- * Computes WCAG 2.x contrast for every pair the site actually renders,
- * so the Carbon palette is checked before it is written down rather than
- * after.
+ * Computes WCAG 2.x contrast for every opaque pair the site actually
+ * renders, so the Carbon palette is checked before it is written down
+ * rather than after.
  *
  * The site has one palette and it lives in src/content/palette.ts. This
  * script reads that constant, so the check cannot drift from the colours
@@ -17,8 +17,13 @@ import { contrastRatio, parseColor } from './wcag.mjs';
 
 /**
  * The pairs the pages render, and the threshold each one needs. Body text
- * needs 4.5:1. A filled button only has to read as a shape against the
- * dark card, so that pair needs 3:1.
+ * needs 4.5:1. A shape only has to read as a shape, so a filled button or
+ * a border needs 3:1.
+ *
+ * The soft accent is not in the list. The colour carries alpha, and the
+ * check compares two opaque colours, so it cannot state the contrast of
+ * the rule the page paints. The pair stays out of the list until the
+ * check can paint the alpha over its ground.
  */
 const PAIRS = [
   ['text', 'bg', 4.5],
@@ -42,6 +47,7 @@ const PAIRS = [
   ['inkMuted', 'ink', 4.5],
   ['inkAccent', 'ink', 4.5],
   ['accentFill', 'ink', 3],
+  ['line2', 'bg', 3],
   ['printInk', 'printGround', 4.5],
 ];
 

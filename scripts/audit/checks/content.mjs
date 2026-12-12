@@ -16,7 +16,6 @@
  */
 import {
   allSlugs,
-  cvSlugs,
   forbiddenRecordNames,
   incidentNarrative,
   incidentSlug,
@@ -77,11 +76,10 @@ export async function run({ browser, baseUrl, routes }) {
 
   const failures = [];
   const notes = [];
-  const forbidden = forbiddenRecordNames;
 
   // The pinned list of forbidden records cannot be empty, or the check
   // below checks nothing.
-  if (forbidden.length === 0) {
+  if (forbiddenRecordNames.length === 0) {
     failures.push({
       route: '/',
       message:
@@ -94,11 +92,11 @@ export async function run({ browser, baseUrl, routes }) {
   const omitted = moduleOmittedRecords;
 
   // The pinned list and the export must name the same records.
-  if (!sameSet(forbidden, omitted)) {
+  if (!sameSet(forbiddenRecordNames, omitted)) {
     failures.push({
       route: '/',
       message:
-        `the pinned list names ${forbidden.length} records (${forbidden.join(', ')}) ` +
+        `the pinned list names ${forbiddenRecordNames.length} records (${forbiddenRecordNames.join(', ')}) ` +
         `and the module exports ${omitted.length} (${omitted.join(', ')}), so the two ` +
         'must be brought back together',
     });
@@ -131,7 +129,7 @@ export async function run({ browser, baseUrl, routes }) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
     const shown = await page.evaluate(readPage);
 
-    for (const name of forbidden) {
+    for (const name of forbiddenRecordNames) {
       if (shown.text.includes(name)) {
         failures.push({
           route,
@@ -188,10 +186,10 @@ export async function run({ browser, baseUrl, routes }) {
         message: `the homepage shows ${shown.recordLinks.length} records (${shown.recordLinks.join(', ')}) and it must show exactly ${PINNED_HOMEPAGE_SLUGS.length} (${PINNED_HOMEPAGE_SLUGS.join(', ')})`,
       });
     }
-    if (route === '/cv' && !sameSet(shown.recordLinks, cvSlugs)) {
+    if (route === '/cv' && !sameSet(shown.recordLinks, allSlugs)) {
       failures.push({
         route,
-        message: `the CV route shows ${shown.recordLinks.length} records and it must show exactly ${cvSlugs.length}`,
+        message: `the CV route shows ${shown.recordLinks.length} records and it must show exactly ${allSlugs.length}`,
       });
     }
 
@@ -222,7 +220,7 @@ export async function run({ browser, baseUrl, routes }) {
     failures,
     notes,
     summary:
-      `the homepage shows ${PINNED_HOMEPAGE_SLUGS.length} records, the CV route ${cvSlugs.length}, ` +
-      `and ${forbidden.length} record the Master Profile does not document yet appears nowhere`,
+      `the homepage shows ${PINNED_HOMEPAGE_SLUGS.length} records, the CV route ${allSlugs.length}, ` +
+      `and ${forbiddenRecordNames.length} record the Master Profile does not document yet appears nowhere`,
   };
 }

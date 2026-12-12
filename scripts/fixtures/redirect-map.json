@@ -1,6 +1,6 @@
 {
   "source": "Spec #1, Repository and hosting, the fixed map of the twenty old published pages. Ticket #10 copies it here so the link graph audit has something to check against. Ticket #12 builds the live stub from the same map.",
-  "note": "The copy of the map at /home/xion/portfolio-spec-notes/redirect-map.md carries /projects/cv as the target of /projects/project-bursa-ops.html. The spec pins /cv, and /cv is the route the site builds, so the fixture follows the spec. Every other row matches that copy exactly.",
+  "note": "The map is the fixed map of the twenty old published pages from the spec. This copy carries /cv as the target of /projects/project-bursa-ops.html, and /cv is the route the site builds. Every other row matches the map of the spec exactly.",
   "rows": [
     { "from": "/", "to": "/" },
     { "from": "/projects/project-aquaculture.html", "to": "/projects/v-01" },

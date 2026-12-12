@@ -35,11 +35,15 @@ through:
 | File | What it is |
 | --- | --- |
 | `robots.txt` | Allows indexing and names the sitemap with its absolute address. |
-| `sitemap-index.xml`, `sitemap-0.xml` | Written by the sitemap integration. They list every published route: the landing, the CV route and the twenty detail routes. |
 | `favicon.svg` | The mark of the site, in the palette of the site. |
 | `favicon-32.png` | The same mark at 32 by 32. |
 | `apple-touch-icon.png` | The same mark at 180 by 180. |
 | `og-card.png` | The image of the social card, 1200 by 630. It shows the mark, the name, the role and the tagline of the candidate, and every word of it comes from the content module. |
+
+The sitemap is not one of them. The sitemap integration writes
+`sitemap-index.xml` and `sitemap-0.xml` into `dist/` at build time. They
+list every published route: the landing, the CV route and the twenty
+detail routes.
 
 The raster files are rendered from the mark with the browser the audits
 drive, so the PNGs and the SVG cannot drift apart:
@@ -109,8 +113,10 @@ build needs nothing but this repository.
 
 `npm run build` runs five gates:
 
-1. `npm run check:palette` computes the WCAG contrast for every colour pair
-   the pages render, and fails the build when a pair falls short.
+1. `npm run check:palette` computes the WCAG contrast for every opaque
+   colour pair the pages render, and fails the build when a pair falls
+   short. The soft accent carries alpha, so the check does not state the
+   contrast of the rule it paints.
 2. `astro check` type checks the Astro components and the TypeScript, the
    generated content module included.
 3. `astro build` writes the static site.

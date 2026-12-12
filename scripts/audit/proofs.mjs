@@ -423,6 +423,166 @@ const PROOFS = [
       ],
     ],
   },
+  {
+    name: 'accessibility-main',
+    check: 'accessibility',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        '  </main>\n\n  <footer id="contact"',
+        '  </main>\n\n  <main id="extra-main"></main>\n\n  <footer id="contact"',
+      ],
+    ],
+  },
+  {
+    name: 'accessibility-banner',
+    check: 'accessibility',
+    edits: [
+      ['src/components/Landing.astro', '  <header\n    class:list={[\n', '  <div\n    class:list={[\n'],
+      ['src/components/Landing.astro', '  </header>\n\n  <section id="top"', '  </div>\n\n  <section id="top"'],
+    ],
+  },
+  {
+    name: 'header-clearance-portrait',
+    check: 'header-clearance',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain"',
+        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain -mt-12"',
+      ],
+    ],
+  },
+  {
+    name: 'header-clearance-float',
+    check: 'header-clearance',
+    edits: [
+      [
+        'src/components/Landing.astro',
+        'md:absolute md:inset-x-0 md:top-0 md:border-b-0',
+        'md:relative md:inset-x-0 md:top-0 md:border-b-0',
+      ],
+    ],
+  },
+  {
+    name: 'facts-detail-metric',
+    check: 'facts',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '<span data-metric-value>{record.metric.value}</span>',
+        '<span data-metric-value>{record.metric.value}0</span>',
+      ],
+    ],
+  },
+  {
+    name: 'details-previous',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '                <li>\n                  <p class="font-geist text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">\n                    Previous\n                  </p>\n                  <a\n                    class="font-archivo mt-2 block text-lg leading-snug font-bold tracking-tight hover:text-[color:var(--p-accent)]"\n                    href={detailPath(previous.slug)}\n                  >\n                    {previous.displayTitle.text}\n                  </a>\n                </li>\n',
+        '',
+      ],
+    ],
+  },
+  {
+    name: 'details-chain',
+    check: 'details',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        'const next = allRecords[(index + 1) % total];',
+        "const next = record.slug === 'e-01' ? record : allRecords[(index + 1) % total];",
+      ],
+    ],
+  },
+  {
+    name: 'links-redirect',
+    check: 'links',
+    edits: [
+      [
+        'scripts/fixtures/redirect-map.json',
+        '{ "from": "/projects/project-laundry.html", "to": "/projects/v-03" }',
+        '{ "from": "/projects/project-laundry.html", "to": "/projects/v-99" }',
+      ],
+    ],
+  },
+  {
+    name: 'links-pdf',
+    check: 'links',
+    edits: [
+      [
+        'src/content/cv-download.ts',
+        "{ href: pdfs[0].default, filename: 'Khairi-Samsudin-CV.pdf' }",
+        "{ href: '/nowhere.pdf', filename: 'Khairi-Samsudin-CV.pdf' }",
+      ],
+    ],
+  },
+  {
+    name: 'wrapping-figure',
+    check: 'wrapping',
+    edits: [
+      [
+        'src/components/CapabilityBlock.astro',
+        'class="font-geist font-bold tabular-nums text-[color:var(--p-text)]"',
+        "class:list={[\n                        'font-geist font-bold tabular-nums text-[color:var(--p-text)]',\n                        entry.slug === 'e-12' && 'inline-block w-24 whitespace-nowrap',\n                      ]}",
+      ],
+    ],
+  },
+  {
+    name: 'wrapping-product',
+    check: 'wrapping',
+    edits: [
+      [
+        'src/pages/projects/[slug].astro',
+        '<div class="lg:col-span-4 lg:col-start-9">',
+        '<div class="min-w-0 overflow-hidden lg:col-span-4 lg:col-start-9">',
+      ],
+      [
+        'src/pages/projects/[slug].astro',
+        '{record.technologies.map((fact) => <li>{fact.text}</li>)}',
+        "{record.technologies.map((fact) => <li class={record.slug === 'e-14' ? 'whitespace-nowrap' : ''}>{fact.text}</li>)}",
+      ],
+    ],
+  },
+  {
+    name: 'seo-twitter',
+    check: 'seo',
+    edits: [
+      [
+        'src/layouts/Base.astro',
+        '<meta name="twitter:card" content="summary_large_image" />',
+        '<meta name="twitter:card" content="summary" />',
+      ],
+    ],
+  },
+  {
+    name: 'seo-card-image',
+    check: 'seo',
+    edits: [['public/og-card.png', 'IHDR', { copy: 'public/favicon-32.png' }]],
+  },
+  {
+    name: 'findability-sitemap-routes',
+    check: 'findability',
+    edits: [
+      [
+        'astro.config.mjs',
+        '  integrations: [sitemap()],',
+        "  integrations: [sitemap({ filter: (page) => !/\\/projects\\/e-01\\/?$/.test(page) })],",
+      ],
+    ],
+  },
+  {
+    name: 'findability-favicon-size',
+    check: 'findability',
+    edits: [['public/favicon-32.png', 'IHDR', { copy: 'public/apple-touch-icon.png' }]],
+  },
+  {
+    name: 'findability-mark-colour',
+    check: 'findability',
+    edits: [['public/favicon.svg', 'fill="#0f62fe"', 'fill="#ff00ff"']],
+  },
 ];
 
 /**

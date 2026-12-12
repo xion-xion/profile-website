@@ -14,13 +14,17 @@
  * `src/`, `public/` or `astro.config.mjs`, because it restores those
  * with git and it will not throw away work.
  *
+ * Every proof builds the broken site into a folder of its own under
+ * `.proofs/`, and the check runs against that folder. So a proof run and
+ * a build run cannot fight over `dist/`.
+ *
  * Usage: node scripts/audit/proofs.mjs [name ...]
  *
  * With no argument every proof runs. With the name of one proof, only
  * that proof runs.
  */
 import { execFileSync, execSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -457,7 +461,8 @@ if (proofs.length === 0) {
 }
 
 console.log(`\n=== ${proofs.length} failure proofs ===\n`);
-console.log('Every proof breaks the site on purpose, builds it, runs one check and puts the site back.\n');
+console.log('Every proof breaks the site on purpose, builds it into a folder of its own,');
+console.log('runs one check against that folder and puts the site back.\n');
 
 const summary = [];
 
@@ -483,9 +488,18 @@ for (const proof of proofs) {
     continue;
   }
 
+  // The broken site is built into a folder of its own under .proofs/, so
+  // the proof and a running build never write to the same place.
+  const dist = `.proofs/${proof.name}/dist`;
+  rmSync(`${repo}${dist}`, { recursive: true, force: true });
+
   let buildLog = '';
   try {
-    buildLog = execFileSync('npx', ['astro', 'build'], { cwd: repo, encoding: 'utf8', stdio: 'pipe' });
+    buildLog = execFileSync('npx', ['astro', 'build', '--outDir', dist], {
+      cwd: repo,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
   } catch (error) {
     buildLog = `${error.stdout ?? ''}${error.stderr ?? ''}`;
   }
@@ -500,7 +514,11 @@ for (const proof of proofs) {
 
   let output = '';
   try {
-    output = execFileSync('node', ['scripts/audit.mjs', proof.check], { cwd: repo, encoding: 'utf8' });
+    output = execFileSync('node', ['scripts/audit.mjs', proof.check], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...process.env, AUDIT_DIST: dist },
+    });
   } catch (error) {
     output = String(error.stdout ?? '');
   }

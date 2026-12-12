@@ -35,11 +35,15 @@ through:
 | File | What it is |
 | --- | --- |
 | `robots.txt` | Allows indexing and names the sitemap with its absolute address. |
-| `sitemap-index.xml`, `sitemap-0.xml` | Written by the sitemap integration. They list every published route: the landing, the CV route and the twenty detail routes. |
 | `favicon.svg` | The mark of the site, in the palette of the site. |
 | `favicon-32.png` | The same mark at 32 by 32. |
 | `apple-touch-icon.png` | The same mark at 180 by 180. |
 | `og-card.png` | The image of the social card, 1200 by 630. It shows the mark, the name, the role and the tagline of the candidate, and every word of it comes from the content module. |
+
+The sitemap is not one of them. The sitemap integration writes
+`sitemap-index.xml` and `sitemap-0.xml` into `dist/` at build time. They
+list every published route: the landing, the CV route and the twenty
+detail routes.
 
 The raster files are rendered from the mark with the browser the audits
 drive, so the PNGs and the SVG cannot drift apart:

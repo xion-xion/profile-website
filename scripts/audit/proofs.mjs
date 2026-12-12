@@ -181,6 +181,17 @@ const PROOFS = [
     edits: [['src/content/master-profile.ts', '    refs: ["e-04", "e-12"],', '    refs: ["e-04", "e-12", "e-11"],']],
   },
   {
+    name: 'content-omission',
+    check: 'content',
+    edits: [
+      [
+        'src/content/master-profile.ts',
+        'export const omittedRecords: readonly string[] = ["Bursa Ops"];',
+        'export const omittedRecords: readonly string[] = ["Another Project"];',
+      ],
+    ],
+  },
+  {
     name: 'facts-row',
     check: 'facts',
     edits: [

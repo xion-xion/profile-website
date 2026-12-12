@@ -7,7 +7,7 @@
  *
  * Master Profile sha256: 79f7e5220699f50125001e7c33c1674c54ffba740693305c3c23615ec502507f
  * Master Profile lines: 910
- * Content module schema: site-content/6
+ * Content module schema: site-content/7
  *
  * Every fact below carries the lines of the Master Profile it came from.
  */
@@ -1268,6 +1268,15 @@ export const recordsBySlug = {
 
 /** The records of the Master Profile, in the order the registry holds them. */
 export const records: readonly MasterProfileRecord[] = Object.values(recordsBySlug);
+
+/**
+ * The records the Master Profile does not document yet.
+ *
+ * Each one is marked with a comment at the place it would sit in the
+ * complete record, because the spec asks for the marker. The audit reads
+ * this list, so the marker and the data cannot part ways.
+ */
+export const omittedRecords: readonly string[] = ["Bursa Ops"];
 
 /** A group of the complete record, and the records it holds. */
 export interface RecordGroup {

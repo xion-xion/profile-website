@@ -11,6 +11,7 @@ import {
   capabilityTracks,
   contact,
   incident,
+  omittedRecords,
   records,
   site,
   workIndex,
@@ -79,19 +80,23 @@ export const incidentNarrative = (incident.problem?.text ?? '').slice(0, 80);
  * The Master Profile does not document these records yet, so no route may
  * name them. The list is pinned here, because a list that is read out of
  * the generated module can go empty without anyone noticing, and a check
- * with an empty list checks nothing. The module keeps its own omission
- * marker, and the content check reads the module to prove the marker is
- * still there.
+ * with an empty list checks nothing. The module exports the records it
+ * omits, and the content check reads the export and the marker.
  */
 export const forbiddenRecordNames = ['Bursa Ops'];
 
 /**
- * The records the module marks as omitted.
+ * The records the module exports as omitted.
+ */
+export const moduleOmittedRecords = omittedRecords;
+
+/**
+ * The records the module marks with a comment.
  *
  * The module marks each omitted record with a comment at the place it
  * would sit, because the spec asks for the marker. The content check
- * reads the markers, so the pinned list and the module cannot drift
- * apart.
+ * reads the markers and holds them to the export, so the marker and the
+ * data cannot drift apart.
  *
  * @returns {string[]} the names the module marks.
  */

@@ -19,6 +19,7 @@ import {
   incidentTitle,
   moduleHomepageSlugs,
   moduleOmissionMarkers,
+  moduleOmittedRecords,
   PINNED_HOMEPAGE_SLUGS,
 } from '../expectations.mjs';
 
@@ -69,23 +70,29 @@ export async function run({ browser, baseUrl, routes }) {
   }
 
   const marked = moduleOmissionMarkers();
-  for (const name of forbidden) {
-    if (!marked.includes(name)) {
-      failures.push({
-        route: '/',
-        message: `the module no longer marks "${name}" as omitted from every record set`,
-      });
-    }
+  const omitted = moduleOmittedRecords;
+
+  // The pinned list and the export must name the same records.
+  if (!sameSet(forbidden, omitted)) {
+    failures.push({
+      route: '/',
+      message:
+        `the pinned list names ${forbidden.length} records (${forbidden.join(', ')}) ` +
+        `and the module exports ${omitted.length} (${omitted.join(', ')}), so the two ` +
+        'must be brought back together',
+    });
   }
-  for (const name of marked) {
-    if (!forbidden.includes(name)) {
-      failures.push({
-        route: '/',
-        message:
-          `the module marks "${name}" as omitted and the pinned list does not, ` +
-          'so the record could appear on the site',
-      });
-    }
+
+  // The marker and the export must name the same records, so the marker
+  // stays audited.
+  if (!sameSet(omitted, marked)) {
+    failures.push({
+      route: '/',
+      message:
+        `the module exports ${omitted.length} omitted records (${omitted.join(', ')}) ` +
+        `and marks ${marked.length} (${marked.join(', ')}), so the marker and the export ` +
+        'have parted ways',
+    });
   }
 
   if (moduleHomepageSlugs.length !== PINNED_HOMEPAGE_SLUGS.length ||

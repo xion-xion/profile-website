@@ -95,8 +95,8 @@ every proof.
 | `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
 | `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |
 | `content-cv-set` | one record dropped from the CV route | 1 failure: "the CV route shows 19 records and it must show exactly 20" |
-| `content-extra-record` | one record added to the module's homepage list | 2 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
-| `content-omission` | the module's export of the omitted records changed | 2 failures: "the pinned list names 1 records (Bursa Ops) and the module exports 1 (Another Project) …" |
+| `content-extra-record` | one record added to the module's homepage list | 3 failures: "the module names 10 records for the homepage … and the pinned list names 9" |
+| `content-omission` | the module's export of the omitted records changed | 2 failures: "the pinned list names 1 records (Bursa Ops) and the module exports 1 (Another Project) …" and "the module exports 1 omitted records (Another Project) and marks 1 (Bursa Ops) …" |
 | `content-systems-track` | one client engagement dropped from the Systems and software track | 1 failure: "the "Systems and software" track shows 5 records … and the work index shows 6 …, so the work index must repeat the records of the track" |
 | `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
 | `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |

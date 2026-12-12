@@ -151,5 +151,5 @@ repository.
 The audits found one real defect in the site: the CV route held the period
 of a record on one line, and at 320 pixels the page scrolled sideways by 68
 pixels. The branch that carried the audit fixed it. The CV route was then
-rewritten on `production` by the next ticket, and that rewrite replaced
-the table, so the overflow is gone with the table.
+rewritten on `main` by the next ticket, and that rewrite replaced the
+table, so the overflow is gone with the table.

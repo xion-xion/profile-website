@@ -88,9 +88,9 @@ every proof.
 | Proof | The break | What the check said |
 | --- | --- | --- |
 | `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
-| `contrast-photo` | the name on the homepage set to white over the photograph | 2 failures: ""Khairi" is rgb(255, 255, 255) on rgb(253, 253, 253), contrast 1.02 to 1, and it needs 3 to 1" |
+| `contrast-photo` | the name on the homepage set to white over the photograph | 2 failures: ""Khairi" is rgb(255, 255, 255) on rgb(253, 254, 254), contrast 1.01 to 1, and it needs 3 to 1" |
 | `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image jace_panel.webp carries no alt text" |
-| `accessibility-focus` | the focus ring rule set to `outline: none` | 302 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
+| `accessibility-focus` | the focus ring rule set to `outline: none` | 325 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
 | `accessibility-h1` | a second `h1` on the homepage | 1 failure: "the page carries 2 h1 headings, and it must carry exactly one" |
 | `accessibility-heading` | a track heading changed from `h3` to `h4` | 1 failure: "the heading "Systems and software" is an h4 and follows an h2, which skips a level" |
@@ -129,7 +129,8 @@ every proof.
 
 The proofs run against the code as it stands. A proof that no longer breaks
 the site is not a proof, so the table is checked with every change to the
-audits.
+audits. The `contrast-photo` proof reads the pixels of the photograph, so
+its numbers follow the machine that renders the page.
 
 `npm run audit:proofs` runs them all. It breaks the site, builds it, runs
 one check, reads what the check said, and puts the site back, once per

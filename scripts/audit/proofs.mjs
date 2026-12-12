@@ -241,6 +241,17 @@ const PROOFS = [
     ],
   },
   {
+    name: 'facts-hero',
+    check: 'facts',
+    edits: [
+      [
+        'src/content/master-profile.ts',
+        '    {\n      value: "9.5",\n      label: "Years in engineering, as of 2026-12-07",\n      source: { start: 7, end: 7 },\n    },',
+        '    {\n      value: "8.5",\n      label: "Years in engineering, as of 2026-12-07",\n      source: { start: 7, end: 7 },\n    },',
+      ],
+    ],
+  },
+  {
     name: 'content-incident',
     check: 'content',
     edits: [

@@ -137,8 +137,9 @@ npm run audit:proofs
 ```
 
 `npm run audit:proofs` proves every rule can fail. It breaks the site on
-purpose, builds it, runs one check, reads what the check said and puts the
-site back. It refuses to run over uncommitted work under `src/`, `public/`
+purpose, builds it into a folder of its own under `.proofs/`, runs one
+check against that folder, reads what the check said and puts the site
+back. It refuses to run over uncommitted work under `src/`, `public/`
 or `astro.config.mjs`. `docs/audit.md` holds the failure proof of every
 check and the notes on the browser recipe.
 

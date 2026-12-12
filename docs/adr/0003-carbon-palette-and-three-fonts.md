@@ -44,8 +44,9 @@ and one technical blue.
   direction, so the Carbon palette is a constant in the site source and not
   a registry. The prototype's variant switcher and the variant query
   parameter do not ship.
-* **A second accent colour.** Rejected. The site has one direction, so the
-  single accent carries the eye and nothing competes with it.
+* **A second accent colour.** Rejected. A second step would have to be
+  picked for text or for fills, and a step that carries both is one step
+  the palette can hold.
 * **Two accent steps, one for text and one for fills.** Rejected. One step
   does both jobs, so the palette carries one accent rather than two
   competing ones.
@@ -61,7 +62,8 @@ and one technical blue.
 * The palette check computes the WCAG contrast for every pair the pages
   render and fails the build when a pair falls short. The rendered audit
   then measures the contrast of every visible text node against the pixels
-  behind it, including the nodes that sit over a picture.
+  behind it, and it reads the pixels of a picture when a picture sits under
+  the text.
 * A colour change is one edit in `src/content/palette.ts` and one gate.
 * The print sheet carries its own two steps, black on white, because a
   printed page is black on white whatever the screen shows. It is imported

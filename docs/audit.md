@@ -26,7 +26,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `accessibility` | One `h1` per page, headings in order, one `main` and one `banner` and named `nav` landmarks, alt text on every image, a skip link to `#main`, and a visible focus ring on every stop of the tab walk. |
 | `keyboard` | Every interactive element is reachable with Tab, in the order the page is written in, and every action works with the keyboard alone. |
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
-| `header-clearance` | The ink of the name on the homepage clears the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the header floats over the hero and the content of the hero reaches the top of the page. |
+| `header-clearance` | The ink of the name and the portrait on the homepage clear the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the header floats over the hero. At 1024 the header wraps to two lines and is taller, so that width has the least room. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, the work index repeats the records of the Systems and software track, and the incident stays on the homepage. |
 | `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
@@ -59,15 +59,17 @@ small and the browser version is pinned with the package.
   the worst of those pixels is the background the text has to live with. The
   nodes over a picture are counted with the rest. The hero has no photograph
   under it now, so the audit finds no node to measure that way. The
-  `contrast-photo` proof sets a picture under the name and shows that the
+  `contrast-photo` proof sets a dark ground under the name and shows that the
   path still reads the pixels.
 * **The ink of the name.** From the md breakpoint up the header leaves the
-  flow and floats over the hero, so the name has to clear the header. The
-  check reads the glyphs of the name and not the box of the heading, because
-  the line box holds the leading of the line around the glyphs. The font's own
-  metrics give the distance from the top of the line box to the ink, and the
-  box of the header gives the bottom of the header. The header is in the flow
-  below the md breakpoint, so the check reads the widths where it floats.
+  flow and floats over the hero, so the name and the portrait have to clear
+  the header. The check reads the glyphs of the name and not the box of the
+  heading, because the line box holds the leading of the line around the
+  glyphs. The font's own metrics give the distance from the top of the line
+  box to the ink, and the box of the header gives the bottom of the header.
+  The header has to float at the widths the check reads, and the check fails
+  when it does not, because the content of the hero would then move under
+  it.
 * **The CV PDF.** The PDF is in the build, so the contact card and the CV
   route both link to it. The link check asks for the PDF and fails the
   build when it does not answer, and the keyboard check presses the link
@@ -93,7 +95,7 @@ every proof.
 | Proof | The break | What the check said |
 | --- | --- | --- |
 | `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
-| `contrast-photo` | a picture set behind the name on the homepage | 2 failures: ""Samsudin" is rgb(22, 22, 22) on rgb(22, 22, 22), contrast 1.00 to 1, and it needs 3 to 1" |
+| `contrast-photo` | a dark ground set behind the name on the homepage | 2 failures: ""Samsudin" is rgb(22, 22, 22) on rgb(22, 22, 22), contrast 1.00 to 1, and it needs 3 to 1" |
 | `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image portrait-cutout.webp carries no alt text" |
 | `accessibility-focus` | the focus ring rule set to `outline: none` | 325 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
@@ -134,8 +136,8 @@ every proof.
 
 The proofs run against the code as it stands. A proof that no longer breaks
 the site is not a proof, so the table is checked with every change to the
-audits. The `contrast-photo` proof sets a picture behind the name, so the
-contrast check reads the pixels of that picture.
+audits. The `contrast-photo` proof sets a dark ground behind the name, so the
+contrast check reads the pixels of that ground.
 
 `npm run audit:proofs` runs them all. It breaks the site, builds it, runs
 one check, reads what the check said, and puts the site back, once per

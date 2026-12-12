@@ -46,8 +46,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '    <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">',
-        '    <div class="relative mx-auto w-full max-w-[1600px] bg-[url(\'/og-card.png\')] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">',
+        '    <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-24">',
+        '    <div class="relative mx-auto w-full max-w-[1600px] bg-[linear-gradient(to_right,#161616,#161616)] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-24">',
       ],
     ],
   },
@@ -159,7 +159,7 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        'max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20',
+        'max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-24',
         'max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16',
       ],
     ],

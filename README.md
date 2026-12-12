@@ -107,12 +107,12 @@ build needs nothing but this repository.
    route. It checks the contrast of every visible text node, one `h1` per
    page, the heading order, the landmarks, the alt text, the skip link, the
    focus rings, the keyboard order and operation, the overflow and the
-   clipped content at five widths, the record set on every route, the
-   optional sections, the reduced motion, the detail routes, the link graph,
-   the word breaking, the social card and the structured data of every page,
-   and the files a crawler reads: the robots file, the sitemap and the
-   favicon set. A failure fails the build, so a broken build does not
-   deploy.
+   clipped content at five widths, the ink of the name under the scrim of
+   the header, the record set on every route, the optional sections, the
+   reduced motion, the detail routes, the link graph, the word breaking, the
+   social card and the structured data of every page, and the files a crawler
+   reads: the robots file, the sitemap and the favicon set. A failure fails
+   the build, so a broken build does not deploy.
 
 The audit takes the name of one check to run that check alone, which is how
 the failure proofs are run:

@@ -46,8 +46,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '            class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
-        '            class="font-archivo text-[color:var(--p-inkText)] max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"',
+        '    <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">',
+        '    <div class="relative mx-auto w-full max-w-[1600px] bg-[url(\'/og-card.png\')] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">',
       ],
     ],
   },

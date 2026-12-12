@@ -18,6 +18,14 @@ npm run audit:proofs   # every proof: break the site, run the check, put the sit
 
 An unknown check name exits with status 2 and prints the names that exist.
 
+The audits serve the folder the environment variable `AUDIT_DIST` names,
+and `dist/` when the variable is not set. So a proof run can serve a
+broken site of its own while a build is running.
+
+```bash
+AUDIT_DIST=.proofs/facts-hero/dist node scripts/audit.mjs facts
+```
+
 ## What they check
 
 | Check | What it asserts |
@@ -28,7 +36,7 @@ An unknown check name exits with status 2 and prints the names that exist.
 | `responsive` | No page scrolls sideways and nothing is cut off by a container that hides its overflow, at 320, 375, 768, 1280 and 1920 pixels. |
 | `header-clearance` | The ink of the name and the portrait on the homepage clear the header at 1280 by 633 and at 1024 by 700 pixels, the widths where the header floats over the hero. At 1024 the header wraps to two lines and is taller, so that width has the least room. |
 | `content` | The homepage shows exactly the nine records it names, the CV route exactly the twenty, an undocumented record appears nowhere, the work index repeats the records of the Systems and software track, and the incident stays on the homepage. |
-| `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, and the metrics of the homepage, the capability tracks and the detail routes. |
+| `facts` | Every figure on the site comes from the generated module: the three blocks of the CV route with their rows, their figures and their Master Profile lines, the metrics of the homepage, the capability tracks and the detail routes, and the three metrics of the hero, where the years carry the as-of date of the module and the third figure is the metric of the record the module names. |
 | `optional` | A record that states no problem carries no problem section, and a record that states no end date carries no end date. |
 | `motion` | Under `prefers-reduced-motion: reduce` nothing animates and nothing waits for a scroll. |
 | `details` | Every detail route shows its record, its source range and both neighbours, and the next link chain walks all twenty records. |
@@ -118,6 +126,7 @@ every proof.
 | `facts-row` | a figure changed on a row of the CV route | 4 failures: "the row "Years in engineering" shows "9.50" and the module states "9.5"" |
 | `facts-range` | the Master Profile lines taken off a block of the CV route | 1 failure: "the block "Summary" does not show the source range "Master Profile lines 3, 7, 106, 120-146, 191-227"" |
 | `facts-metric` | a figure changed on a metric of a capability track | 18 failures: "the metric of E-04 shows "$3,900-$15,600 per month0" and the module states "$3,900-$15,600 per month"" |
+| `facts-hero` | the years metric of the hero changed to 8.5 | 1 failure: "the years metric shows "8.5" and the module states "9.5"" |
 | `optional-problem` | the problem section rendered on every record | 1 failure: "the record states no problem, and the page carries a "The problem" section" |
 | `optional-end` | an end date put on a record that states none | 1 failure: "the record has no end date, and the page shows "Dec 2025 and Dec 2026"" |
 | `motion-reveal` | the reveal left off under reduced motion | 23 failures: "is left out of sight, and it must show without a scroll" |
@@ -139,12 +148,15 @@ the site is not a proof, so the table is checked with every change to the
 audits. The `contrast-photo` proof sets a dark ground behind the name, so the
 contrast check reads the pixels of that ground.
 
-`npm run audit:proofs` runs them all. It breaks the site, builds it, runs
-one check, reads what the check said, and puts the site back, once per
-proof. It refuses to run when the working tree carries changes under
-`src/`, `public/` or `astro.config.mjs`, because it restores those with
-git. The output of every proof lands in `.proofs/`, which is not in the
-repository.
+`npm run audit:proofs` runs them all. It breaks the site, builds it into a
+folder of its own under `.proofs/`, runs one check against that folder,
+reads what the check said, and puts the site back, once per proof. It
+refuses to run when the working tree carries changes under `src/`,
+`public/` or `astro.config.mjs`, because it restores those with git. The
+output of every proof lands in `.proofs/`, which is not in the repository.
+The build of a proof writes to `.proofs/<proof>/dist` and never to
+`dist/`, so a proof run and a build run cannot fight over the same
+folder.
 
 ## What the audits found
 

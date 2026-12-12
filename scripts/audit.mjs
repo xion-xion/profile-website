@@ -17,7 +17,12 @@
  *
  * With no argument every check runs. With the name of one check, only
  * that check runs, which is what the failure proofs use.
+ *
+ * The folder the audits serve is the one the environment variable
+ * AUDIT_DIST names, and `dist` when the variable is not set. So a proof
+ * run can serve a broken site of its own while a build is running.
  */
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './audit/server.mjs';
 import { routes } from './audit/expectations.mjs';
@@ -63,7 +68,13 @@ const CHECKS = [
   findability,
 ];
 
-const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const repo = fileURLToPath(new URL('../', import.meta.url));
+
+// The folder the audits serve. The environment variable wins, so the
+// failure proofs can serve a broken site of their own.
+const dist = process.env.AUDIT_DIST
+  ? path.resolve(repo, process.env.AUDIT_DIST)
+  : path.resolve(repo, 'dist');
 
 const asked = process.argv.slice(2);
 const wanted = asked.length === 0 ? CHECKS : CHECKS.filter((check) => asked.includes(check.name));
@@ -74,7 +85,7 @@ if (wanted.length === 0) {
 
 async function main() {
   console.log('\n=== Rendered audits ===\n');
-  console.log(`Serving the built output on a local server.`);
+  console.log(`Serving ${dist} on a local server.`);
   console.log(`${routes.length} routes: ${routes.slice(0, 3).join(', ')} and ${routes.length - 3} detail routes.\n`);
 
   const server = await startServer(dist);

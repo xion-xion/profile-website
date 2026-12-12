@@ -53,11 +53,6 @@ const heroStats = copy.heroStats;
       'relative z-20 border-b border-[color:var(--p-border)] md:absolute md:inset-x-0 md:top-0 md:border-b-0',
     ]}
   >
-    <div
-      class="absolute inset-0 hidden bg-gradient-to-b from-[color:var(--p-scrimHeader)] via-[color:var(--p-scrimHeaderMid)] to-[color:var(--p-scrimHeaderEnd)] md:block"
-      aria-hidden="true"
-    >
-    </div>
     <div class="relative mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 py-4 sm:px-10 md:py-6">
       <p
         class="font-geist hidden text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase lg:block"
@@ -100,68 +95,62 @@ const heroStats = copy.heroStats;
     </div>
   </header>
 
-  <section id="top" class="relative flex min-h-[96svh] items-end overflow-hidden">
-    <Photo
-      photo="jacePanel"
-      class="absolute inset-0 h-full w-full"
-      imgClass="h-full w-full object-cover opacity-[var(--p-photo-opacity)]"
-      caption={false}
-      loading="eager"
-      sizes="100vw"
-    />
-    <div class="absolute inset-0 bg-[image:var(--p-heroGradient)]">
-    </div>
-
+  <section id="top" class="relative">
     <!--
       The clearance from the header. From the md breakpoint up the header
-      floats over the photograph and its scrim washes out anything painted
-      under it. The content is bottom aligned, so the clearance only moves
-      the name when the window is short enough for it to reach the top of
-      the page.
+      leaves the flow and floats over the hero, so the content of the hero
+      has to start below it.
     -->
     <div class="relative mx-auto w-full max-w-[1600px] px-5 pb-12 sm:px-10 sm:pb-16 md:pt-20">
-      <h1
-        class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
-      >
-        Khairi<br />Samsudin
-      </h1>
+      <div class="grid items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-16">
+        <div class="order-2 lg:order-1">
+          <Photo
+            photo="portrait"
+            imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain"
+            caption={false}
+            loading="eager"
+            sizes="(min-width: 1416px) 340px, (min-width: 1024px) 24vw, 220px"
+          />
+        </div>
 
-      <!--
-        The role and the place. The line sits under the name and over the
-        white ground of the veil, because the accent blue over the
-        photograph does not clear WCAG AA.
-      -->
-      <p class="font-geist mt-6 text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
-        System integration and IIoT / {site.location}
-      </p>
+        <div class="order-1 lg:order-2">
+          <h1
+            class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
+          >
+            Khairi<br />Samsudin
+          </h1>
 
-      <!-- The positioning line. -->
-      <p
-        class="font-instrument mt-8 max-w-3xl text-[1.05rem] leading-relaxed text-[color:var(--p-body)] sm:text-lg"
-      >
-        {copy.positioning}
-      </p>
+          <p class="font-geist mt-6 text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
+            System integration and IIoT / {site.location}
+          </p>
 
-      <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-        {copy.stack.join(' / ')}
-      </p>
+          <p
+            class="font-instrument mt-8 max-w-3xl text-[1.05rem] leading-relaxed text-[color:var(--p-body)] sm:text-lg"
+          >
+            {copy.positioning}
+          </p>
 
-      <div class="mt-9 flex flex-wrap items-center gap-3">
-        <a
-          class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
-          href="#work"
-        >
-          See the work
-        </a>
-        <a
-          class="font-geist rounded-full border border-[color:var(--p-line2)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-text)] uppercase hover:border-[color:var(--p-accent)] hover:text-[color:var(--p-accent)]"
-          href="/cv"
-        >
-          Full CV
-        </a>
+          <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
+            {copy.stack.join(' / ')}
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-3">
+            <a
+              class="font-geist rounded-full bg-[color:var(--p-accentFill)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-onAccent)] uppercase hover:bg-[color:var(--p-accentFillHi)]"
+              href="#work"
+            >
+              See the work
+            </a>
+            <a
+              class="font-geist rounded-full border border-[color:var(--p-line2)] px-6 py-3 text-[11px] font-bold tracking-[0.18em] text-[color:var(--p-text)] uppercase hover:border-[color:var(--p-accent)] hover:text-[color:var(--p-accent)]"
+              href="/cv"
+            >
+              Full CV
+            </a>
+          </div>
+        </div>
       </div>
 
-      <!-- The metrics bar -->
       <dl
         class="mt-12 grid gap-8 border-t border-[color:var(--p-border)] pt-6 sm:grid-cols-3 sm:gap-10"
       >
@@ -187,7 +176,7 @@ const heroStats = copy.heroStats;
         <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div class="lg:col-span-4">
             <Photo
-              photo="portrait"
+              photo="jacePanel"
               class="overflow-hidden"
               imgClass="aspect-[4/5] w-full object-cover grayscale"
               caption={false}

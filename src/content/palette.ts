@@ -48,13 +48,6 @@ export const carbon: Palette = {
     '--p-inkText': '#ffffff',
     '--p-inkMuted': '#a8a8a8',
     '--p-inkAccent': '#6f9fff',
-    /* The veil over the hero photo, from the foot upward. */
-    '--p-heroGradient':
-      'linear-gradient(to top, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 1) 70%, rgba(255, 255, 255, 0.85) 86%, rgba(255, 255, 255, 0) 100%)',
-    '--p-photo-opacity': '1',
-    '--p-scrimHeader': 'rgba(255, 255, 255, 0.96)',
-    '--p-scrimHeaderMid': 'rgba(255, 255, 255, 0.9)',
-    '--p-scrimHeaderEnd': 'rgba(255, 255, 255, 0.8)',
     /*
       The print sheet's own ground and ink. A printed page is black on
       white, whatever the screen shows, so the sheet carries two steps of

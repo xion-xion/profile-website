@@ -54,11 +54,11 @@ const heroStats = copy.heroStats;
     ]}
   >
     <div class="relative mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 py-4 sm:px-10 md:py-6">
-      <p
-        class="font-geist hidden text-[10px] tracking-[0.28em] text-[color:var(--p-textSoft)] uppercase lg:block"
-      >
-        {site.role}
-      </p>
+      <!--
+        The header carries the way round the site and nothing else. The
+        name and the role belong to the hero, so the header does not say
+        them a second time.
+      -->
       <nav aria-label="Primary" class="ml-auto">
         <!--
           One row on every screen. The labels shorten on a narrow screen,

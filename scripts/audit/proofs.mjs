@@ -90,8 +90,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        '            Khairi<br />Samsudin\n          </h1>',
-        '            Khairi<br />Samsudin\n          </h1>\n          <h1 class="font-archivo text-3xl">A second heading</h1>',
+        '            Khairi Samsudin\n          </h1>',
+        '            Khairi Samsudin\n          </h1>\n          <h1 class="font-archivo text-3xl">A second heading</h1>',
       ],
     ],
   },

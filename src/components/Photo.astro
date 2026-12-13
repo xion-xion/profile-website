@@ -5,8 +5,10 @@
  * The alt text says what the picture actually shows. A dashboard of the
  * pressing line is never described as if it were a photo of one project.
  *
- * The size and the fit belong to the caller, so a photograph can fill its
- * box and a portrait can be cropped to a circle.
+ * The frame of the picture belongs to the manifest, and the build crops the
+ * photograph to that frame. The size and the fit belong to the caller, so
+ * the box can be any size and the browser never has to enlarge a picture
+ * to fill it.
  *
  * The image goes through the Astro image pipeline, so every picture is
  * served at the size the reader's screen needs.
@@ -32,14 +34,31 @@ const {
 } = Astro.props;
 
 const item = photos[photo];
+
+/**
+ * The widest crop of the frame that the photograph can give without
+ * enlarging it. The candidates stop there, so the largest one a reader can
+ * ask for is still the photograph and not a blown-up copy of it.
+ */
+const frameWidth = Math.min(item.asset.width, Math.round((item.asset.height * item.frame.width) / item.frame.height));
+
+const candidateWidths = [...new Set([400, 800, 1200, 1600].map((width) => Math.min(width, frameWidth)))].sort(
+  (a, b) => a - b,
+);
+
+const outputWidth = candidateWidths[candidateWidths.length - 1];
+const outputHeight = Math.round((outputWidth * item.frame.height) / item.frame.width);
 ---
 
 <figure class:list={['block', className]}>
   <Image
     src={item.asset}
     alt={item.alt}
+    width={outputWidth}
+    height={outputHeight}
+    fit="cover"
     class:list={['block', imgClass]}
-    widths={[400, 800, 1200, 1600]}
+    widths={candidateWidths}
     sizes={sizes}
     loading={loading}
     decoding="async"

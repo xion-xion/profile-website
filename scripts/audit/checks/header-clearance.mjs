@@ -67,8 +67,8 @@ const readClearance = async () => {
   const headerBox = header.getBoundingClientRect();
   const headingBox = heading.getBoundingClientRect();
 
-  // The portrait sits beside the name, so it is the other thing in the
-  // hero that has to clear the header.
+  // At the widths this check reads, the portrait stands beside the name,
+  // so it is the other thing in the hero that has to clear the header.
   const portrait = document.querySelector('#top figure img');
   const portraitBox = portrait ? portrait.getBoundingClientRect() : null;
 

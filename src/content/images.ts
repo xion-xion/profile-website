@@ -28,44 +28,59 @@ export interface Photo {
   asset: ImageMetadata;
   /** What the photo actually shows. Never a guess. */
   alt: string;
+  /**
+   * The shape of the frame the picture sits in, as width over height. The
+   * build crops the photograph to this shape, so the browser never has to
+   * enlarge a picture to fill its frame.
+   */
+  frame: { width: number; height: number };
 }
 
 export const photos = {
   portrait: {
     asset: portrait,
     alt: 'Portrait of Muhammad Khairi bin Samsudin.',
+    frame: { width: 1, height: 1 },
   },
   jacePanel: {
     asset: jacePanel,
     alt: 'A JACE controller panel mounted in an industrial electrical cabinet.',
+    frame: { width: 4, height: 5 },
   },
   dashboardPress: {
     asset: dashboardPress,
     alt: 'Niagara dashboard showing automated production data for the pressing line.',
+    frame: { width: 4, height: 3 },
   },
   dashboardFiring: {
     asset: dashboardFiring,
     alt: 'Niagara dashboard showing firing line machine status and temperature data.',
+    frame: { width: 4, height: 3 },
   },
   dashboardAC: {
     asset: dashboardAC,
     alt: 'Niagara dashboard showing air conditioning energy consumption for factory units.',
+    frame: { width: 4, height: 3 },
   },
   energyEyeInstall: {
     asset: energyEyeInstall,
     alt: 'An Energy Eye sensor node installed on a live utility meter.',
+    frame: { width: 4, height: 3 },
   },
   droneDocking: {
     asset: droneDocking,
     alt: 'A solar powered docking station that charges and receives data from the drone.',
+    frame: { width: 4, height: 3 },
   },
   aquacultureHead: {
     asset: aquacultureHead,
     alt: 'The head of a low cost aquaculture water quality sensor with its cable and mount.',
+    frame: { width: 4, height: 3 },
   },
   laundryFront: {
     asset: laundryFront,
     alt: 'The shop front of the SK3 Kyodai self-service laundry.',
+    frame: { width: 4, height: 3 },
   },
 } satisfies Record<string, Photo>;
 

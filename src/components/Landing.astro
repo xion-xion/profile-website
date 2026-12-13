@@ -106,7 +106,7 @@ const heroStats = copy.heroStats;
         <div class="order-2 lg:order-1">
           <Photo
             photo="portrait"
-            imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain"
+            imgClass="h-[clamp(180px,24vw,340px)] w-[clamp(180px,24vw,340px)] max-lg:h-[220px] max-lg:w-[220px] rounded-full object-cover"
             loading="eager"
             sizes="(min-width: 1416px) 340px, (min-width: 1024px) 24vw, 220px"
           />
@@ -114,23 +114,15 @@ const heroStats = copy.heroStats;
 
         <div class="order-1 lg:order-2">
           <h1
-            class="font-archivo max-w-5xl text-[3rem] leading-[0.86] font-extrabold tracking-[-0.045em] uppercase sm:text-7xl lg:text-[7.5rem]"
+            class="font-archivo text-[clamp(1.375rem,calc((100vw-40px)/11.2),3rem)] leading-[0.9] font-extrabold tracking-[-0.045em] whitespace-nowrap text-[color:var(--p-accent)] uppercase sm:text-[clamp(1.5rem,calc((100vw-80px)/11.2),4rem)] lg:text-[clamp(2rem,calc((min(100vw,1684px)-484px)/11.2),6.5rem)]"
           >
-            Khairi<br />Samsudin
+            Khairi Samsudin
           </h1>
 
-          <p class="font-geist mt-6 text-[10px] tracking-[0.3em] text-[color:var(--p-accent)] uppercase">
-            System integration and IIoT / {site.location}
-          </p>
-
           <p
-            class="font-instrument mt-8 max-w-3xl text-[1.05rem] leading-relaxed text-[color:var(--p-body)] sm:text-lg"
+            class="font-geist mt-6 max-w-3xl text-[10px] leading-[1.9] tracking-[0.3em] text-[color:var(--p-text)] uppercase"
           >
-            {copy.positioning}
-          </p>
-
-          <p class="font-geist mt-4 text-[10px] tracking-[0.2em] text-[color:var(--p-muted)] uppercase">
-            {copy.stack.join(' / ')}
+            {site.tagline}
           </p>
 
           <div class="mt-9 flex flex-wrap items-center gap-3">

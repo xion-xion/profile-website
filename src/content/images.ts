@@ -18,11 +18,10 @@ import energyEyeInstall from '../assets/images/energy-eye-install.jpg';
 import jacePanel from '../assets/images/jace_panel.jpg';
 import laundryFront from '../assets/images/laundry-shop-front.jpg';
 /**
- * The portrait is cut out of profile.jpg, the source photograph, and the
- * cut-out is committed. scripts/cut-portrait.py makes it again when the
- * source changes.
+ * The portrait is the source photograph. The hero shows it whole, cropped
+ * to a circle, so the background of the picture is part of the picture.
  */
-import portrait from '../assets/images/portrait-cutout.png';
+import portrait from '../assets/images/profile.jpg';
 
 export interface Photo {
   /** The imported asset. Astro optimizes it when it goes through <Image>. */

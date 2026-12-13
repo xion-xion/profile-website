@@ -448,8 +448,8 @@ const PROOFS = [
     edits: [
       [
         'src/components/Landing.astro',
-        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain"',
-        'imgClass="w-[clamp(180px,24vw,340px)] max-lg:w-[220px] object-contain -mt-12"',
+        'imgClass="h-[clamp(180px,24vw,340px)] w-[clamp(180px,24vw,340px)] max-lg:h-[220px] max-lg:w-[220px] rounded-full object-cover"',
+        'imgClass="h-[clamp(180px,24vw,340px)] w-[clamp(180px,24vw,340px)] max-lg:h-[220px] max-lg:w-[220px] rounded-full object-cover -mt-12"',
       ],
     ],
   },

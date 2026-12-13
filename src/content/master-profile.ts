@@ -1505,7 +1505,7 @@ export const site = {
   url: "https://khairisam.pages.dev",
   shortName: "Khairi",
   role: "System Integration & IIoT Specialist",
-  tagline: "Bridging physical and digital silos to deliver real ROI.",
+  tagline: "Multi-Disciplinary Engineer | Bridging Hardware & Software | Making Machines Talk & Think | System Integration & IIoT Specialist",
   location: "Malaysia",
 } satisfies Site;
 
@@ -2017,8 +2017,6 @@ export interface HeroStat {
 }
 
 export interface SiteCopy {
-  readonly positioning: string;
-  readonly stack: readonly string[];
   readonly nav: readonly NavItem[];
   readonly about: AboutCopy;
   readonly heroStats: readonly HeroStat[];
@@ -2027,14 +2025,6 @@ export interface SiteCopy {
 }
 
 export const copy = {
-  positioning: "I build the systems, and the hardware they run on.",
-  stack: [
-    "Modbus over RS-485",
-    "BACnet",
-    "PLC integration",
-    "Niagara Workbench",
-    "SQL",
-  ],
   nav: [
     {
       label: "About me",

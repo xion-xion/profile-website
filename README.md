@@ -54,8 +54,10 @@ npm run render:icons
 
 The portrait in the hero is `src/assets/images/profile.jpg`, the source
 photograph. It is cropped to a circle and shown whole, so the background
-of the picture is part of the picture. The build optimises it like every
-other image.
+of the picture is part of the picture. Every photo names the frame it sits
+in, and the build crops the photograph to that frame, so the picture is
+never enlarged to fill its box. The build optimises it like every other
+image.
 
 ## The stack
 

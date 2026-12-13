@@ -104,7 +104,7 @@ every proof.
 | --- | --- | --- |
 | `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
 | `contrast-photo` | a dark ground set behind the name on the homepage | 17 failures: ""System Integration & IIoT Specialist" is rgb(82, 82, 82) on rgb(22, 22, 22), contrast 2.32 to 1, and it needs 4.5 to 1" |
-| `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image profile.p-wlaI9l_ZUhsj3.webp carries no alt text" |
+| `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image profile.p-wlaI9l_2lzolr.webp carries no alt text" |
 | `accessibility-focus` | the focus ring rule set to `outline: none` | 325 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
 | `accessibility-h1` | a second `h1` on the homepage | 1 failure: "the page carries 2 h1 headings, and it must carry exactly one" |

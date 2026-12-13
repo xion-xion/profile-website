@@ -97,7 +97,9 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * **Assets** live in `src/assets/` and are imported, so the build optimises them.
   The portrait in the hero is `src/assets/images/profile.jpg`, the source
   photograph. It is shown whole, cropped to a circle, so the background of the
-  picture is part of the picture.
+  picture is part of the picture. Every photo names the frame it sits in in
+  `src/content/images.ts`. The build crops the photograph to that frame, so the
+  browser never enlarges a picture to fill its box.
 * **The files a crawler reads** live in `public/` and are copied straight
   through: the robots file, the favicon set and the social card. The
   raster files are rendered from the mark with `npm run render:icons`, and

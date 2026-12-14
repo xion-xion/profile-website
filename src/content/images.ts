@@ -8,6 +8,10 @@
  *
  * The images are the ones the repository already holds. There is no stock
  * photography and no generated placeholder art.
+ *
+ * The docking station picture was scanned from a print and carried a white
+ * border around it. It was trimmed once, and the source now holds only
+ * the picture.
  */
 import aquacultureHead from '../assets/images/aquaculture-sensor-head.jpg';
 import dashboardAC from '../assets/images/web_AC.jpg';
@@ -73,7 +77,7 @@ export const photos = {
   droneDocking: {
     asset: droneDocking,
     alt: 'A solar powered docking station that charges and receives data from the drone.',
-    frame: { width: 743, height: 462 },
+    frame: { width: 671, height: 394 },
   },
   aquacultureHead: {
     asset: aquacultureHead,

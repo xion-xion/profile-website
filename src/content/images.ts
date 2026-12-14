@@ -32,6 +32,9 @@ export interface Photo {
    * The shape of the frame the picture sits in, as width over height. The
    * build crops the photograph to this shape, so the browser never has to
    * enlarge a picture to fill its frame.
+   *
+   * A frame that carries the picture's own shape keeps every pixel of it,
+   * so the picture can be shown whole and sized to fit.
    */
   frame: { width: number; height: number };
 }
@@ -60,7 +63,7 @@ export const photos = {
   dashboardAC: {
     asset: dashboardAC,
     alt: 'Niagara dashboard showing air conditioning energy consumption for factory units.',
-    frame: { width: 4, height: 3 },
+    frame: { width: 795, height: 457 },
   },
   energyEyeInstall: {
     asset: energyEyeInstall,
@@ -70,12 +73,12 @@ export const photos = {
   droneDocking: {
     asset: droneDocking,
     alt: 'A solar powered docking station that charges and receives data from the drone.',
-    frame: { width: 4, height: 3 },
+    frame: { width: 743, height: 462 },
   },
   aquacultureHead: {
     asset: aquacultureHead,
     alt: 'The head of a low cost aquaculture water quality sensor with its cable and mount.',
-    frame: { width: 4, height: 3 },
+    frame: { width: 3, height: 4 },
   },
   laundryFront: {
     asset: laundryFront,

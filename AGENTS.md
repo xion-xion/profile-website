@@ -46,7 +46,7 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 │   └── fixtures/            the copy of the redirect map the link graph audit checks
 └── src/
     ├── assets/              the images, imported so the build optimises them
-    ├── components/          Landing, CapabilityBlock, ContactCard, FullRecordLink, PageHeader, Photo
+    ├── components/          Landing, AboutPictures, CapabilityBlock, ContactCard, FullRecordLink, PageHeader, Photo
     ├── content/             the content layer
     ├── layouts/             Base.astro, the frame of every page and the one script
     ├── pages/               index.astro, cv.astro, projects/[slug].astro

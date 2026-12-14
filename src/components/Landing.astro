@@ -29,6 +29,11 @@ import CapabilityBlock from './CapabilityBlock.astro';
 import ContactCard from './ContactCard.astro';
 import FullRecordLink from './FullRecordLink.astro';
 import Photo from './Photo.astro';
+import AboutA from '../../prototype/about/AboutA.astro';
+import AboutB from '../../prototype/about/AboutB.astro';
+import AboutC from '../../prototype/about/AboutC.astro';
+import AboutD from '../../prototype/about/AboutD.astro';
+import PrototypeSwitcher from '../../prototype/about/PrototypeSwitcher.astro';
 
 /**
  * The three numbers in the hero. The first two are the headline counters
@@ -170,34 +175,16 @@ const heroStats = copy.heroStats;
   </section>
 
   <main id="main">
+    <!--
+      PROTOTYPE. The About section has four variants, one of them on the
+      page at a time. The switcher at the bottom of the page steps between
+      them and the URL carries the choice.
+    -->
     <section id="about" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
-      <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
-        <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div class="lg:col-span-4">
-            <Photo
-              photo="jacePanel"
-              class="overflow-hidden"
-              imgClass="aspect-[4/5] w-full object-cover grayscale"
-              sizes="(min-width: 1024px) 30vw, 80vw"
-            />
-          </div>
-
-          <div class="lg:col-span-7 lg:col-start-6">
-            <p class="font-geist text-[10px] tracking-[0.26em] text-[color:var(--p-accent)] uppercase">
-              {navLabel('#about')}
-            </p>
-            <h2
-              class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
-            >
-              {copy.about.claim.text}
-            </h2>
-
-            <p class="font-instrument mt-8 text-[16px] leading-relaxed text-[color:var(--p-text)]">
-              {copy.about.argument.text}
-            </p>
-          </div>
-        </div>
-      </div>
+      <div class="prototype-variant" data-variant="A"><AboutA /></div>
+      <div class="prototype-variant" data-variant="B"><AboutB /></div>
+      <div class="prototype-variant" data-variant="C"><AboutC /></div>
+      <div class="prototype-variant" data-variant="D"><AboutD /></div>
     </section>
 
     <!-- The capability block. It sits directly above the work index. -->
@@ -386,4 +373,7 @@ const heroStats = copy.heroStats;
       </p>
     </div>
   </footer>
+
+  <!-- PROTOTYPE. The bar that steps between the About variants. -->
+  <PrototypeSwitcher />
 </div>

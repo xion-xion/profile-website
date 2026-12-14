@@ -13,6 +13,7 @@ import '../styles/global.css';
 import { carbon } from '../content/palette';
 import { site } from '../content/master-profile';
 import { cardImage, favicons, person } from '../content/seo';
+import { DEFAULT_VARIANT, variantKeys } from '../../prototype/about/variants';
 
 interface Props {
   /** The page title. */
@@ -89,6 +90,20 @@ const personBlock = person();
       the Master Profile holds.
     -->
     <script type="application/ld+json" is:inline set:html={JSON.stringify(personBlock)} />
+
+    <!--
+      PROTOTYPE. The About section has four variants, and the one on the
+      page comes from the URL. The script sets it before the first paint,
+      so the right variant shows without a flash.
+    -->
+    <script is:inline define:vars={{ variantKeys, defaultVariant: DEFAULT_VARIANT }}>
+      (function () {
+        var raw = new URLSearchParams(window.location.search).get('variant');
+        var key = (raw || defaultVariant).toUpperCase();
+        document.documentElement.dataset.variant =
+          variantKeys.indexOf(key) === -1 ? defaultVariant : key;
+      })();
+    </script>
   </head>
   <body
     class:list={[

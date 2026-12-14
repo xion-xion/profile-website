@@ -89,3 +89,22 @@
     transform: none;
   }
 }
+
+/*
+ * PROTOTYPE. The About variants. The head script sets data-variant on
+ * <html> before the first paint, so only the chosen variant shows.
+ */
+.prototype-variant {
+  display: none;
+}
+
+html[data-variant='A'] .prototype-variant[data-variant='A'],
+html[data-variant='B'] .prototype-variant[data-variant='B'],
+html[data-variant='C'] .prototype-variant[data-variant='C'],
+html[data-variant='D'] .prototype-variant[data-variant='D'] {
+  display: block;
+}
+
+html:not([data-variant]) .prototype-variant[data-variant='A'] {
+  display: block;
+}

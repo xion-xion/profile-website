@@ -1,0 +1,97 @@
+---
+/**
+ * ABOUT VARIANT D - THE ARC.
+ *
+ * The career as a line of dates. The claim is the arc itself, and the
+ * section is a ledger of the five stops, each with the role and one line
+ * of what happened there.
+ *
+ * The dates and the roles come from the Master Profile:
+ *
+ * - "2016", "Intern", "Jecmetal Industries" - line 854 to 857.
+ * - "2017 to 2019", "Operation and R&D Engineer", "Precision Agriculture
+ *   Robotics" - line 794 to 797.
+ * - "2021 to 2022", "Lead Engineer of Operations and Development" - line
+ *   756 to 759.
+ * - "2023", "System Integration Engineer", "E-Apaci" - line 108 to 110.
+ * - "Fourteen client engagements", "eleven" - line 111 and 90.
+ * - "2025", "Personal developer projects" - line 863 to 866.
+ */
+const stops = [
+  {
+    years: '2016',
+    role: 'Intern',
+    company: 'Jecmetal Industries',
+    body: 'A first taste of a manufacturing floor: process optimisation and cost reduction, solved with the tools on hand.',
+  },
+  {
+    years: '2017 - 2019',
+    role: 'Operation and R&D Engineer',
+    company: 'Precision Agriculture Robotics',
+    body: 'Autonomous drone systems and early-stage IoT water monitoring nodes, engineered to work in remote agricultural environments.',
+  },
+  {
+    years: '2021 - 2022',
+    role: 'Lead Engineer of Operations and Development',
+    company: 'Precision Agriculture Robotics',
+    body: 'Took the aquaculture sensor from prototype to a market-ready product, with a cross-functional team and vendor partners behind it.',
+  },
+  {
+    years: '2023 - now',
+    role: 'System Integration Engineer',
+    company: 'E-Apaci',
+    body: 'Fourteen client engagements on the plant floor, eleven of them owned from the first client conversation to the handover.',
+  },
+  {
+    years: '2025 - now',
+    role: 'Personal developer projects',
+    company: 'Self-directed',
+    body: 'My own tooling, my own code, no client and no team.',
+  },
+];
+---
+
+<div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
+  <p class="font-geist text-[10px] tracking-[0.26em] text-[color:var(--p-accent)] uppercase">
+    About me
+  </p>
+
+  <div class="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <h2
+        class="font-archivo max-w-[20ch] text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
+      >
+        From a sensor on a farm to a monitoring system on two plants.
+      </h2>
+      <p class="font-instrument mt-6 max-w-[46ch] text-[17px] leading-[1.7] text-[color:var(--p-text)]">
+        The thread through all of it is the same: a device only matters when the plant can see
+        what it is doing, and the plant only changes when someone owns both ends.
+      </p>
+    </div>
+
+    <div class="lg:col-span-6 lg:col-start-7">
+      <ol class="border-t border-[color:var(--p-border)]">
+        {
+          stops.map((stop) => (
+            <li class="grid gap-2 border-b border-[color:var(--p-border)] py-5 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
+              <span class="font-geist text-[12px] tracking-[0.18em] text-[color:var(--p-accent)] uppercase">
+                {stop.years}
+              </span>
+              <div>
+                <h3 class="font-archivo text-[1.25rem] leading-tight font-extrabold tracking-[-0.02em] text-[color:var(--p-text)]">
+                  {stop.role}
+                </h3>
+                <p class="font-geist mt-1 text-[12px] tracking-[0.16em] text-[color:var(--p-muted)] uppercase">
+                  {stop.company}
+                </p>
+                <p class="font-instrument mt-2 max-w-[48ch] text-[16px] leading-relaxed text-[color:var(--p-body2)]">
+                  {stop.body}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</div>

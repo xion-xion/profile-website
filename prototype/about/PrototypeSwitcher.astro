@@ -1,0 +1,118 @@
+---
+/**
+ * PROTOTYPE SWITCHER.
+ *
+ * A floating bar at the bottom of the page. The left arrow steps back, the
+ * right arrow steps forward, and the arrow keys do the same. The URL
+ * carries the variant, so a variant is shareable and survives a reload.
+ *
+ * This bar is on a throwaway branch and never merges. It is not hidden in
+ * a production build on purpose, because a preview deployment of this
+ * branch is the only place the prototype is meant to be seen.
+ */
+import { DEFAULT_VARIANT, variants } from './variants';
+---
+
+<div
+  id="proto-switcher"
+  class="fixed left-1/2 bottom-5 z-50 -translate-x-1/2"
+  role="group"
+  aria-label="Prototype variant switcher"
+>
+  <div
+    class="flex items-center gap-1 rounded-full border border-[#3f3f3f] bg-[#171717] px-2 py-1.5 text-[#f5f5f5] shadow-2xl shadow-black/40"
+  >
+    <button
+      type="button"
+      data-proto-prev
+      class="grid size-9 place-items-center rounded-full text-lg leading-none text-[#a3a3a3] transition hover:bg-[#2a2a2a] hover:text-[#f5f5f5]"
+      aria-label="Previous variant"
+    >
+      <span aria-hidden="true">&#8592;</span>
+    </button>
+
+    <span
+      data-proto-label
+      class="min-w-[15rem] px-2 text-center font-mono text-xs tracking-wide text-[#f5f5f5]"
+      aria-live="polite"
+    >
+      A (The story)
+    </span>
+
+    <button
+      type="button"
+      data-proto-next
+      class="grid size-9 place-items-center rounded-full text-lg leading-none text-[#a3a3a3] transition hover:bg-[#2a2a2a] hover:text-[#f5f5f5]"
+      aria-label="Next variant"
+    >
+      <span aria-hidden="true">&#8594;</span>
+    </button>
+  </div>
+
+  <p class="mt-2 text-center font-mono text-[10px] tracking-widest text-[#525252] uppercase">
+    Prototype. Arrow keys work.
+  </p>
+</div>
+
+<script>
+  import { DEFAULT_VARIANT, variants } from './variants';
+
+  const KEYS: string[] = variants.map((variant) => variant.key);
+  const NAMES: Record<string, string> = Object.fromEntries(
+    variants.map((variant) => [variant.key, variant.name]),
+  );
+
+  const root = document.documentElement;
+  const label = document.querySelector<HTMLElement>('[data-proto-label]');
+
+  function readVariant(): string {
+    const raw = new URLSearchParams(window.location.search).get('variant');
+    const key = (raw ?? DEFAULT_VARIANT).toUpperCase();
+    return KEYS.includes(key) ? key : DEFAULT_VARIANT;
+  }
+
+  function paint(key: string) {
+    root.dataset.variant = key;
+    if (label) {
+      label.textContent = `${key} (${NAMES[key]})`;
+    }
+  }
+
+  function go(key: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('variant', key);
+    window.history.replaceState({ variant: key }, '', url);
+    paint(key);
+  }
+
+  function step(direction: number) {
+    const index = KEYS.indexOf(readVariant());
+    const next = (index + direction + KEYS.length) % KEYS.length;
+    go(KEYS[next]);
+  }
+
+  paint(readVariant());
+
+  document.querySelector('[data-proto-prev]')?.addEventListener('click', () => step(-1));
+  document.querySelector('[data-proto-next]')?.addEventListener('click', () => step(1));
+
+  window.addEventListener('popstate', () => paint(readVariant()));
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      (active.tagName === 'INPUT' ||
+        active.tagName === 'TEXTAREA' ||
+        active.tagName === 'SELECT' ||
+        active.isContentEditable)
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+  });
+</script>

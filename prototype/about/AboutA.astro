@@ -1,0 +1,54 @@
+---
+/**
+ * ABOUT VARIANT A - THE STORY.
+ *
+ * The claim on the left, the story on the right, no picture.
+ *
+ * The story runs in four beats: a field and a drone, a plant and a blind
+ * spot, the fourteen projects, and the work on the side. The sentences
+ * carry the figures, so the section reads as one account rather than as a
+ * list of achievements.
+ *
+ * Every figure here is stated in the Master Profile:
+ *
+ * - "2017 to 2019", "Precision Agriculture Robotics", "autonomous drone
+ *   systems", "water monitoring nodes", "remote" - line 794 to 797.
+ * - "2023", "E-Apaci" - line 108 to 110.
+ * - "three hours a shift", "nine firing machines" - line 129.
+ * - "fourteen client projects" - line 111.
+ * - "eleven", "end to end" - line 90 and line 111.
+ * - "four months", "without manual maintenance" - line 818 and 819.
+ * - "144-point relay retrofit", "half" - line 601.
+ * - "December 2025", "no client, no vendor and no team" - line 865 and 866.
+ */
+const claim =
+  'I work on both sides of the line between a physical device and the software that reads it.';
+
+const paragraphs = [
+  'My engineering career started in a field, not on a factory floor. At Precision Agriculture Robotics I built autonomous drone systems and water monitoring nodes for remote farms, where the hardware had to stand up to the environment and still send its data home.',
+  'Then the plant side, at E-Apaci in 2023, and the same problem at a larger scale: nobody could see what the plant was doing. Operators were writing temperatures down by hand, three hours a shift across nine firing machines. Fourteen client projects later, closing that gap is the job.',
+  'Eleven of those fourteen I owned end to end, from the first client conversation to the handover. The device side never left: the same discipline that put an aquaculture sensor on a farm for four months without manual maintenance went into the 144-point relay retrofit that cost the client half of its budgeted PLC replacement.',
+  'Since December 2025 I have built my own tooling on the side, with no client, no vendor and no team, because the part of the job I like best is the part nobody hands you.',
+];
+---
+
+<div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <p class="font-geist text-[10px] tracking-[0.26em] text-[color:var(--p-accent)] uppercase">
+        About me
+      </p>
+      <h2
+        class="font-archivo mt-4 max-w-[22ch] text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
+      >
+        {claim}
+      </h2>
+    </div>
+
+    <div class="lg:col-span-7 lg:col-start-6">
+      <div class="font-instrument max-w-[54ch] space-y-6 text-[17px] leading-[1.7] text-[color:var(--p-text)]">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </div>
+</div>

@@ -125,6 +125,26 @@ Astro static site, published at [khairisam.pages.dev](https://khairisam.pages.de
 * Name the file, the command, the number and the unit. A reader has to be
   able to act on what you wrote.
 
+### The type scale on the screen
+
+Take the size of new text from this list. Do not ask.
+
+* **16px or larger** for a sentence the reader reads. This is the floor.
+  No sentence on a screen page is set below it.
+* **18px** for the About section. It is the part a recruiter reads first.
+* **15px** for a supporting note under a heading. It carries context, not
+  the argument.
+* **10px or 11px** for a label or a piece of metadata. Geist Mono, upper
+  case, tracked. Never a sentence.
+
+The floor comes from the accessibility guidance. 16px is the minimum size
+for body text, and 18px is the size for text a person reads rather than
+scans. The CV route is a document to print, not a screen page, so it keeps
+its own scale at 11px to 15px.
+
+If a new sentence does not fit this list, change the list and say why in
+the commit message.
+
 ---
 
 ## Agent skills

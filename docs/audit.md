@@ -117,7 +117,7 @@ every proof.
 | `keyboard-inert` | the work index marked inert | 7 failures: "the keyboard never reaches "Full record…" |
 | `responsive-clip` | a capability track clipped and a title held on one line | 17 failures: "at 320 pixels "Automated Manufacturing Data, Honing Lin" is cut off by its section container" |
 | `responsive-overflow` | the CV record title held on one line | 2 failures: "at 320 pixels the page scrolls sideways by 315 pixels" |
-| `header-clearance-hero` | the clearance from the header taken off the content of the hero | 2 failures: "at 1280 by 633 pixels the ink of \"KHAIRI\" starts at 8.6 pixels and the header ends at 63.0 pixels, so the name sits under the header" |
+| `header-clearance-hero` | the clearance from the header taken off the content of the hero | 2 failures: "at 1280 by 633 pixels the ink of \"KHAIRI SAMSUDIN\" starts at 5.5 pixels and the header ends at 63.0 pixels, so the name sits under the header" |
 | `header-clearance-portrait` | the portrait of the homepage pulled up under the header | 2 failures: "at 1280 by 633 pixels the portrait starts at 48.0 pixels and the header ends at 63.0 pixels, so the portrait sits under the header" |
 | `header-clearance-float` | the header of the homepage made relative instead of absolute | 2 failures: "at 1280 by 633 pixels the header is relative and not absolute, so the content of the hero can sit under it and the check cannot measure the clearance" |
 | `content-bursa` | the omitted record named on the CV route | 1 failure: "the record "Bursa Ops" appears on the page, and it is not documented yet" |

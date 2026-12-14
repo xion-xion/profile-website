@@ -121,7 +121,7 @@ const heroStats = copy.heroStats;
           </h1>
 
           <p
-            class="font-geist mt-6 max-w-3xl text-[clamp(10px,calc(0.5rem+0.32vw),14px)] leading-[1.9] tracking-[0.3em] text-[color:var(--p-text)] uppercase lg:max-w-none xl:text-balance"
+            class="font-geist mt-6 max-w-3xl text-[clamp(12px,calc(0.66rem+0.375vw),16px)] leading-[1.9] tracking-[0.3em] text-[color:var(--p-text)] uppercase lg:max-w-none xl:text-balance"
           >
             {site.tagline}
           </p>
@@ -149,15 +149,15 @@ const heroStats = copy.heroStats;
       >
         {
           heroStats.map((stat) => (
-            <div class="flex flex-col-reverse" data-hero-stat>
+            <div class="flex flex-col-reverse justify-end" data-hero-stat>
               <dt
-                class="font-geist text-[10px] tracking-[0.24em] text-[color:var(--p-muted)] uppercase"
+                class="font-geist text-[11px] tracking-[0.24em] text-[color:var(--p-muted)] uppercase sm:text-[12px]"
                 data-hero-label
               >
                 {stat.label}
               </dt>
               <dd
-                class="font-archivo text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] text-[color:var(--p-text)] sm:text-[2.25rem]"
+                class="font-archivo text-[2.25rem] leading-none font-extrabold tracking-[-0.03em] text-[color:var(--p-text)] sm:text-[3rem]"
                 data-hero-value
               >
                 {stat.value}

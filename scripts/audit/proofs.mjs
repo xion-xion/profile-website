@@ -209,7 +209,7 @@ const PROOFS = [
     edits: [
       [
         'src/content/master-profile.ts',
-        '      {\n        ref: "E-14",\n        slug: "e-14",\n        metric: {\n          value: "30% to 100%",\n          label: "preventive maintenance compliance across 14 press machines",\n          source: { start: 392, end: 428 },\n        },\n      },\n',
+        '      {\n        ref: "E-14",\n        slug: "e-14",\n        metric: {\n          value: "30% to 100%",\n          label: "preventive maintenance compliance across 14 press machines",\n          source: { start: 397, end: 433 },\n        },\n      },\n',
         '',
       ],
     ],
@@ -257,9 +257,9 @@ const PROOFS = [
     check: 'facts',
     edits: [
       [
-        'src/content/master-profile.ts',
-        '    {\n      value: "600+",\n      label: "devices and data points on one monitoring system, across two plants",\n      source: { start: 73, end: 73 },\n    },',
-        '    {\n      value: "900+",\n      label: "devices and data points on one monitoring system, across two plants",\n      source: { start: 73, end: 73 },\n    },',
+        'src/components/Landing.astro',
+        '                {stat.value}\n',
+        '                {stat.value}0\n',
       ],
     ],
   },
@@ -304,8 +304,8 @@ const PROOFS = [
     edits: [
       [
         'src/content/master-profile.ts',
-        'period: { text: "Dec 2025 - Present", source: { start: 868, end: 868 } },',
-        'period: { text: "Dec 2025 - Dec 2026", source: { start: 868, end: 868 } },',
+        'period: { text: "Dec 2025 - Present", source: { start: 873, end: 873 } },',
+        'period: { text: "Dec 2025 - Dec 2026", source: { start: 873, end: 873 } },',
       ],
     ],
   },

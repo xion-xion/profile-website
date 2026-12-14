@@ -1,0 +1,69 @@
+---
+/**
+ * THE THREE PICTURES OF THE WORK.
+ *
+ * Two pictures on the top row and one below. The top row is sized by the
+ * pictures themselves, so the sensor head and the docking station come out
+ * the same height without either of them being cropped to fit.
+ *
+ * Every picture keeps the shape it has. The build crops a photograph to
+ * the frame it is given, so this section gives each picture its own shape
+ * and no picture loses a pixel.
+ *
+ * The captions are the same words the project pages use for the same
+ * picture, so the site names a picture the same way everywhere.
+ */
+import Photo from './Photo.astro';
+import { casePhotos } from '../content/case-photos';
+
+const top = [
+  {
+    photo: 'aquacultureHead' as const,
+    title: casePhotos['V-01'].title,
+    frame: { width: 3, height: 4 },
+  },
+  {
+    photo: 'droneDocking' as const,
+    title: casePhotos['V-02'].title,
+    frame: { width: 671, height: 394 },
+  },
+];
+
+const bottom = {
+  photo: 'dashboardAC' as const,
+  title: casePhotos['E-07'].title,
+  frame: { width: 795, height: 457 },
+};
+---
+
+<div class="mt-12">
+  <div class="grid gap-4" style="grid-template-columns: 0.75fr 1.703fr">
+    {
+      top.map((item) => (
+        <figure>
+          <Photo
+            photo={item.photo}
+            frame={item.frame}
+            imgClass="w-full h-auto"
+            sizes="(min-width: 1024px) 30vw, 100vw"
+          />
+          <figcaption class="font-geist mt-2 text-[10px] tracking-[0.18em] text-[color:var(--p-muted)] uppercase">
+            {item.title}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <figure class="mt-8">
+    <Photo
+      photo={bottom.photo}
+      frame={bottom.frame}
+      imgClass="w-full h-auto"
+      sizes="(min-width: 1024px) 40vw, 100vw"
+    />
+    <figcaption class="font-geist mt-2 text-[10px] tracking-[0.18em] text-[color:var(--p-muted)] uppercase">
+      {bottom.title}
+    </figcaption>
+  </figure>
+</div>

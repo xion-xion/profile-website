@@ -6,9 +6,10 @@
  * pressing line is never described as if it were a photo of one project.
  *
  * The frame of the picture belongs to the manifest, and the build crops the
- * photograph to that frame. The size and the fit belong to the caller, so
- * the box can be any size and the browser never has to enlarge a picture
- * to fill it.
+ * photograph to that frame. A caller that needs another shape gives the
+ * frame it wants, so a picture can sit whole in one place and cropped in
+ * another. The size and the fit belong to the caller, so the box can be any
+ * size and the browser never has to enlarge a picture to fill it.
  *
  * The image goes through the Astro image pipeline, so every picture is
  * served at the size the reader's screen needs.
@@ -23,6 +24,8 @@ interface Props {
   imgClass?: string;
   loading?: 'lazy' | 'eager';
   sizes?: string;
+  /** The shape of the frame. The manifest holds it unless the caller needs another shape. */
+  frame?: { width: number; height: number };
 }
 
 const {
@@ -31,23 +34,25 @@ const {
   imgClass = '',
   loading = 'lazy',
   sizes = '(min-width: 1024px) 50vw, 100vw',
+  frame: frameProp,
 } = Astro.props;
 
 const item = photos[photo];
+const frame = frameProp ?? item.frame;
 
 /**
  * The widest crop of the frame that the photograph can give without
  * enlarging it. The candidates stop there, so the largest one a reader can
  * ask for is still the photograph and not a blown-up copy of it.
  */
-const frameWidth = Math.min(item.asset.width, Math.round((item.asset.height * item.frame.width) / item.frame.height));
+const frameWidth = Math.min(item.asset.width, Math.round((item.asset.height * frame.width) / frame.height));
 
 const candidateWidths = [...new Set([400, 800, 1200, 1600].map((width) => Math.min(width, frameWidth)))].sort(
   (a, b) => a - b,
 );
 
 const outputWidth = candidateWidths[candidateWidths.length - 1];
-const outputHeight = Math.round((outputWidth * item.frame.height) / item.frame.width);
+const outputHeight = Math.round((outputWidth * frame.height) / frame.width);
 ---
 
 <figure class:list={['block', className]}>

@@ -8,6 +8,10 @@
  *
  * The images are the ones the repository already holds. There is no stock
  * photography and no generated placeholder art.
+ *
+ * The docking station picture was scanned from a print and carried a white
+ * border around it. It was trimmed once, and the source now holds only
+ * the picture.
  */
 import aquacultureHead from '../assets/images/aquaculture-sensor-head.jpg';
 import dashboardAC from '../assets/images/web_AC.jpg';
@@ -15,7 +19,6 @@ import dashboardFiring from '../assets/images/web_firing.jpg';
 import dashboardPress from '../assets/images/web_press.jpg';
 import droneDocking from '../assets/images/drone-docking-station.jpg';
 import energyEyeInstall from '../assets/images/energy-eye-install.jpg';
-import jacePanel from '../assets/images/jace_panel.jpg';
 import laundryFront from '../assets/images/laundry-shop-front.jpg';
 /**
  * The portrait is the source photograph. The hero shows it whole, cropped
@@ -32,6 +35,9 @@ export interface Photo {
    * The shape of the frame the picture sits in, as width over height. The
    * build crops the photograph to this shape, so the browser never has to
    * enlarge a picture to fill its frame.
+   *
+   * A frame that carries the picture's own shape keeps every pixel of it,
+   * so the picture can be shown whole and sized to fit.
    */
   frame: { width: number; height: number };
 }
@@ -41,11 +47,6 @@ export const photos = {
     asset: portrait,
     alt: 'Portrait of Muhammad Khairi bin Samsudin.',
     frame: { width: 1, height: 1 },
-  },
-  jacePanel: {
-    asset: jacePanel,
-    alt: 'A JACE controller panel mounted in an industrial electrical cabinet.',
-    frame: { width: 4, height: 5 },
   },
   dashboardPress: {
     asset: dashboardPress,

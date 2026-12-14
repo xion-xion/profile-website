@@ -29,6 +29,7 @@ import CapabilityBlock from './CapabilityBlock.astro';
 import ContactCard from './ContactCard.astro';
 import FullRecordLink from './FullRecordLink.astro';
 import Photo from './Photo.astro';
+import AboutPictures from './AboutPictures.astro';
 
 /**
  * The three numbers in the hero. The first two are the headline counters
@@ -170,31 +171,48 @@ const heroStats = copy.heroStats;
   </section>
 
   <main id="main">
+    <!--
+      THE ABOUT SECTION. The claim sits beside three photographs of the
+      work, and the four points sit opposite them. Each point names the
+      Master Profile lines its figures came from, so the section cannot
+      drift from the record.
+    -->
     <section id="about" class="border-t border-[color:var(--p-border)] bg-[color:var(--p-surface)]">
       <div class="mx-auto max-w-[1600px] px-5 py-16 sm:px-10 sm:py-24">
-        <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div class="lg:col-span-4">
-            <Photo
-              photo="jacePanel"
-              class="overflow-hidden"
-              imgClass="aspect-[4/5] w-full object-cover grayscale"
-              sizes="(min-width: 1024px) 30vw, 80vw"
-            />
-          </div>
-
-          <div class="lg:col-span-7 lg:col-start-6">
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div class="lg:col-span-5">
             <p class="font-geist text-[10px] tracking-[0.26em] text-[color:var(--p-accent)] uppercase">
               {navLabel('#about')}
             </p>
             <h2
-              class="font-archivo mt-4 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
+              class="font-archivo mt-4 max-w-[22ch] text-[2rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-4xl"
             >
               {copy.about.claim.text}
             </h2>
 
-            <p class="font-instrument mt-8 text-[18px] leading-relaxed text-[color:var(--p-text)]">
-              {copy.about.argument.text}
-            </p>
+            <AboutPictures />
+          </div>
+
+          <div class="lg:col-span-7 lg:col-start-6">
+            <dl class="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+              {
+                copy.about.points.map((point) => (
+                  <div class="border-t border-[color:var(--p-border)] pt-5">
+                    <dt class="flex items-baseline gap-4">
+                      <span class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-accent)]">
+                        {point.index}
+                      </span>
+                      <h3 class="font-archivo text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-[color:var(--p-text)]">
+                        {point.title}
+                      </h3>
+                    </dt>
+                    <dd class="font-instrument mt-3 max-w-[46ch] text-[18px] leading-relaxed text-[color:var(--p-body2)]">
+                      {point.body.text}
+                    </dd>
+                  </div>
+                ))
+              }
+            </dl>
           </div>
         </div>
       </div>

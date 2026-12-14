@@ -4,20 +4,33 @@
  *
  * The same ground as A, told in four points instead of four paragraphs.
  * The claim stays, the picture goes, and the section becomes a grid of
- * four blocks: the device, the integration, the plant, and the failures.
+ * four blocks: the device, the integration, the systems and the fixing.
  *
- * The figures are the ones the story in A carries:
+ * The four points cover the whole career, not one employer. The farm side
+ * (the drone, the water node, the cloud) and the plant side (the 14
+ * client engagements) are both here, because the work is the same job in
+ * two places: a device, its integration, the system it makes, and the
+ * fixing when it breaks.
+ *
+ * The figures are the ones the Master Profile holds:
  *
  * - "four months", "without manual maintenance" - line 818 and 819.
- * - "Fourteen client engagements", "eleven of them" - line 111 and 90.
+ * - "RS-485", "Modbus", "point mapping" - line 28 and 29.
+ * - "JACE controllers", "Niagara logic", "SQL" - line 574 and 576.
+ * - "LoRa", "4G failover", "base station", "dashboard" - line 778 and 46.
+ * - "twice daily", "docking station", "4G cellular data uploads" - line 846
+ *   and 834.
+ * - "Fourteen client engagements", "eleven" - line 111 and 90.
  * - "181 heating zones" - line 129 and 131.
  * - "287 controllers" - line 199 and 201.
- * - "144-point relay retrofit", "half the cost" - line 574 and 601.
- * - "crashed every three days" - line 527.
+ * - "144-point relay retrofit", "half the cost" - line 601.
+ * - "Clients escalate issues to the candidate" - line 117.
+ * - "7 of every 10 communication faults", "physical layer" - line 119.
+ * - "root-cause troubleshooting", "1-2 weeks to a day" - line 149.
+ * - "crashed after 3 days in production", "architecture split" - line 527
+ *   and 533.
  */
-const claim =
-  'I work on both sides of the line between a physical device and the software that reads it.';
-
+const claim = 'Everything from the sensor to the screen, I own end to end.';
 const points = [
   {
     index: '01',
@@ -27,17 +40,17 @@ const points = [
   {
     index: '02',
     title: 'The integration',
-    body: 'RS-485 networks, Modbus point maps, JACE controllers, Niagara logic, SQL, and the wiring under all of it. From the first client conversation to the handover.',
+    body: 'A water node on a farm and a controller on a plant floor are the same job: carry the reading from the device to the screen the client reads. RS-485, Modbus, JACE controllers, Niagara logic, SQL and the wiring under all of it on one side. LoRa with 4G failover, a base station and a cloud dashboard on the other.',
   },
   {
     index: '03',
-    title: 'The plant',
-    body: 'Fourteen client engagements at E-Apaci, eleven of them owned end to end. 181 heating zones on one screen, 287 controllers on the next plant, and a 144-point relay retrofit at half the cost of the PLC it replaced.',
+    title: 'The systems',
+    body: 'On the farm, a drone flies twice a day, sends its images to the cloud and lands on its own solar dock, while a water node reports pond conditions to the dashboard the farmer reads. On the plant floor, 14 client engagements and 11 of them owned end to end: 181 heating zones on one screen, 287 controllers on the next plant, and a 144-point relay retrofit that cost half the PLC it replaced.',
   },
   {
     index: '04',
-    title: 'The failures',
-    body: 'A controller that crashed every three days and the architecture split that stopped it. A sensor that had to survive four months on its own. The record keeps both.',
+    title: 'The fixing',
+    body: 'Clients escalate to me after handover, when their own staff cannot solve it. Seven of every 10 communication faults turn out to be in the wiring, so the network is checked before anything gets replaced. Root-cause troubleshooting for quality defects went from two weeks to a day. A controller that crashed every three days on the pressing line got an architecture split, not a patch.',
   },
 ];
 ---

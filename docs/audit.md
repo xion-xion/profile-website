@@ -103,7 +103,7 @@ every proof.
 | Proof | The break | What the check said |
 | --- | --- | --- |
 | `contrast-contrast` | `--p-body2` set to `#c9c9c9` | 62 failures: "contrast 1.66 to 1, and it needs 4.5 to 1" |
-| `contrast-photo` | a dark ground set behind the name on the homepage | 17 failures: ""System Integration & IIoT Specialist" is rgb(82, 82, 82) on rgb(22, 22, 22), contrast 2.32 to 1, and it needs 4.5 to 1" |
+| `contrast-photo` | a dark ground set behind the name on the homepage | 12 failures: ""About me" is rgb(82, 82, 82) on rgb(22, 22, 22), contrast 2.32 to 1, and it needs 4.5 to 1" |
 | `accessibility-alt` | the alt text of every image emptied | 10 failures: "the image profile.p-wlaI9l_2lzolr.webp carries no alt text" |
 | `accessibility-focus` | the focus ring rule set to `outline: none` | 325 failures: "the focusable element "Skip to main content" shows no focus ring when it takes focus" |
 | `accessibility-skip` | the skip link pointed at `#top` | 22 failures: "the skip link points at #top and it must point at #main" |
@@ -128,15 +128,15 @@ every proof.
 | `content-incident` | the incident heading put on the CV route | 1 failure: "the incident appears on /cv, and it belongs to the homepage alone" |
 | `content-narrative` | the incident narrative put on the CV route | 1 failure: "the narrative of the incident appears on /cv, and it belongs to the homepage alone" |
 | `facts-row` | a figure changed on a row of the CV route | 4 failures: "the row "Years in engineering" shows "9.50" and the module states "9.5"" |
-| `facts-range` | the Master Profile lines taken off a block of the CV route | 1 failure: "the block "Summary" does not show the source range "Master Profile lines 3, 7, 106, 120-146, 191-227"" |
+| `facts-range` | the Master Profile lines taken off a block of the CV route | 1 failure: "the block "Summary" does not show the source range "Master Profile lines 3, 7, 111, 125-151, 196-232"" |
 | `facts-metric` | a figure changed on a metric of a capability track | 18 failures: "the metric of E-04 shows "$3,900-$15,600 per month0" and the module states "$3,900-$15,600 per month"" |
-| `facts-hero` | the years metric of the hero changed to 8.5 | 1 failure: "the years metric shows "8.5" and the module states "9.5"" |
+| `facts-hero` | a figure of the hero changed on the page | 4 failures: "the first metric of the hero shows the value "600+0" and the module states "600+"" |
 | `facts-detail-metric` | a figure changed on the metric of a detail route | 20 failures: "the metric of E-01 shows "1810" and the module states "181"" |
 | `optional-problem` | the problem section rendered on every record | 1 failure: "the record states no problem, and the page carries a "The problem" section" |
 | `optional-end` | an end date put on a record that states none | 1 failure: "the record has no end date, and the page shows "Dec 2025 and Dec 2026"" |
 | `motion-reveal` | the reveal left off under reduced motion | 23 failures: "is left out of sight, and it must show without a scroll" |
 | `motion-animation` | an infinite animation added to the page | 1 failure: "1 animations still run, and a reader who asks for less motion must not see any" |
-| `details-source` | the source range taken off the detail route | 20 failures: "the page does not show the source range "Master Profile lines 120-146"" |
+| `details-source` | the source range taken off the detail route | 20 failures: "the page does not show the source range "Master Profile lines 125-151"" |
 | `details-next` | the next link taken off the detail route | 40 failures: "the page carries no next link" |
 | `details-previous` | the previous link taken off the detail route | 20 failures: "the page carries no previous link" |
 | `details-chain` | the next link of the first record pointed at the record itself | 20 failures: "the chain of next links reaches 1 records, and it must reach all 20" |

@@ -12,7 +12,6 @@ import {
   contact,
   copy,
   cvBlocks,
-  headline,
   incident,
   omittedRecords,
   records,
@@ -70,20 +69,15 @@ export const systemsTrackLabel =
 export const routes = ['/', '/cv', ...allSlugs.map((slug) => `/projects/${slug}`)];
 
 /**
- * The facts of the hero.
+ * The figures of the hero.
  *
- * The three figures on the first screen of the site. The count of
- * client engagements and the years of engineering are the typed facts of
- * the headline, and the as-of date is the fact that dates them. The
- * third figure is the metric of a record, and the module names that
- * record in the capability track the figure sits in.
+ * The three figures on the first screen of the site, as the module
+ * states them. The first two are figures the Master Profile states and
+ * the module carries with the lines they came from. The third is the
+ * metric of a record, and the module names that record in the
+ * capability track the figure sits in.
  */
-export const heroFacts = {
-  stats: copy.heroStats,
-  clientEngagements: headline.clientEngagements,
-  years: headline.totalEngineeringYears,
-  asOf: headline.asOf,
-};
+export const heroStats = copy.heroStats;
 
 /**
  * The record the module names for a hero metric.

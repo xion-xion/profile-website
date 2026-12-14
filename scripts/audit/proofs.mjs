@@ -258,8 +258,8 @@ const PROOFS = [
     edits: [
       [
         'src/content/master-profile.ts',
-        '    {\n      value: "9.5",\n      label: "Years in engineering, as of 2026-12-07",\n      source: { start: 7, end: 7 },\n    },',
-        '    {\n      value: "8.5",\n      label: "Years in engineering, as of 2026-12-07",\n      source: { start: 7, end: 7 },\n    },',
+        '    {\n      value: "600+",\n      label: "devices and data points on one monitoring system, across two plants",\n      source: { start: 73, end: 73 },\n    },',
+        '    {\n      value: "900+",\n      label: "devices and data points on one monitoring system, across two plants",\n      source: { start: 73, end: 73 },\n    },',
       ],
     ],
   },

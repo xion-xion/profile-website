@@ -10,18 +10,16 @@
  * of every entry of a capability track, and a metric is the figure of one
  * record. So the metric on the page is the metric of the module.
  *
- * The hero shows three figures on the first screen of the site. The
- * years are the typed fact of the headline and the label carries the
- * as-of date of the module, the count of client engagements is the typed
- * fact of the headline, and the third figure is the metric of the record
- * the module names for it. So a stale number cannot sit on the first
- * screen.
+ * The hero shows three figures on the first screen of the site. Every
+ * figure on the screen is the figure the module states for it, and the
+ * third one is the metric of the record the module names. So a stale
+ * number cannot sit on the first screen.
  *
  * The audit reads the blocks and the metrics from the rendered routes and
  * holds each row, each figure and each metric to the module, so a fact
  * that drifts from the module fails the build.
  */
-import { allRecords, capabilityTracks, cvBlocks, heroFacts, heroRecord } from '../expectations.mjs';
+import { allRecords, capabilityTracks, cvBlocks, heroRecord, heroStats } from '../expectations.mjs';
 import { sourceRanges } from '../../../src/content/format.ts';
 
 export const name = 'facts';
@@ -190,9 +188,9 @@ export async function run({ browser, baseUrl, routes }) {
   const shownMetrics = await page.evaluate(readMetrics);
 
   // The hero. The order of the three figures is the order of the
-  // module's copy: the count of client engagements, the years of
-  // engineering and the figure of a record.
-  const moduleHero = heroFacts.stats;
+  // module's copy, and every figure on the screen is the figure the
+  // module states for it.
+  const moduleHero = heroStats;
 
   if (shownHero.length !== moduleHero.length) {
     failures.push({
@@ -214,34 +212,12 @@ export async function run({ browser, baseUrl, routes }) {
           `the module states "${stated.label}"`,
       });
     }
-  }
-
-  const shownEngagements = shownHero[0];
-  if (shownEngagements && shownEngagements.value !== String(heroFacts.clientEngagements.value)) {
-    failures.push({
-      route: '/',
-      message:
-        `the client engagements metric shows "${shownEngagements.value}" and the ` +
-        `module states "${heroFacts.clientEngagements.value}"`,
-    });
-  }
-
-  const shownYears = shownHero[1];
-  if (shownYears) {
-    if (shownYears.value !== String(heroFacts.years.value)) {
+    if (shown.value !== stated.value) {
       failures.push({
         route: '/',
         message:
-          `the years metric shows "${shownYears.value}" and the module ` +
-          `states "${heroFacts.years.value}"`,
-      });
-    }
-    if (!shownYears.label.includes(heroFacts.asOf.text)) {
-      failures.push({
-        route: '/',
-        message:
-          `the years metric shows the label "${shownYears.label}" and it carries no ` +
-          `as-of date, and the module states "${heroFacts.asOf.text}"`,
+          `the ${HERO_ORDER[index]} metric of the hero shows the value "${shown.value}" and ` +
+          `the module states "${stated.value}"`,
       });
     }
   }

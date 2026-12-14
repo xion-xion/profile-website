@@ -2006,7 +2006,14 @@ export interface NavItem {
 /** The claim the landing page makes, and what it rests on. */
 export interface AboutCopy {
   readonly claim: SourcedCopy;
-  readonly argument: SourcedCopy;
+  readonly points: readonly AboutPoint[];
+}
+
+/** One point of the About section, and the lines its figures came from. */
+export interface AboutPoint {
+  readonly index: string;
+  readonly title: string;
+  readonly body: SourcedCopy;
 }
 
 /** A figure on the first screen of the landing page. */
@@ -2054,25 +2061,75 @@ export const copy = {
   ],
   about: {
     claim: {
-      text: "I work on both sides of the line between a physical device and the software that reads it. On the plant side that means designing the integration, specifying the hardware and designing the wiring. On the hardware side that means designing the device and its protocol, then going to the site to prove it.",
+      text: "Everything from the sensor to the screen, I own end to end.",
       sources: [
-        { start: 114, end: 115 },
-        { start: 574, end: 574 },
+        { start: 83, end: 83 },
+        { start: 90, end: 90 },
         { start: 806, end: 806 },
-        { start: 812, end: 812 },
-        { start: 815, end: 815 },
       ],
     },
-    argument: {
-      text: "On the plant side I delivered fourteen client engagements at E-Apaci, from 181 heating zones on Plant 5 to 287 controllers consolidated on Plant 6. When the client had budgeted a PLC replacement, I designed a 144-point relay retrofit that cost half as much. On the hardware side, earlier in my career, I designed an aquaculture sensor that ran a full four-month production cycle with no manual maintenance, at 75% cheaper than the market alternatives.",
-      sources: [
-        { start: 118, end: 118 },
-        { start: 129, end: 129 },
-        { start: 199, end: 199 },
-        { start: 601, end: 601 },
-        { start: 818, end: 819 },
-      ],
-    },
+    points: [
+      {
+        index: "01",
+        title: "The device",
+        body: {
+          text: "Sensor nodes, drone firmware, an aquaculture sensor that ran four months on a farm without manual maintenance. Designed end to end: the sensing, the protocol, the power and the firmware.",
+          sources: [
+            { start: 806, end: 806 },
+            { start: 815, end: 815 },
+            { start: 819, end: 819 },
+            { start: 834, end: 834 },
+          ],
+        },
+      },
+      {
+        index: "02",
+        title: "The integration",
+        body: {
+          text: "A water node on a farm and a controller on a plant floor are the same job: carry the reading from the device to the screen the client reads. On the plant side: RS-485, Modbus, JACE controllers, Niagara logic, SQL and the wiring under all of it. On the farm side: LoRa with 4G failover, a base station and a cloud dashboard.",
+          sources: [
+            { start: 28, end: 29 },
+            { start: 32, end: 32 },
+            { start: 46, end: 46 },
+            { start: 131, end: 131 },
+            { start: 574, end: 574 },
+            { start: 778, end: 778 },
+          ],
+        },
+      },
+      {
+        index: "03",
+        title: "The systems",
+        body: {
+          text: "On the farm, a drone flies twice a day, sends its images to the cloud and lands on its own solar dock, while a water node reports pond conditions to the dashboard the farmer reads. On the plant floor, 14 client engagements and 11 of them owned end to end: 181 heating zones on one screen, 287 controllers on the next plant, and a 144-point relay retrofit that cost half the PLC it replaced.",
+          sources: [
+            { start: 90, end: 90 },
+            { start: 111, end: 111 },
+            { start: 129, end: 129 },
+            { start: 131, end: 131 },
+            { start: 199, end: 199 },
+            { start: 201, end: 201 },
+            { start: 601, end: 601 },
+            { start: 846, end: 846 },
+            { start: 849, end: 849 },
+          ],
+        },
+      },
+      {
+        index: "04",
+        title: "The fixing",
+        body: {
+          text: "Clients escalate to me after handover, when their own staff cannot solve it. Seven of every 10 communication faults turn out to be in the physical layer, so the network and the wiring get checked before anything gets replaced. Root-cause troubleshooting for quality defects went from one to two weeks to a day. A controller that crashed every three days on the pressing line got an architecture split, not a patch.",
+          sources: [
+            { start: 117, end: 117 },
+            { start: 119, end: 119 },
+            { start: 149, end: 149 },
+            { start: 527, end: 527 },
+            { start: 532, end: 532 },
+          ],
+        },
+      },
+    ],
   },
   heroStats: [
     {

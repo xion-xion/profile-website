@@ -201,7 +201,7 @@ const heroStats = copy.heroStats;
             >
               {navLabel('#work')}
             </h2>
-            <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
+            <p class="font-instrument mt-6 max-w-md text-[16px] leading-relaxed text-[color:var(--p-body2)]">
               {curatedRecords.length} of {headline.clientEngagements.value} client engagements, grouped
               by the problem each one solved. Every row opens the full record: the problem, what I
               did, what other people did, and what came of it.
@@ -231,7 +231,7 @@ const heroStats = copy.heroStats;
                   <h3 class="font-archivo mt-3 text-[1.6rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-[2rem]">
                     {group.question}
                   </h3>
-                  <p class="font-instrument mt-4 max-w-sm text-[14px] leading-relaxed text-[color:var(--p-body3)]">
+                  <p class="font-instrument mt-4 max-w-sm text-[15px] leading-relaxed text-[color:var(--p-body3)]">
                     {group.note}
                   </p>
                 </div>
@@ -307,7 +307,7 @@ const heroStats = copy.heroStats;
           </div>
 
           <div class="lg:col-span-7 lg:col-start-6">
-            <p class="font-instrument text-[15px] leading-relaxed text-[color:var(--p-body)]">
+            <p class="font-instrument text-[16px] leading-relaxed text-[color:var(--p-body)]">
               {incident.problem?.text}
             </p>
             <ol class="mt-7 space-y-4">
@@ -317,7 +317,7 @@ const heroStats = copy.heroStats;
                     <p class="font-geist text-[11px] tracking-[0.2em] text-[color:var(--p-accent)] uppercase">
                       {String(index + 1).padStart(2, '0')}
                     </p>
-                    <p class="font-instrument flex-1 text-[15px] leading-relaxed text-[color:var(--p-body2)]">
+                    <p class="font-instrument flex-1 text-[16px] leading-relaxed text-[color:var(--p-body2)]">
                       {step.text}
                     </p>
                   </li>
@@ -331,14 +331,14 @@ const heroStats = copy.heroStats;
             <ul class="mt-4 space-y-3">
               {
                 incident.results.map((result) => (
-                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4 font-instrument text-[15px] leading-relaxed text-[color:var(--p-body2)]">
+                  <li class="border-l border-[color:var(--p-accentSoft)] pl-4 font-instrument text-[16px] leading-relaxed text-[color:var(--p-body2)]">
                     {result.text}
                   </li>
                 ))
               }
             </ul>
 
-            <p class="font-instrument mt-8 text-[13px] leading-relaxed text-[color:var(--p-muted)]">
+            <p class="font-instrument mt-8 text-[14px] leading-relaxed text-[color:var(--p-muted)]">
               {incident.note?.text}
             </p>
           </div>
@@ -359,7 +359,7 @@ const heroStats = copy.heroStats;
           >
             Tell me what the plant cannot see.
           </h2>
-          <p class="font-instrument mt-6 max-w-md text-[15px] leading-relaxed text-[color:var(--p-body2)]">
+          <p class="font-instrument mt-6 max-w-md text-[16px] leading-relaxed text-[color:var(--p-body2)]">
             I am based in {site.location}. The full record, every engagement and the career
             history, is on the <a class="underline underline-offset-4 hover:text-[color:var(--p-accent)]" href="/cv">CV page</a>.
           </p>

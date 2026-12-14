@@ -10,3 +10,6 @@ dist/
 .astro/
 .playwright-browsers/
 .proofs/
+
+# The prototype branch keeps the browser folder out of git too.
+.playwright-browsers

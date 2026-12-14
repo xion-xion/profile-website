@@ -101,7 +101,8 @@
 html[data-variant='A'] .prototype-variant[data-variant='A'],
 html[data-variant='B'] .prototype-variant[data-variant='B'],
 html[data-variant='C'] .prototype-variant[data-variant='C'],
-html[data-variant='D'] .prototype-variant[data-variant='D'] {
+html[data-variant='D'] .prototype-variant[data-variant='D'],
+html[data-variant='E'] .prototype-variant[data-variant='E'] {
   display: block;
 }
 
